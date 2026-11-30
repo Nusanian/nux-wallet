@@ -334,4 +334,17 @@ void main() {
       );
     });
   });
+
+  group('SewaService.baseUrl', () {
+    test('testnet -> /sewa; mainnet -> /sewa-mainnet (1 Des 2026)', () {
+      expect(SewaService.testnetBaseUrl, 'https://lsp.taobot.org/sewa');
+      expect(
+        SewaService.mainnetBaseUrl,
+        'https://lsp.taobot.org/sewa-mainnet',
+      );
+      // Build uji berjalan sebagai testnet (AppConfig.isTestnet true).
+      expect(SewaService.baseUrl, SewaService.testnetBaseUrl);
+      expect(SewaService().enabled, isTrue);
+    });
+  });
 }

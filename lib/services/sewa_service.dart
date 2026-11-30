@@ -230,14 +230,14 @@ String rentalLocalizedLabel(
 
 /// Klien HTTP mesin sewa channel ELNUX.
 ///
-/// Endpoint publik `https://lsp.taobot.org/sewa` (rancangan §10)
-/// melayani TESTNET (mesin di 127.0.0.1:18020). Layanan sewa
-/// mainnet BELUM ADA — butuh swap binary LSP ke ctrl-API + start
-/// layanan mainnet (Fase D langkah 4) + keputusan routing publik.
-/// Karena itu di build mainnet layanan ini NONAKTIF
-/// ([enabled] false) dan etalase disembunyikan — jangan tampilkan
-/// tombol Sewa yang tidak bisa jalan. Mengaktifkan mainnet = start
-/// layanan mainnet + arahkan [baseUrl] ke jalurnya (satu tempat).
+/// Endpoint publik `https://lsp.taobot.org/sewa` melayani TESTNET
+/// (mesin di 127.0.0.1:18020); `https://lsp.taobot.org/sewa-mainnet`
+/// melayani MAINNET (mesin di 127.0.0.1:18021, live 1 Des 2026).
+/// Etalase tampil di kedua kulit (keputusan NUX 1 Des 2026 —
+/// pengumuman publik mainnet menunggu treasury 3.000 NUX
+/// terkonfirmasi; sebelum itu jangan ada order beneran: order
+/// `paid` yang treasury-nya belum terisi parkir tanpa jalan
+/// keluar mandiri sampai channel bisa dibuka).
 class SewaService {
   SewaService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -245,8 +245,11 @@ class SewaService {
 
   static const String testnetBaseUrl = 'https://lsp.taobot.org/sewa';
 
+  static const String mainnetBaseUrl =
+      'https://lsp.taobot.org/sewa-mainnet';
+
   static String get baseUrl =>
-      AppConfig.isTestnet ? testnetBaseUrl : '';
+      AppConfig.isTestnet ? testnetBaseUrl : mainnetBaseUrl;
 
   bool get enabled => baseUrl.isNotEmpty;
 
