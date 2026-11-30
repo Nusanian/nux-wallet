@@ -37,7 +37,13 @@ class AppConfig {
 
   /// Basis REST electrs publik milik tim — statistik jaringan ringan
   /// (tinggi blok terkini) untuk tab Jelajah.
-  static const String electrsRestBase = 'https://apinux.taobot.org';
+  /// TESTNET: apinuxtest — JANGAN apinux (itu electrs mainnet;
+  /// insiden 30 Nov 2026: nilai mainnet terbawa sejak sync Jelajah
+  /// bd6e2d7 8 Nov, semua panggilan REST testnet fail-open diam
+  /// menembak mainnet — label "Dibuka" tak pernah tampil, tip
+  /// Jelajah mainnet, progres deposit ter-cap 6/6 seketika).
+  /// Saat sync mainnet, nilai ini diganti ke apinux (mainnet).
+  static const String electrsRestBase = 'https://apinuxtest.taobot.org';
 
   /// true = testnet Nusacoin, false = mainnet (Network.nusacoin).
   static const bool isTestnet = true;
