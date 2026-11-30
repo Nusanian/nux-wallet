@@ -423,6 +423,18 @@ int orderGrandTotalRp(
 // Poin loyalitas (pedoman: nusan = poin, BUKAN alat pembayaran)
 // ---------------------------------------------------------------------
 
+/// Bolehkah kartu "Tukar Poin Nusan" tampil di halaman
+/// pembayaran? HANYA bila program poin AKTIF di Pengaturan
+/// DAN masih ada sisa tagihan (due > 0) — aturan NUX
+/// 30 Nov 2026 (temuan #3, klarifikasi: sembunyikan bila
+/// program OFF di Pengaturan). Program OFF = kartu
+/// disembunyikan, jadi tidak ada penukaran saat program
+/// mati. Satu-satunya penentu tampilan kartu di halaman
+/// pembayaran — gerbang ini yang diuji, bukan kondisi
+/// tersebar di layar.
+bool showRedeemCard({required bool pointsEnabled, required int dueRp}) =>
+    pointsEnabled && dueRp > 0;
+
 /// Poin nusan yang DIPEROLEH dari satu transaksi lunas — model
 /// PER KELIPATAN (keputusan NUX 3 Nov 2026): tiap [stepRp] rupiah
 /// yang benar-benar dibayar memberi [pointsPerStep] poin.

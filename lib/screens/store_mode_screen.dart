@@ -4581,7 +4581,10 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
                   ),
                 ],
               ),
-              if (widget.settings.pointsEnabled && due > 0) ...[
+              if (showRedeemCard(
+                pointsEnabled: widget.settings.pointsEnabled,
+                dueRp: due,
+              )) ...[
                 const SizedBox(height: 20),
                 _buildRedeemSection(context),
               ],
