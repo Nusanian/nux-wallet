@@ -110,7 +110,7 @@
   "jelajahDirectory": "Merchant Directory",
   "jelajahSearchHint": "Search merchants or goods…",
   "jelajahAllCities": "All cities",
-  "jelajahPointsProgram": "Store Mode Points Program",
+  "jelajahPointsProgram": "Tokow Points Program",
   "jelajahCopyOffer": "Copy Offer",
   "jelajahOfferCopied": "Offer copied",
   "jelajahEmpty": "No merchants are listed yet. Merchant owners can register their shop through the Nusacoin community channels.",
@@ -124,6 +124,124 @@
       }
     }
   },
+  "rentalTitle": "Rent a Channel",
+  "rentalSubtitle": "Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.",
+  "rentalCapacity": "Capacity",
+  "rentalDuration": "Duration",
+  "rentalFee": "Fee",
+  "rentalDays": "{days} days",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRentButton": "Rent",
+  "rentalRentPayButton": "Rent — pay {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.",
+  "rentalBenefitNoWait": "No on-chain confirmation wait — the channel is ready to use right after paying.",
+  "rentalStayConnectedTitle": "Stay in the app until the channel is ready",
+  "rentalStayConnectedBody": "Do not close ELNUX yet — the channel opens through this phone's connection. If the phone disconnects, the service waits until it reconnects.",
+  "rentalStayConnectedHint": "Stay in the app until the channel is ready — do not close ELNUX yet.",
+  "rentalPayTitle": "Pay the rental fee",
+  "rentalPayFromBalanceHint": "The {fee} fee is paid from your ELNUX balance (off-chain, through an existing channel).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Pay from ELNUX Balance",
+  "rentalPayInvoiceLabel": "Fee invoice",
+  "rentalPayExpiry": "Pay within 15 minutes, or the order cancels automatically.",
+  "rentalPaying": "Sending payment…",
+  "rentalPayFailed": "Payment failed — check your balance and connection, then try again.",
+  "rentalCopyInvoice": "Copy Invoice",
+  "rentalInvoiceCopied": "Invoice copied",
+  "rentalWaitPayment": "Payment sent — waiting for the service to confirm…",
+  "rentalPaid": "Payment received — the service is opening the channel…",
+  "rentalOpening": "Opening the channel…",
+  "rentalActive": "Rental channel active",
+  "rentalCanReceive": "You can receive up to about {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "{days} days {hours} hours left",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "{hours} hours {minutes} min left",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "{minutes} min left",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Rental period over",
+  "rentalExpiresOn": "Ends {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Rental {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Rental period over — closing the channel…",
+  "rentalDone": "Rental finished — the channel is closed.",
+  "rentalFailed": "Order cancelled — the fee was not paid in time.",
+  "rentalNewOrder": "Create a New Order",
+  "rentalDoneButton": "Done",
+  "rentalLoadFailed": "Could not load packages — check your connection and try again.",
+  "rentalRetry": "Try Again",
+  "rentalTooManyOrders": "Too many active orders for this wallet (max 3).",
+  "rentalNoTreasury": "Not enough treasury funds for this package — try a smaller one.",
+  "rentalCtrlError": "The rental service is having trouble — try again shortly.",
+  "rentalOrderFailed": "Could not create the rental order.",
+  "rentalNodeNotReady": "Wallet is not running — open the wallet first.",
+  "rentalPollFailed": "Could not load the latest status — retrying…",
+  "profileNodeId": "Wallet Node ID",
+  "profileNodeIdSubtitle": "Used for channel rentals and manual phone-to-phone connections.",
+  "profileNodeNotReady": "Wallet is not running — the node ID appears once the wallet is running.",
   "home": "Home",
   "history": "History",
   "profile": "Profile",
@@ -397,8 +515,34 @@
   "communityWebsiteLabel": "Website",
   "communityTelegramGroup": "Telegram Group",
   "communityOpenFailed": "Couldn't open the link.",
-  "storeMode": "Store Mode",
+  "storeMode": "Tokow",
   "storeModeSubtitle": "Store cashier — rupiah sales & nusan points program",
+  "storeLicenseTitle": "Tokow — One-Time Payment",
+  "storeLicensePrice": "Rp300,000 one-time, lifetime",
+  "storeLicensePackageTitle": "What you get",
+  "storeLicensePackage1": "Lifetime updates",
+  "storeLicensePackage2": "Free feature requests when reasonable",
+  "storeLicensePackage3": "Free consultation for in-store setup",
+  "storeLicenseNodeTitle": "Wallet ID (node id)",
+  "storeLicenseNodeCopy": "Copy",
+  "storeLicenseNodeCopied": "Wallet ID copied",
+  "storeLicenseNodeMissing": "Wallet is not running yet — open ELNUX until the wallet is active, then come back here.",
+  "storeLicenseCodeLabel": "License code",
+  "storeLicenseCodeHint": "Paste the code from NUX here",
+  "storeLicenseActivate": "Activate",
+  "storeLicenseValid": "License active — Tokow is open.",
+  "storeLicenseOpenStore": "Open Tokow",
+  "storeLicenseFormatError": "Wrong code format — check what you pasted.",
+  "storeLicenseMismatch": "This code does not match this wallet — a code is bound to the buyer's wallet ID.",
+  "storeLicenseNoKey": "Licenses cannot be verified in this build yet — the operator key is not installed.",
+  "storeLicenseHowTitle": "How to buy",
+  "storeLicenseHowBody": "1. Copy the wallet ID above and send it to NUX.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code NUX sends you in the field above, then tap Activate.",
+  "storeLicensePlaySoon": "Google Play payment comes when ELNUX launches on the Play Store.",
+  "storeLicenseFreeProducts": "Free version: max 5 products — unlock to add more.",
+  "storeLicenseFreeReports": "This report is for paid Tokow only.",
+  "storeLicenseFreeReceipt": "Receipt settings are for paid Tokow only — defaults apply.",
+  "storeLicenseFreeUsers": "Free version: max 1 user — unlock to add operators.",
+  "storeLicenseUnlockNow": "Unlock Tokow",
   "storeIdleHint": "Build an order, then settle the payment in rupiah. Customers earn nusan points after a settled sale.",
   "storeFreeAmountLabel": "Custom Amount (Rp)",
   "storeAddFreeItem": "Add Custom Item",
@@ -548,7 +692,7 @@
   "storeProductCategory": "Category (optional)",
   "storeShiftTitle": "Cashier Shift",
   "storeShiftNotOpen": "Shift Not Open",
-  "storeShiftOpenHint": "Open a shift first to build orders and take rupiah payments in Store Mode.",
+  "storeShiftOpenHint": "Open a shift first to build orders and take rupiah payments in Tokow.",
   "storeShiftOpen": "Open Shift",
   "storeShiftClose": "Close Shift",
   "storeShiftOpenedAt": "Opened {time}",
@@ -655,7 +799,7 @@
   "storePreviewShareReceipt": "Preview & Share",
   "storeOperatorLoginTitle": "Operator Login",
   "storeOperatorSetupTitle": "Create Owner Account",
-  "storeOperatorSetupBody": "Store Mode now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.",
+  "storeOperatorSetupBody": "Tokow now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.",
   "storeOperatorNameLabel": "Operator Name",
   "storeOperatorPinLabel": "PIN (6 digits)",
   "storeOperatorPinConfirmLabel": "Repeat PIN",
@@ -912,8 +1056,8 @@
   "storeReceiptPromo": "No payment (promotion)",
   "storeReceiptCustomer": "Customer",
   "storeReceiptDate": "Date",
-  "storeReceiptBillNo": "Bill No",
-  "storeReceiptTokenNo": "Order/Outlet",
+  "storeReceiptBillNo": "Bill",
+  "storeReceiptTokenNo": "Tag/Outlet",
   "storeReceiptItemHeader": "Item",
   "storeReceiptAmountHeader": "Amount",
   "storeReceiptOrderDiscount": "Order Discount",
@@ -928,6 +1072,7 @@
   "storeMethodSplit": "Split",
   "storeFilterToday": "Today",
   "storeFilterYesterday": "Yesterday",
+  "storeFilterCurrentShift": "Current Session",
   "storeReportIncome": "Income",
   "storeReportOpeningFloat": "Float",
   "storeReportCashPosition": "Cash Position",
@@ -967,8 +1112,28 @@
   "storeCustomerNameLabel": "Customer Name (optional)",
   "storeSettingsAddress": "Store Address (receipt header line)",
   "storeSettingsCity": "Store City (receipt header line)",
-  "storeSettingsShowToken": "Show Token Number on Receipt",
-  "storeSettingsShowTokenHint": "Daily queue number on the receipt; restarts from 1 each day.",
+  "storeSettingsShowToken": "Show Tag Number on Receipt",
+  "storeSettingsShowTokenHint": "Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.",
+  "storeSettingsTaxTitle": "Sales Tax",
+  "storeSettingsTaxEnabled": "Tax On (default for each receipt)",
+  "storeSettingsTaxHint": "When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.",
+  "storeSettingsTaxRate": "Tax Rate",
+  "storeTaxSwitchLabel": "Tax ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Tax ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Receipt Footer Text",
   "storeSettingsFooterTextHint": "e.g. See you again!",
   "storeSettingsFooterTextHelper": "Leave empty for the default text in the app language.",
@@ -1006,7 +1171,7 @@
   "storeRulesP6": "To receive and redeem points, customers use their own ELNUX app.",
   "storeRulesP7": "When first receiving points, the customer's wallet may be charged a one-time receiving-path creation fee of 0.5% of the amount received (a network rule, charged only when the path is created).",
   "storeRulesFooter": "These terms follow the store's points program guidelines. Keep your purchase receipt as proof of points earned and redeemed.",
-  "storeMigrationTitle": "Store Mode Updated",
+  "storeMigrationTitle": "Tokow Updated",
   "storeMigrationShiftClosed": "An old shift (nusan pricing) that was still open has been closed and marked as legacy data. Sales are recorded in rupiah from now on.",
   "storeMigrationHeldDropped": "{count} held order(s) from the old version (nusan pricing) were dropped and not carried over.",
   "@storeMigrationHeldDropped": {

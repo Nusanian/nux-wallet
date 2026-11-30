@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../locale_controller.dart';
 import '../theme.dart';
+import '../services/store_license.dart';
 import '../services/store_operators.dart';
 import '../utils/store_receipt.dart' show receiptTimestampText;
+import 'store_license_screen.dart';
 
 /// Kelola Operator Mode Toko (Fase A): daftar akun operator,
 /// tambah operator (nama + peran + PIN 6 digit), ganti PIN,
@@ -14,22 +16,45 @@ import '../utils/store_receipt.dart' show receiptTimestampText;
 ///
 /// Pengaman dasar: owner aktif terakhir tidak bisa
 /// dinonaktifkan (toko tidak boleh kehilangan adminnya).
+/// Kelola operator Tokow (Fase A): daftar operator + tambah
+/// operator baru (nama, peran, PIN).
+///
+/// Batas gratis (30 Nov 2026): maksimal [freeTierMaxUsers] user —
+/// user pertama (owner) gratis; tambah operator ke-2 butuh Tokow
+/// berbayar dan membuka paywall. [isUnlocked] dibawa dari layar
+/// Pengaturan (bawaan false = terkunci, fail-closed).
 class StoreOperatorsScreen extends StatefulWidget {
-  const StoreOperatorsScreen({super.key});
+  StoreOperatorsScreen({
+    super.key,
+    this.isUnlocked = false,
+    this.nodeIdHex,
+    StoreOperatorStore? operatorStore,
+  }) : _operatorStore = operatorStore ?? StoreOperatorStore();
+
+  final bool isUnlocked;
+  final String? nodeIdHex;
+
+  /// Bisa disuntik di tes.
+  final StoreOperatorStore _operatorStore;
 
   @override
   State<StoreOperatorsScreen> createState() => _StoreOperatorsScreenState();
 }
 
 class _StoreOperatorsScreenState extends State<StoreOperatorsScreen> {
-  final _store = StoreOperatorStore();
+  StoreOperatorStore get _store => widget._operatorStore;
   final _audit = StoreAuditStore();
   List<StoreOperator> _operators = const [];
   bool _loading = true;
 
+  /// Status terbuka layar ini (bisa berubah bila operator
+  /// mengaktifkan lisensi dari paywall di tengah layar ini).
+  late bool _unlocked;
+
   @override
   void initState() {
     super.initState();
+    _unlocked = widget.isUnlocked;
     _load();
   }
 
@@ -50,6 +75,18 @@ class _StoreOperatorsScreenState extends State<StoreOperatorsScreen> {
 
   Future<void> _addOperator() async {
     final l10n = context.l10n;
+    // Batas gratis: user ke-2 butuh Tokow berbayar. Operator
+    // pertama (owner) selalu boleh dibuat — toko baru tidak
+    // terkunci dari pengelolaan dirinya sendiri.
+    if (_operators.length >= freeTierMaxUsers && !_unlocked) {
+      final activated = await requestStoreUnlock(
+        context,
+        nodeIdHex: widget.nodeIdHex,
+        reason: l10n.storeLicenseFreeUsers,
+      );
+      if (!activated || !mounted) return;
+      setState(() => _unlocked = true);
+    }
     final nameController = TextEditingController();
     final pinController = TextEditingController();
     final pinConfirmController = TextEditingController();

@@ -79,6 +79,17 @@ class StoreSettings {
   final String telegramBotToken;
   final String telegramChatId;
 
+  /// Pajak penjualan (GRATIS untuk semua tier — keputusan NUX
+  /// 30 Nov 2026, bukan bagian gerbang lisensi Tokow): bila
+  /// [taxEnabled] aktif, tiap nota dikenai pajak sebesar
+  /// [taxRatePercent] persen dari sisa sesudah semua diskon;
+  /// kasir tetap bisa mematikannya untuk satu nota di halaman
+  /// pembayaran (on/off per nota). Bawaan mati dengan tarif
+  /// 11% (PPN Indonesia) — toko yang tidak memungut pajak
+  /// tidak perlu menyentuh apa pun.
+  final bool taxEnabled;
+  final int taxRatePercent;
+
   const StoreSettings({
     this.storeName = '',
     this.pointsEnabled = true,
@@ -94,6 +105,8 @@ class StoreSettings {
     this.paymentMethods = defaultPaymentMethods,
     this.telegramBotToken = '',
     this.telegramChatId = '',
+    this.taxEnabled = false,
+    this.taxRatePercent = 11,
   });
 
   /// Metode bayar non-tunai bawaan toko baru.
@@ -121,6 +134,8 @@ class StoreSettings {
     List<String>? paymentMethods,
     String? telegramBotToken,
     String? telegramChatId,
+    bool? taxEnabled,
+    int? taxRatePercent,
   }) => StoreSettings(
     storeName: storeName ?? this.storeName,
     pointsEnabled: pointsEnabled ?? this.pointsEnabled,
@@ -139,6 +154,8 @@ class StoreSettings {
     paymentMethods: paymentMethods ?? this.paymentMethods,
     telegramBotToken: telegramBotToken ?? this.telegramBotToken,
     telegramChatId: telegramChatId ?? this.telegramChatId,
+    taxEnabled: taxEnabled ?? this.taxEnabled,
+    taxRatePercent: taxRatePercent ?? this.taxRatePercent,
   );
 
   Map<String, Object?> toJson() => {
@@ -156,6 +173,8 @@ class StoreSettings {
     'paymentMethods': paymentMethods,
     if (telegramBotToken.isNotEmpty) 'telegramBotToken': telegramBotToken,
     if (telegramChatId.isNotEmpty) 'telegramChatId': telegramChatId,
+    'taxEnabled': taxEnabled,
+    'taxRatePercent': taxRatePercent,
   };
 
   /// Baca pengaturan dari JSON; field yang hilang/tak sah jatuh
@@ -180,6 +199,8 @@ class StoreSettings {
     final methods = raw['paymentMethods'];
     final tgToken = raw['telegramBotToken'];
     final tgChat = raw['telegramChatId'];
+    final taxOn = raw['taxEnabled'];
+    final taxRate = raw['taxRatePercent'];
     return StoreSettings(
       storeName: name is String ? name.trim() : '',
       pointsEnabled: enabled is bool ? enabled : true,
@@ -213,6 +234,12 @@ class StoreSettings {
           : defaultPaymentMethods,
       telegramBotToken: tgToken is String ? tgToken.trim() : '',
       telegramChatId: tgChat is String ? tgChat.trim() : '',
+      // Pajak: simpanan lama tanpa field ini jatuh ke bawaan
+      // (mati, tarif 11%); tarif hanya sah pada 0–100.
+      taxEnabled: taxOn is bool ? taxOn : false,
+      taxRatePercent: taxRate is num && taxRate >= 0 && taxRate <= 100
+          ? taxRate.toInt()
+          : 11,
     );
   }
 
@@ -233,6 +260,8 @@ class StoreSettings {
           adminDiscountThresholdPercent &&
       other.telegramBotToken == telegramBotToken &&
       other.telegramChatId == telegramChatId &&
+      other.taxEnabled == taxEnabled &&
+      other.taxRatePercent == taxRatePercent &&
       _stringListEquals(other.paymentMethods, paymentMethods);
 
   @override
@@ -250,6 +279,8 @@ class StoreSettings {
     adminDiscountThresholdPercent,
     telegramBotToken,
     telegramChatId,
+    taxEnabled,
+    taxRatePercent,
     Object.hashAll(paymentMethods),
   );
 }

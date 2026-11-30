@@ -163,7 +163,7 @@ void main() {
     });
   });
 
-  group('migrasi skema v1 → v5', () {
+  group('migrasi skema v1 → v6', () {
     test('basis data v1 ter-upgrade: record lama utuh, jurnal baru '
         'tersimpan & terbaca', () async {
       sqfliteFfiInit();
@@ -269,12 +269,12 @@ CREATE TABLE store_kv(
       await v1.close();
 
       // Buka lewat StoreDatabase produksi: upgrade berjenjang
-      // (v2 jurnal, v3 Fase A, v4 pelanggan) jalan sampai
-      // versi terkini.
+      // (v2 jurnal, v3 Fase A, v4 pelanggan, v5 split payment,
+      // v6 pajak) jalan sampai versi terkini.
       final storeDb = StoreDatabase(dbPathProvider: () async => dbPath);
       final db = await storeDb.database;
       final versionRows = await db.rawQuery('PRAGMA user_version');
-      expect(versionRows.first['user_version'], 5);
+      expect(versionRows.first['user_version'], 6);
 
       final history = StoreOrderHistoryStore(database: storeDb);
       final loaded = await history.load();

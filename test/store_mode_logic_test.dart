@@ -295,6 +295,21 @@ void main() {
     });
   });
 
+  group('kartu tukar poin (temuan NUX #3, 30 Nov 2026)', () {
+    test('program OFF di Pengaturan = kartu disembunyikan, '
+        'walau masih ada tagihan', () {
+      expect(showRedeemCard(pointsEnabled: false, dueRp: 10000), isFalse);
+    });
+
+    test('program ON + masih ada tagihan = kartu tampil', () {
+      expect(showRedeemCard(pointsEnabled: true, dueRp: 10000), isTrue);
+    });
+
+    test('program ON tapi tagihan 0 (promosi) = kartu disembunyikan', () {
+      expect(showRedeemCard(pointsEnabled: true, dueRp: 0), isFalse);
+    });
+  });
+
   group('poin penukaran (diskon rupiah)', () {
     test('nilai potong = poin × nilai per poin', () {
       expect(

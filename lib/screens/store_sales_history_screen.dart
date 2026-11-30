@@ -24,15 +24,24 @@ import 'store_receipt_preview.dart';
 /// alasan wajib + persetujuan PIN admin lewat callback layar
 /// Mode Toko; record ditandai VOID, bukan dihapus — fakta
 /// penjualannya tetap bisa ditinjau di sini bertanda VOID.
+///
+/// Filter "Sesi Ini" (temuan NUX 30 Nov 2026 #7): chip di
+/// bar filter menampilkan HANYA nota dari shift yang sedang
+/// berjalan (cocok shiftOpenedMs record dengan
+/// [currentShiftOpenedMs]); tanpa shift berjalan chipnya
+/// nonaktif. Bawaan tetap Hari Ini — nota lama tanpa cap shift
+/// tetap terlihat di sana.
 class StoreSalesHistoryScreen extends StatefulWidget {
-  const StoreSalesHistoryScreen({
+  StoreSalesHistoryScreen({
     super.key,
     required this.receiptLabels,
     required this.receiptDataFor,
     this.onVoidApproval,
     this.onVoidSale,
     this.outletId = '',
-  });
+    this.currentShiftOpenedMs,
+    StoreOrderHistoryStore? historyStore,
+  }) : _historyStore = historyStore ?? StoreOrderHistoryStore();
 
   /// ID outlet perangkat (prefix nota Fase B) untuk format
   /// nomor bill di daftar & detail.
@@ -58,13 +67,20 @@ class StoreSalesHistoryScreen extends StatefulWidget {
   final Future<void> Function(CompletedOrder record, String reason)?
       onVoidSale;
 
+  /// Milidetik epoch waktu BUKA shift yang sedang berjalan
+  /// saat layar dibuka (null = tidak ada shift berjalan).
+  /// Dipakai filter "Sesi Ini".
+  final int? currentShiftOpenedMs;
+
+  /// Simpanan riwayat (bisa disuntik di tes).
+  final StoreOrderHistoryStore _historyStore;
+
   @override
   State<StoreSalesHistoryScreen> createState() =>
       _StoreSalesHistoryScreenState();
 }
 
 class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
-  final _historyStore = StoreOrderHistoryStore();
   List<CompletedOrder> _orders = const [];
   bool _loading = true;
 
@@ -73,13 +89,26 @@ class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
   /// atau pemilih tanggal, bukan menumpuk di daftar utama.
   DateTime _filterDay = DateTime.now();
 
-  List<CompletedOrder> get _visibleOrders => [
+  /// True = daftar hanya nota sesi berjalan (chip "Sesi Ini");
+  /// false = saring per tanggal [_filterDay].
+  bool _currentShiftOnly = false;
+
+  List<CompletedOrder> get _visibleOrders {
+    if (_currentShiftOnly) {
+      final shiftMs = widget.currentShiftOpenedMs;
+      return [
         for (final o in _orders)
-          if (o.time.year == _filterDay.year &&
-              o.time.month == _filterDay.month &&
-              o.time.day == _filterDay.day)
-            o,
+          if (shiftMs != null && o.shiftOpenedMs == shiftMs) o,
       ];
+    }
+    return [
+      for (final o in _orders)
+        if (o.time.year == _filterDay.year &&
+            o.time.month == _filterDay.month &&
+            o.time.day == _filterDay.day)
+          o,
+    ];
+  }
 
   bool _isDay(DateTime day, DateTime other) =>
       day.year == other.year && day.month == other.month && day.day == other.day;
@@ -93,7 +122,7 @@ class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
   Future<void> _load() async {
     // Simpanan terbaca kronologis (tertua dulu); daftar review
     // menampilkan yang terbaru di depan.
-    final orders = await _historyStore.load();
+    final orders = await widget._historyStore.load();
     if (!mounted) return;
     setState(() {
       _orders = orders.reversed.toList();
@@ -151,7 +180,8 @@ class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Bar filter tanggal: Hari Ini / Kemarin /
-                // pilih tanggal bebas.
+                // pilih tanggal bebas — plus "Sesi Ini" untuk
+                // nota shift yang sedang berjalan saja.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
                   child: Wrap(
@@ -160,20 +190,39 @@ class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
                     children: [
                       ChoiceChip(
                         label: Text(l10n.storeFilterToday),
-                        selected: _isDay(_filterDay, DateTime.now()),
-                        onSelected: (_) =>
-                            setState(() => _filterDay = DateTime.now()),
+                        selected:
+                            !_currentShiftOnly &&
+                            _isDay(_filterDay, DateTime.now()),
+                        onSelected: (_) => setState(() {
+                          _currentShiftOnly = false;
+                          _filterDay = DateTime.now();
+                        }),
                       ),
                       ChoiceChip(
                         label: Text(l10n.storeFilterYesterday),
-                        selected: _isDay(
-                          _filterDay,
-                          DateTime.now().subtract(const Duration(days: 1)),
-                        ),
-                        onSelected: (_) => setState(
-                          () => _filterDay =
-                              DateTime.now().subtract(const Duration(days: 1)),
-                        ),
+                        selected:
+                            !_currentShiftOnly &&
+                            _isDay(
+                              _filterDay,
+                              DateTime.now().subtract(
+                                const Duration(days: 1),
+                              ),
+                            ),
+                        onSelected: (_) => setState(() {
+                          _currentShiftOnly = false;
+                          _filterDay = DateTime.now().subtract(
+                            const Duration(days: 1),
+                          );
+                        }),
+                      ),
+                      ChoiceChip(
+                        label: Text(l10n.storeFilterCurrentShift),
+                        selected: _currentShiftOnly,
+                        onSelected: widget.currentShiftOpenedMs == null
+                            ? null
+                            : (_) => setState(
+                                () => _currentShiftOnly = true,
+                              ),
                       ),
                       ActionChip(
                         avatar: const Icon(Icons.calendar_month_rounded,
@@ -191,7 +240,10 @@ class _StoreSalesHistoryScreenState extends State<StoreSalesHistoryScreen> {
                             lastDate: DateTime.now(),
                           );
                           if (picked != null && mounted) {
-                            setState(() => _filterDay = picked);
+                            setState(() {
+                              _currentShiftOnly = false;
+                              _filterDay = picked;
+                            });
                           }
                         },
                       ),

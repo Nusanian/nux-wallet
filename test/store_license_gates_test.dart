@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nux_wallet/l10n/app_localizations.dart';
+import 'package:nux_wallet/screens/store_operators_screen.dart';
+import 'package:nux_wallet/screens/store_reports_screen.dart';
+import 'package:nux_wallet/screens/store_settings_screen.dart';
+import 'package:nux_wallet/screens/store_bestsellers_screen.dart';
+import 'package:nux_wallet/services/store_operators.dart';
+import 'package:nux_wallet/services/store_settings.dart';
+import 'package:nux_wallet/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'store_test_db.dart';
+
+/// Regresi gerbang gratis Tokow (30 Nov 2026, §10): laporan
+/// selain Penjualan, operator ke-2, dan pengaturan nota
+/// terkunci di versi gratis — ketukan membuka paywall, bukan
+/// fiturnya. Laporan Penjualan (shift) tidak diuji di sini:
+/// ia dibuka lewat pemilih laporan di layar Mode Toko, bukan
+/// lewat hub ini.
+
+Widget _app(Widget home) {
+  return MaterialApp(
+    theme: AppTheme.darkTheme,
+    locale: const Locale('id'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: home,
+  );
+}
+
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 25; i++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    if (finder.evaluate().isNotEmpty) return;
+  }
+  fail('konten tidak tampil: $finder');
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('Hub laporan', () {
+    testWidgets('terkunci: ketuk ubin -> dialog buka kunci, bukan laporan',
+        (tester) async {
+      await tester.pumpWidget(_app(const StoreReportsScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Buka Kunci Tokow'), findsWidgets);
+      expect(find.byType(StoreBestsellersScreen), findsNothing);
+    });
+
+    testWidgets('berbayar: ketuk ubin -> laporan terbuka langsung',
+        (tester) async {
+      await tester.pumpWidget(
+        _app(const StoreReportsScreen(isUnlocked: true)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      // Layar laporan tidak pernah "settle" (muat data async +
+      // animasi) — pompa secukupnya sampai transisi selesai,
+      // lalu periksa tipenya ada di pohon.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StoreBestsellersScreen), findsOneWidget);
+      expect(find.text('Buka Kunci Tokow'), findsNothing);
+    });
+  });
+
+  group('Operator ke-2', () {
+    testWidgets('1 operator + gratis: tambah -> dialog buka kunci',
+        (tester) async {
+      final store = StoreOperatorStore(
+        database: newTestStoreDatabase(),
+      );
+      // Tulis SQLite nyata WAJIB lewat runAsync — await polos
+      // di badan testWidgets MENGGANTUNG (zona fake-async).
+      await tester.runAsync(
+        () => store.create(
+          name: 'Bu Rina',
+          role: storeRoleOwner,
+          pin: '112233',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(StoreOperatorsScreen(operatorStore: store)),
+      );
+      await _pumpUntilFound(tester, find.text('Bu Rina'));
+      await tester.tap(find.byIcon(Icons.person_add_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Buka Kunci Tokow'), findsWidgets);
+    });
+
+    testWidgets('0 operator + gratis: tambah pertama tetap boleh',
+        (tester) async {
+      final store = StoreOperatorStore(
+        database: newTestStoreDatabase(),
+      );
+      await tester.pumpWidget(
+        _app(StoreOperatorsScreen(operatorStore: store)),
+      );
+      // Jangan pumpAndSettle: selagi memuat, layar menampilkan
+      // CircularProgressIndicator (animasi tak berujung) + muat
+      // SQLite nyata tidak maju di bawah jam palsu. Tunggu
+      // ListView-nya tampil lewat waktu nyata (runAsync).
+      await _pumpUntilFound(tester, find.byType(ListView));
+      await tester.tap(find.byIcon(Icons.person_add_rounded));
+      // Dialog tambah operator tidak pernah "settle" di bawah
+      // jam palsu — pompa secukupnya sampai dialog tampil.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      // Formulir tambah (bukan dialog kunci) yang terbuka.
+      expect(find.text('Buka Kunci Tokow'), findsNothing);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+  });
+
+  group('Pengaturan nota terkunci di versi gratis', () {
+    testWidgets('gratis: Nama Toko + Teks Penutup nonaktif',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store)),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      final name = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      final footer = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.labelText == 'Teks Penutup Struk',
+        ),
+      );
+      expect(name.enabled, isFalse);
+      expect(footer.enabled, isFalse);
+      expect(
+        find.text('Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.'),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('berbayar: Nama Toko + Teks Penutup bisa diubah',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store, isUnlocked: true)),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      final name = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      final footer = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.labelText == 'Teks Penutup Struk',
+        ),
+      );
+      expect(name.enabled, isTrue);
+      expect(footer.enabled, isTrue);
+    });
+  });
+}

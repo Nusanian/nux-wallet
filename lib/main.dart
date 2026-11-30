@@ -29,12 +29,14 @@ import 'screens/offline_spike_screen.dart';
 import 'screens/offline_mode_screen.dart';
 import 'screens/printer_settings_screen.dart';
 import 'screens/privacy_policy_screen.dart';
+import 'screens/store_license_screen.dart';
 import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
+import 'services/store_license.dart';
 import 'services/lsp_service.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
@@ -1631,7 +1633,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ],
             ),
-            const JelajahScreen(),
+            JelajahScreen(lspService: lspService),
             _HistoryPage(
               payments: _historyPayments,
               rowBuilder: _paymentRow,
@@ -1667,13 +1669,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 );
               },
-              onOpenStoreMode: () {
-                Navigator.push(
+              // Gerbang lisensi Tokow (sekali bayar, 30 Nov 2026):
+              // tanpa bukti sah (kode lisensi OTA / pembelian Play),
+              // ketukan ini membuka layar paywall, bukan kasir.
+              // Kode tersimpan diverifikasi ulang terhadap node id
+              // dompet setiap kali dibuka — tanpa boolean mentah.
+              onOpenStoreMode: () async {
+                final nodeId = await lspService.ownNodeId();
+                if (!context.mounted) return;
+                if (await StoreLicenseService().isUnlocked(nodeId)) {
+                  if (!context.mounted) return;
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoreModeScreen(lspService: lspService),
+                    ),
+                  );
+                  return;
+                }
+                if (!context.mounted) return;
+                final activated = await Navigator.push<bool>(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => StoreModeScreen(lspService: lspService),
+                    builder: (_) => StoreLicenseScreen(nodeIdHex: nodeId),
                   ),
                 );
+                if (activated == true && context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoreModeScreen(lspService: lspService),
+                    ),
+                  );
+                }
               },
             ),
           ],
@@ -2701,6 +2729,120 @@ class _ProfilePage extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          // Baris ID Node Dompet (rancangan etalase §11, keputusan
+          // NUX 26 Nov 2026): id node sendiri di Profil — dipakai
+          // untuk sewa channel & sambung manual antar-HP. Sebelumnya
+          // hanya tampil di layar Uji Offline (testnet-only) dan di
+          // layar lisensi Tokow (node id + salin). Dompet belum
+          // berjalan → catatan, bukan angka kosong.
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: context.palette.border),
+            ),
+            child: FutureBuilder<String>(
+              future: lspService.ownNodeId(),
+              builder: (ctx, snap) {
+                final nodeId = snap.data;
+                final belumJalan = snap.connectionState ==
+                        ConnectionState.done &&
+                    nodeId == null;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF10B981).withValues(alpha: 0.25),
+                            const Color(0xFF10B981).withValues(alpha: 0.08),
+                          ],
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.hub_rounded,
+                        color: Color(0xFF34D399),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.l10n.profileNodeId,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          if (nodeId != null)
+                            Text(
+                              nodeId,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontFamily: 'monospace',
+                                color: context.palette.muted,
+                              ),
+                            )
+                          else if (belumJalan)
+                            Text(
+                              context.l10n.profileNodeNotReady,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.palette.muted,
+                              ),
+                            )
+                          else
+                            Text(
+                              '…',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.palette.muted,
+                              ),
+                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            context.l10n.profileNodeIdSubtitle,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.palette.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (nodeId != null)
+                      IconButton(
+                        icon: const Icon(Icons.copy, size: 19),
+                        color: context.palette.muted,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: nodeId),
+                          );
+                          if (!ctx.mounted) return;
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(context.l10n.txCopied),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                );
+              },
             ),
           ),
           // Baris Mode Offline — tuas produksi sesi jembatan mode

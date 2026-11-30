@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,7 +11,7 @@ import 'store_customers_screen.dart';
 import 'store_operators_screen.dart';
 import 'store_point_rules_screen.dart';
 
-/// Layar Pengaturan Toko Mode Toko v2: nama toko (kop struk)
+/// Layar Pengaturan Toko Tokow v2: nama toko (kop struk)
 /// dan parameter program poin nusan milik toko ini.
 ///
 /// Semua angka adalah kebijakan toko sendiri (pedoman miniPOS):
@@ -17,17 +19,40 @@ import 'store_point_rules_screen.dart';
 /// lahir dari belanja rupiah; nilai potongan per poin adalah
 /// aturan diskon saat poin ditukar (BUKAN kurs); batas maksimum
 /// membatasi diskon poin per transaksi. Menyimpan menulis ke
-/// [StoreSettingsStore]; layar Mode Toko membaca ulang
+/// [StoreSettingsStore]; layar Tokow membaca ulang
 /// pengaturan ini saat kembali dari layar ini.
+///
+/// Saklar (program poin, tampilkan nomor tag) dan daftar
+/// metode bayar disimpan SEGERA saat diubah (temuan NUX
+/// 30 Nov 2026: perubahan hilang bila layar ditinggal tanpa
+/// menekan Simpan) — isian teks/angka tetap lewat tombol
+/// Simpan. Penyimpanan segera membaca simpanan terakhir lalu
+/// mengubah satu field saja, jadi coretan teks yang belum
+/// disimpan tidak ikut tertulis.
+///
+/// Batas gratis (30 Nov 2026): pengaturan nota (nama toko =
+/// kop struk + teks kaki struk) hanya untuk Tokow berbayar —
+/// di versi gratis kedua field itu terkunci (pakai bawaan) dan
+/// Simpan tidak mengubahnya. [isUnlocked] dibawa dari layar
+/// Mode Toko (bawaan false = terkunci, fail-closed).
 class StoreSettingsScreen extends StatefulWidget {
-  const StoreSettingsScreen({super.key});
+  StoreSettingsScreen({
+    super.key,
+    StoreSettingsStore? store,
+    this.isUnlocked = false,
+    this.nodeIdHex,
+  }) : _store = store ?? StoreSettingsStore();
+
+  final StoreSettingsStore _store;
+  final bool isUnlocked;
+  final String? nodeIdHex;
 
   @override
   State<StoreSettingsScreen> createState() => _StoreSettingsScreenState();
 }
 
 class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
-  final _store = StoreSettingsStore();
+  StoreSettingsStore get _store => widget._store;
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
@@ -37,6 +62,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   final _maxPercentController = TextEditingController();
   final _footerController = TextEditingController();
   final _thresholdController = TextEditingController();
+  final _taxRateController = TextEditingController();
   final _methodController = TextEditingController();
   final _tgTokenController = TextEditingController();
   final _tgChatController = TextEditingController();
@@ -45,6 +71,16 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   List<String> _methods = const [];
   bool _pointsEnabled = true;
   bool _showToken = true;
+
+  /// Pajak aktif sebagai bawaan tiap nota (fix ON/OFF —
+  /// kasir tetap bisa mengubahnya per nota di halaman
+  /// pembayaran). Disimpan segera seperti saklar lain.
+  bool _taxEnabled = false;
+
+  /// Pengaturan saat layar dibuka — dipakai Simpan saat nota
+  /// terkunci (nama + kaki struk tidak boleh berubah di versi
+  /// gratis, walau controller sempat terisi nilai lain).
+  StoreSettings _loaded = StoreSettings.defaults;
   bool _loading = true;
   String? _error;
 
@@ -72,6 +108,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     _maxPercentController.dispose();
     _footerController.dispose();
     _thresholdController.dispose();
+    _taxRateController.dispose();
     _methodController.dispose();
     _tgTokenController.dispose();
     _tgChatController.dispose();
@@ -82,6 +119,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     final settings = await _store.load();
     if (!mounted) return;
     setState(() {
+      _loaded = settings;
       _nameController.text = settings.storeName;
       _addressController.text = settings.storeAddress;
       _cityController.text = settings.storeCity;
@@ -93,12 +131,43 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
           settings.maxRedeemPercent?.toString() ?? '';
       _footerController.text = settings.receiptFooterText;
       _showToken = settings.showTokenNumber;
+      _taxEnabled = settings.taxEnabled;
+      _taxRateController.text = settings.taxRatePercent.toString();
       _thresholdController.text =
           settings.adminDiscountThresholdPercent.toString();
       _methods = List.of(settings.paymentMethods);
       _tgTokenController.text = settings.telegramBotToken;
       _tgChatController.text = settings.telegramChatId;
       _loading = false;
+    });
+  }
+
+  /// Antre simpan-segera: saklar & metode bayar ditulis
+  /// berurutan supaya dua ketukan cepat tidak saling
+  /// menimpa (baca–ubah–tulis yang kedua melihat hasil
+  /// yang pertama).
+  Future<void> _persistChain = Future.value();
+
+  /// Simpan SEGERA satu perubahan diskrit (saklar / metode
+  /// bayar): baca simpanan terakhir, ubah hanya field yang
+  /// disebut, tulis kembali. Coretan teks/angka di layar
+  /// tidak ikut tertulis — itu jalurnya tombol Simpan.
+  void _persistNow({
+    bool? pointsEnabled,
+    bool? showTokenNumber,
+    bool? taxEnabled,
+    List<String>? paymentMethods,
+  }) {
+    _persistChain = _persistChain.then((_) async {
+      final current = await _store.load();
+      await _store.save(
+        current.copyWith(
+          pointsEnabled: pointsEnabled,
+          showTokenNumber: showTokenNumber,
+          taxEnabled: taxEnabled,
+          paymentMethods: paymentMethods,
+        ),
+      );
     });
   }
 
@@ -113,6 +182,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     final maxRaw = _maxPercentController.text.trim();
     final maxPercent = maxRaw.isEmpty ? null : int.tryParse(maxRaw);
     final threshold = _parseField(_thresholdController);
+    final taxRate = _parseField(_taxRateController);
     final invalid =
         step == null ||
         step <= 0 ||
@@ -123,6 +193,9 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
         threshold == null ||
         threshold < 0 ||
         threshold > 100 ||
+        taxRate == null ||
+        taxRate < 0 ||
+        taxRate > 100 ||
         (maxRaw.isNotEmpty &&
             (maxPercent == null || maxPercent < 1 || maxPercent > 100));
     if (invalid) {
@@ -130,7 +203,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       return;
     }
     final settings = StoreSettings(
-      storeName: _nameController.text.trim(),
+      // Nota terkunci di versi gratis: nama + kaki struk ikut
+      // nilai yang sudah tersimpan, bukan coretan di layar.
+      storeName: widget.isUnlocked
+          ? _nameController.text.trim()
+          : _loaded.storeName,
       pointsEnabled: _pointsEnabled,
       earnStepRp: step,
       earnPointsPerStep: perStep,
@@ -139,11 +216,15 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       storeAddress: _addressController.text.trim(),
       storeCity: _cityController.text.trim(),
       showTokenNumber: _showToken,
-      receiptFooterText: _footerController.text.trim(),
+      receiptFooterText: widget.isUnlocked
+          ? _footerController.text.trim()
+          : _loaded.receiptFooterText,
       adminDiscountThresholdPercent: threshold,
       paymentMethods: normalizePaymentMethods(_methods),
       telegramBotToken: _tgTokenController.text.trim(),
       telegramChatId: _tgChatController.text.trim(),
+      taxEnabled: _taxEnabled,
+      taxRatePercent: taxRate,
     );
     await _store.save(settings);
     if (!mounted) return;
@@ -199,8 +280,14 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
               children: [
                 TextField(
                   controller: _nameController,
+                  // Nota terkunci di versi gratis (nama toko = kop
+                  // struk): field nonaktif + alasan di bawahnya.
+                  enabled: widget.isUnlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsStoreName,
+                    helperText: widget.isUnlocked
+                        ? null
+                        : l10n.storeLicenseFreeReceipt,
                     filled: true,
                     fillColor: context.palette.cardAlt,
                     border: OutlineInputBorder(
@@ -249,7 +336,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     ),
                     Switch(
                       value: _pointsEnabled,
-                      onChanged: (v) => setState(() => _pointsEnabled = v),
+                      onChanged: (v) {
+                        setState(() => _pointsEnabled = v);
+                        _persistNow(pointsEnabled: v);
+                      },
                     ),
                   ],
                 ),
@@ -290,15 +380,63 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                   style: TextStyle(fontSize: 12, color: context.palette.muted),
                 ),
                 const SizedBox(height: 22),
+                // Pajak penjualan (GRATIS untuk semua tier):
+                // tarif + bawaan tetap aktif/mati per nota.
+                // Kasir tetap bisa mengubahnya untuk satu nota
+                // di halaman pembayaran.
+                Text(
+                  l10n.storeSettingsTaxTitle,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.storeSettingsTaxEnabled,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: _taxEnabled,
+                      onChanged: (v) {
+                        setState(() => _taxEnabled = v);
+                        _persistNow(taxEnabled: v);
+                      },
+                    ),
+                  ],
+                ),
+                Text(
+                  l10n.storeSettingsTaxHint,
+                  style: TextStyle(fontSize: 12, color: context.palette.muted),
+                ),
+                const SizedBox(height: 12),
+                _numberField(
+                  controller: _taxRateController,
+                  label: l10n.storeSettingsTaxRate,
+                  suffix: '%',
+                ),
+                const SizedBox(height: 22),
                 TextField(
                   controller: _footerController,
+                  // Kaki struk terkunci di versi gratis (lihat nama
+                  // toko di atas): nonaktif + alasan di helperText.
+                  enabled: widget.isUnlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsFooterText,
                     hintText: l10n.storeSettingsFooterTextHint,
                     // Instruksi "kosongkan…" pindah ke helperText
                     // yang membungkus — sebagai hint ia terpotong
                     // (44 karakter).
-                    helperText: l10n.storeSettingsFooterTextHelper,
+                    helperText: widget.isUnlocked
+                        ? l10n.storeSettingsFooterTextHelper
+                        : l10n.storeLicenseFreeReceipt,
                     filled: true,
                     fillColor: context.palette.cardAlt,
                     border: OutlineInputBorder(
@@ -321,7 +459,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     ),
                     Switch(
                       value: _showToken,
-                      onChanged: (v) => setState(() => _showToken = v),
+                      onChanged: (v) {
+                        setState(() => _showToken = v);
+                        _persistNow(showTokenNumber: v);
+                      },
                     ),
                   ],
                 ),
@@ -372,8 +513,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     for (final method in _methods)
                       Chip(
                         label: Text(method),
-                        onDeleted: () =>
-                            setState(() => _methods.remove(method)),
+                        onDeleted: () {
+                          final next = List.of(_methods)..remove(method);
+                          setState(() => _methods = next);
+                          _persistNow(paymentMethods: next);
+                        },
                       ),
                   ],
                 ),
@@ -406,6 +550,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                         ]);
                         _methodController.clear();
                         setState(() => _methods = next);
+                        _persistNow(paymentMethods: next);
                       },
                       child: Text(l10n.storePayMethodAdd),
                     ),
@@ -508,7 +653,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const StoreOperatorsScreen(),
+                      builder: (_) => StoreOperatorsScreen(
+                        isUnlocked: widget.isUnlocked,
+                        nodeIdHex: widget.nodeIdHex,
+                      ),
                     ),
                   ),
                   icon: const Icon(Icons.people_rounded, size: 19),

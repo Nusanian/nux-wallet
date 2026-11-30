@@ -235,7 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jelajahAllCities => 'All cities';
 
   @override
-  String get jelajahPointsProgram => 'Store Mode Points Program';
+  String get jelajahPointsProgram => 'Tokow Points Program';
 
   @override
   String get jelajahCopyOffer => 'Copy Offer';
@@ -258,6 +258,188 @@ class AppLocalizationsEn extends AppLocalizations {
   String jelajahDirectoryUpdated(String time) {
     return 'Directory updated $time';
   }
+
+  @override
+  String get rentalTitle => 'Rent a Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.';
+
+  @override
+  String get rentalCapacity => 'Capacity';
+
+  @override
+  String get rentalDuration => 'Duration';
+
+  @override
+  String get rentalFee => 'Fee';
+
+  @override
+  String rentalDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get rentalRentButton => 'Rent';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Rent — pay $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'No on-chain confirmation wait — the channel is ready to use right after paying.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Stay in the app until the channel is ready';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Do not close ELNUX yet — the channel opens through this phone\'s connection. If the phone disconnects, the service waits until it reconnects.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Stay in the app until the channel is ready — do not close ELNUX yet.';
+
+  @override
+  String get rentalPayTitle => 'Pay the rental fee';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'The $fee fee is paid from your ELNUX balance (off-chain, through an existing channel).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Pay from ELNUX Balance';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Fee invoice';
+
+  @override
+  String get rentalPayExpiry =>
+      'Pay within 15 minutes, or the order cancels automatically.';
+
+  @override
+  String get rentalPaying => 'Sending payment…';
+
+  @override
+  String get rentalPayFailed =>
+      'Payment failed — check your balance and connection, then try again.';
+
+  @override
+  String get rentalCopyInvoice => 'Copy Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice copied';
+
+  @override
+  String get rentalWaitPayment =>
+      'Payment sent — waiting for the service to confirm…';
+
+  @override
+  String get rentalPaid =>
+      'Payment received — the service is opening the channel…';
+
+  @override
+  String get rentalOpening => 'Opening the channel…';
+
+  @override
+  String get rentalActive => 'Rental channel active';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'You can receive up to about $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return '$days days $hours hours left';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return '$hours hours $minutes min left';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String get rentalExpired => 'Rental period over';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Rental $label';
+  }
+
+  @override
+  String get rentalClosing => 'Rental period over — closing the channel…';
+
+  @override
+  String get rentalDone => 'Rental finished — the channel is closed.';
+
+  @override
+  String get rentalFailed => 'Order cancelled — the fee was not paid in time.';
+
+  @override
+  String get rentalNewOrder => 'Create a New Order';
+
+  @override
+  String get rentalDoneButton => 'Done';
+
+  @override
+  String get rentalLoadFailed =>
+      'Could not load packages — check your connection and try again.';
+
+  @override
+  String get rentalRetry => 'Try Again';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Too many active orders for this wallet (max 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Not enough treasury funds for this package — try a smaller one.';
+
+  @override
+  String get rentalCtrlError =>
+      'The rental service is having trouble — try again shortly.';
+
+  @override
+  String get rentalOrderFailed => 'Could not create the rental order.';
+
+  @override
+  String get rentalNodeNotReady =>
+      'Wallet is not running — open the wallet first.';
+
+  @override
+  String get rentalPollFailed => 'Could not load the latest status — retrying…';
+
+  @override
+  String get profileNodeId => 'Wallet Node ID';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Used for channel rentals and manual phone-to-phone connections.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Wallet is not running — the node ID appears once the wallet is running.';
 
   @override
   String get home => 'Home';
@@ -845,11 +1027,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityOpenFailed => 'Couldn\'t open the link.';
 
   @override
-  String get storeMode => 'Store Mode';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
       'Store cashier — rupiah sales & nusan points program';
+
+  @override
+  String get storeLicenseTitle => 'Tokow — One-Time Payment';
+
+  @override
+  String get storeLicensePrice => 'Rp300,000 one-time, lifetime';
+
+  @override
+  String get storeLicensePackageTitle => 'What you get';
+
+  @override
+  String get storeLicensePackage1 => 'Lifetime updates';
+
+  @override
+  String get storeLicensePackage2 => 'Free feature requests when reasonable';
+
+  @override
+  String get storeLicensePackage3 => 'Free consultation for in-store setup';
+
+  @override
+  String get storeLicenseNodeTitle => 'Wallet ID (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Copy';
+
+  @override
+  String get storeLicenseNodeCopied => 'Wallet ID copied';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Wallet is not running yet — open ELNUX until the wallet is active, then come back here.';
+
+  @override
+  String get storeLicenseCodeLabel => 'License code';
+
+  @override
+  String get storeLicenseCodeHint => 'Paste the code from NUX here';
+
+  @override
+  String get storeLicenseActivate => 'Activate';
+
+  @override
+  String get storeLicenseValid => 'License active — Tokow is open.';
+
+  @override
+  String get storeLicenseOpenStore => 'Open Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Wrong code format — check what you pasted.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'This code does not match this wallet — a code is bound to the buyer\'s wallet ID.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Licenses cannot be verified in this build yet — the operator key is not installed.';
+
+  @override
+  String get storeLicenseHowTitle => 'How to buy';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Copy the wallet ID above and send it to NUX.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code NUX sends you in the field above, then tap Activate.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Google Play payment comes when ELNUX launches on the Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Free version: max 5 products — unlock to add more.';
+
+  @override
+  String get storeLicenseFreeReports => 'This report is for paid Tokow only.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Receipt settings are for paid Tokow only — defaults apply.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Free version: max 1 user — unlock to add operators.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Unlock Tokow';
 
   @override
   String get storeIdleHint =>
@@ -1107,7 +1376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Open a shift first to build orders and take rupiah payments in Store Mode.';
+      'Open a shift first to build orders and take rupiah payments in Tokow.';
 
   @override
   String get storeShiftOpen => 'Open Shift';
@@ -1267,7 +1536,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeOperatorSetupBody =>
-      'Store Mode now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.';
+      'Tokow now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.';
 
   @override
   String get storeOperatorNameLabel => 'Operator Name';
@@ -1735,10 +2004,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptDate => 'Date';
 
   @override
-  String get storeReceiptBillNo => 'Bill No';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'Order/Outlet';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1782,6 +2051,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeFilterYesterday => 'Yesterday';
+
+  @override
+  String get storeFilterCurrentShift => 'Current Session';
 
   @override
   String get storeReportIncome => 'Income';
@@ -1885,11 +2157,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSettingsCity => 'Store City (receipt header line)';
 
   @override
-  String get storeSettingsShowToken => 'Show Token Number on Receipt';
+  String get storeSettingsShowToken => 'Show Tag Number on Receipt';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Daily queue number on the receipt; restarts from 1 each day.';
+      'Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.';
+
+  @override
+  String get storeSettingsTaxTitle => 'Sales Tax';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Tax On (default for each receipt)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tax Rate';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
 
   @override
   String get storeSettingsFooterText => 'Receipt Footer Text';
@@ -1987,7 +2282,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'These terms follow the store\'s points program guidelines. Keep your purchase receipt as proof of points earned and redeemed.';
 
   @override
-  String get storeMigrationTitle => 'Store Mode Updated';
+  String get storeMigrationTitle => 'Tokow Updated';
 
   @override
   String get storeMigrationShiftClosed =>

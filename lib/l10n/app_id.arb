@@ -110,7 +110,7 @@
   "jelajahDirectory": "Direktori Toko",
   "jelajahSearchHint": "Cari toko atau barang…",
   "jelajahAllCities": "Semua kota",
-  "jelajahPointsProgram": "Program Poin Mode Toko",
+  "jelajahPointsProgram": "Program Poin Tokow",
   "jelajahCopyOffer": "Salin Offer",
   "jelajahOfferCopied": "Offer tersalin",
   "jelajahEmpty": "Belum ada toko terdaftar. Pemilik toko dapat mendaftarkan tokonya lewat kanal komunitas Nusacoin.",
@@ -124,6 +124,124 @@
       }
     }
   },
+  "rentalTitle": "Sewa Channel",
+  "rentalSubtitle": "Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.",
+  "rentalCapacity": "Kapasitas",
+  "rentalDuration": "Durasi",
+  "rentalFee": "Biaya",
+  "rentalDays": "{days} hari",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRentButton": "Sewa",
+  "rentalRentPayButton": "Sewa — bayar {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.",
+  "rentalBenefitNoWait": "Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.",
+  "rentalStayConnectedTitle": "Tetap di aplikasi sampai channel siap",
+  "rentalStayConnectedBody": "Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.",
+  "rentalStayConnectedHint": "Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.",
+  "rentalPayTitle": "Bayar biaya sewa",
+  "rentalPayFromBalanceHint": "Biaya {fee} dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Bayar dari Saldo ELNUX",
+  "rentalPayInvoiceLabel": "Invoice biaya",
+  "rentalPayExpiry": "Bayar dalam 15 menit, atau order batal otomatis.",
+  "rentalPaying": "Mengirim pembayaran…",
+  "rentalPayFailed": "Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.",
+  "rentalCopyInvoice": "Salin Invoice",
+  "rentalInvoiceCopied": "Invoice disalin",
+  "rentalWaitPayment": "Pembayaran dikirim — menunggu mesin mengonfirmasi…",
+  "rentalPaid": "Pembayaran diterima — mesin membuka channel…",
+  "rentalOpening": "Channel sedang dibuka…",
+  "rentalActive": "Channel sewa aktif",
+  "rentalCanReceive": "Bisa terima sampai sekitar {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "Sisa {days} hari {hours} jam",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "Sisa {hours} jam {minutes} mnt",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "Sisa {minutes} mnt",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Masa sewa habis",
+  "rentalExpiresOn": "Berakhir {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Sewa {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Masa sewa habis — channel sedang ditutup…",
+  "rentalDone": "Sewa selesai — channel sudah ditutup.",
+  "rentalFailed": "Order dibatalkan — biaya tidak dibayar tepat waktu.",
+  "rentalNewOrder": "Buat Order Baru",
+  "rentalDoneButton": "Selesai",
+  "rentalLoadFailed": "Tidak bisa memuat paket — periksa internet lalu coba lagi.",
+  "rentalRetry": "Coba Lagi",
+  "rentalTooManyOrders": "Terlalu banyak order aktif untuk dompet ini (maks 3).",
+  "rentalNoTreasury": "Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.",
+  "rentalCtrlError": "Mesin sewa sedang bermasalah — coba lagi sebentar lagi.",
+  "rentalOrderFailed": "Gagal membuat order sewa.",
+  "rentalNodeNotReady": "Dompet belum berjalan — buka dompet dulu.",
+  "rentalPollFailed": "Tidak bisa memuat status terbaru — mencoba lagi…",
+  "profileNodeId": "ID Node Dompet",
+  "profileNodeIdSubtitle": "Dipakai untuk sewa channel & sambung manual antar-HP.",
+  "profileNodeNotReady": "Dompet belum berjalan — ID node muncul sesudah dompet jalan.",
   "home": "Beranda",
   "history": "Riwayat",
   "profile": "Profil",
@@ -397,8 +515,34 @@
   "communityWebsiteLabel": "Website",
   "communityTelegramGroup": "Grup Telegram",
   "communityOpenFailed": "Tidak dapat membuka tautan.",
-  "storeMode": "Mode Toko",
+  "storeMode": "Tokow",
   "storeModeSubtitle": "Kasir toko — penjualan rupiah & program poin nusan",
+  "storeLicenseTitle": "Tokow — Sekali Bayar",
+  "storeLicensePrice": "Rp300.000 sekali bayar, seumur hidup",
+  "storeLicensePackageTitle": "Yang didapat",
+  "storeLicensePackage1": "Update lifetime",
+  "storeLicensePackage2": "Free request fitur bila masuk akal",
+  "storeLicensePackage3": "Konsultasi gratis penerapan di toko",
+  "storeLicenseNodeTitle": "ID Dompet (node id)",
+  "storeLicenseNodeCopy": "Salin",
+  "storeLicenseNodeCopied": "ID dompet disalin",
+  "storeLicenseNodeMissing": "Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.",
+  "storeLicenseCodeLabel": "Kode lisensi",
+  "storeLicenseCodeHint": "Tempel kode dari NUX di sini",
+  "storeLicenseActivate": "Aktifkan",
+  "storeLicenseValid": "Lisensi aktif — Tokow terbuka.",
+  "storeLicenseOpenStore": "Buka Tokow",
+  "storeLicenseFormatError": "Format kode salah — periksa lagi tempelanmu.",
+  "storeLicenseMismatch": "Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.",
+  "storeLicenseNoKey": "Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.",
+  "storeLicenseHowTitle": "Cara beli",
+  "storeLicenseHowBody": "1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.",
+  "storeLicensePlaySoon": "Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.",
+  "storeLicenseFreeProducts": "Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.",
+  "storeLicenseFreeReports": "Laporan ini hanya untuk Tokow berbayar.",
+  "storeLicenseFreeReceipt": "Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.",
+  "storeLicenseFreeUsers": "Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.",
+  "storeLicenseUnlockNow": "Buka Kunci Tokow",
   "storeIdleHint": "Susun pesanan, lalu selesaikan pembayaran dalam rupiah. Poin nusan diperoleh pelanggan sesudah penjualan lunas.",
   "storeFreeAmountLabel": "Nominal Bebas (Rp)",
   "storeAddFreeItem": "Tambah Item Bebas",
@@ -548,7 +692,7 @@
   "storeProductCategory": "Kategori (opsional)",
   "storeShiftTitle": "Shift Kasir",
   "storeShiftNotOpen": "Shift Belum Dibuka",
-  "storeShiftOpenHint": "Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.",
+  "storeShiftOpenHint": "Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.",
   "storeShiftOpen": "Buka Shift",
   "storeShiftClose": "Tutup Shift",
   "storeShiftOpenedAt": "Dibuka {time}",
@@ -655,7 +799,7 @@
   "storePreviewShareReceipt": "Pratinjau & Bagikan",
   "storeOperatorLoginTitle": "Login Operator",
   "storeOperatorSetupTitle": "Buat Akun Owner",
-  "storeOperatorSetupBody": "Mode Toko sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.",
+  "storeOperatorSetupBody": "Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.",
   "storeOperatorNameLabel": "Nama Operator",
   "storeOperatorPinLabel": "PIN (6 digit)",
   "storeOperatorPinConfirmLabel": "Ulangi PIN",
@@ -912,8 +1056,8 @@
   "storeReceiptPromo": "Tanpa pembayaran (promosi)",
   "storeReceiptCustomer": "Pelanggan",
   "storeReceiptDate": "Tanggal",
-  "storeReceiptBillNo": "No. Bill",
-  "storeReceiptTokenNo": "Order/Outlet",
+  "storeReceiptBillNo": "Bill",
+  "storeReceiptTokenNo": "Tag/Outlet",
   "storeReceiptItemHeader": "Item",
   "storeReceiptAmountHeader": "Jumlah",
   "storeReceiptOrderDiscount": "Diskon Order",
@@ -928,6 +1072,7 @@
   "storeMethodSplit": "Gabungan",
   "storeFilterToday": "Hari Ini",
   "storeFilterYesterday": "Kemarin",
+  "storeFilterCurrentShift": "Sesi Ini",
   "storeReportIncome": "Income",
   "storeReportOpeningFloat": "Modal",
   "storeReportCashPosition": "Posisi Tunai",
@@ -967,8 +1112,28 @@
   "storeCustomerNameLabel": "Nama Pelanggan (opsional)",
   "storeSettingsAddress": "Alamat Toko (baris kop struk)",
   "storeSettingsCity": "Kota Toko (baris kop struk)",
-  "storeSettingsShowToken": "Tampilkan Nomor Token di Struk",
-  "storeSettingsShowTokenHint": "Nomor antrean harian pada struk; mulai dari 1 setiap hari.",
+  "storeSettingsShowToken": "Tampilkan Nomor Tag di Struk",
+  "storeSettingsShowTokenHint": "Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.",
+  "storeSettingsTaxTitle": "Pajak Penjualan",
+  "storeSettingsTaxEnabled": "Pajak Aktif (bawaan tiap nota)",
+  "storeSettingsTaxHint": "Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.",
+  "storeSettingsTaxRate": "Tarif Pajak",
+  "storeTaxSwitchLabel": "Pajak ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Pajak ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Teks Penutup Struk",
   "storeSettingsFooterTextHint": "cth. Sampai jumpa lagi!",
   "storeSettingsFooterTextHelper": "Kosongkan untuk teks bawaan bahasa aplikasi.",
@@ -1006,7 +1171,7 @@
   "storeRulesP6": "Untuk menerima dan menukar poin, pelanggan memakai aplikasi ELNUX miliknya sendiri.",
   "storeRulesP7": "Saat pertama kali menerima poin, dompet pelanggan mungkin dikenai biaya pembuatan jalur penerimaan sebesar 0,5% dari jumlah yang diterima (ketentuan jaringan, sekali saja saat jalur dibuat).",
   "storeRulesFooter": "Ketentuan ini mengikuti pedoman program poin toko. Simpan struk belanja sebagai bukti perolehan dan penukaran poin.",
-  "storeMigrationTitle": "Mode Toko Diperbarui",
+  "storeMigrationTitle": "Tokow Diperbarui",
   "storeMigrationShiftClosed": "Shift lama (harga nusan) yang masih terbuka sudah ditutup dan ditandai sebagai data lama. Penjualan mulai sekarang dicatat dalam rupiah.",
   "storeMigrationHeldDropped": "{count} pesanan ditahan versi lama (harga nusan) gugur dan tidak diteruskan.",
   "@storeMigrationHeldDropped": {

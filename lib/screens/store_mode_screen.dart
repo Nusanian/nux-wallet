@@ -16,6 +16,7 @@ import '../services/store_telegram.dart';
 import '../services/store_hold.dart';
 import '../services/store_operators.dart';
 import '../services/store_order_history.dart';
+import '../services/store_license.dart';
 import '../services/store_settings.dart';
 import '../services/store_shift.dart';
 import '../utils/animated_checkmark.dart';
@@ -34,6 +35,7 @@ import 'scan_screen.dart';
 import 'store_customers_screen.dart';
 import 'store_operator_gate.dart';
 import 'store_receipt_preview.dart';
+import 'store_license_screen.dart';
 import 'store_point_rules_screen.dart';
 import 'store_reports_screen.dart';
 import 'store_sales_history_screen.dart';
@@ -161,6 +163,13 @@ class _StoreModeScreenState extends State<StoreModeScreen>
   /// menampilkan nomor token.
   String _outletId = '';
 
+  /// Lisensi Tokow (sekali bayar, 30 Nov 2026): node id dompet +
+  /// apakah gerbang lolos saat layar ini dibuka. Diperiksa ulang
+  /// sesudah kembali dari layar bawah yang bisa mengaktifkan
+  /// lisensi (laporan / pengaturan / katalog).
+  String? _licenseNodeId;
+  bool _licenseUnlocked = false;
+
   // --- Penjualan terakhir & panel sukses ---
   // (Penghitung token kini dinaikkan di dalam transaksi
   // pelunasan basis data — lihat recordSettledSale.)
@@ -252,9 +261,27 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     try {
       final nodeId = await widget.lspService.ownNodeId();
       if (!mounted) return;
-      setState(() => _outletId = outletIdFromNodeId(nodeId));
+      final unlocked = await StoreLicenseService().isUnlocked(nodeId);
+      if (!mounted) return;
+      setState(() {
+        _outletId = outletIdFromNodeId(nodeId);
+        _licenseNodeId = nodeId;
+        _licenseUnlocked = unlocked;
+      });
     } catch (_) {
       // Node belum berjalan — biarkan kosong.
+    }
+  }
+
+  /// Periksa ulang lisensi sesudah kembali dari layar bawah
+  /// (laporan / pengaturan / katalog) — merchant bisa saja
+  /// mengaktifkan lisensi dari sana lewat paywall.
+  Future<void> _refreshLicense() async {
+    final unlocked = await StoreLicenseService().isUnlocked(
+      _licenseNodeId,
+    );
+    if (mounted && unlocked != _licenseUnlocked) {
+      setState(() => _licenseUnlocked = unlocked);
     }
   }
 
@@ -978,7 +1005,23 @@ class _StoreModeScreenState extends State<StoreModeScreen>
   // Pesanan
   // ------------------------------------------------------------------
 
-  int get _grandTotal => orderGrandTotalRp(_lines, _orderDiscount);
+  /// Pratinjau pajak pesanan berjalan (bila pajak aktif di
+  /// Pengaturan): dihitung dari sisa sesudah diskon order.
+  /// Penukaran poin baru diputuskan di halaman bayar, jadi
+  /// angka final di sana bisa lebih kecil bila kasir menukar
+  /// poin — pratinjau ini bukan tagihan final.
+  int get _taxPreviewRp => _settings.taxEnabled
+      ? taxAmountRp(
+          baseRp: orderDueRp(_lines, _orderDiscount),
+          ratePercent: _settings.taxRatePercent,
+        )
+      : 0;
+
+  int get _grandTotal => orderGrandTotalRp(
+    _lines,
+    _orderDiscount,
+    taxRp: _taxPreviewRp,
+  );
 
   void _addProduct(CatalogItem item) {
     // Pengali adalah state keypad yang sama lintas mode
@@ -1448,12 +1491,15 @@ class _StoreModeScreenState extends State<StoreModeScreen>
       builder: (_) => _CatalogManagerSheet(
         initialItems: _catalog,
         initialCode: initialCode,
+        isUnlocked: _licenseUnlocked,
+        nodeIdHex: _licenseNodeId,
         onChanged: (items) {
           setState(() => _catalog = items);
           _catalogStore.save(items);
         },
       ),
     );
+    if (mounted) await _refreshLicense();
   }
 
   // ------------------------------------------------------------------
@@ -2144,6 +2190,7 @@ class _StoreModeScreenState extends State<StoreModeScreen>
       cashierLabel: l10n.storeReceiptCashier,
       pointsDiscountLabel: (points) =>
           l10n.storeReceiptPointsDiscountLabel(_fmtRp(points)),
+      taxLabel: (rate) => l10n.storeReceiptTaxLabel(rate),
       pointsRuleText: (rate) => l10n.storeReceiptPointsRule(rate),
     );
   }
@@ -2185,8 +2232,14 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const StoreReportsScreen()),
+      MaterialPageRoute(
+        builder: (_) => StoreReportsScreen(
+          isUnlocked: _licenseUnlocked,
+          nodeIdHex: _licenseNodeId,
+        ),
+      ),
     );
+    if (mounted) await _refreshLicense();
   }
 
   /// Buka Pengaturan Toko — wilayah admin (keputusan (a)):
@@ -2197,10 +2250,16 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const StoreSettingsScreen()),
+      MaterialPageRoute(
+        builder: (_) => StoreSettingsScreen(
+          isUnlocked: _licenseUnlocked,
+          nodeIdHex: _licenseNodeId,
+        ),
+      ),
     );
     if (!mounted) return;
     final s = await _settingsStore.load();
+    await _refreshLicense();
     if (mounted) setState(() => _settings = s);
   }
 
@@ -2221,6 +2280,8 @@ class _StoreModeScreenState extends State<StoreModeScreen>
           onVoidApproval: () => _requireAdminApproval('sale-void'),
           onVoidSale: _voidSettledSale,
           outletId: _outletId,
+          currentShiftOpenedMs:
+              _openShift?.openedAt.millisecondsSinceEpoch,
         ),
       ),
     );
@@ -2874,6 +2935,12 @@ class _StoreModeScreenState extends State<StoreModeScreen>
             context,
             l10n.storeTotalDiscount,
             '−Rp${_fmtRp(orderTotalDiscountRp(_lines, _orderDiscount))}',
+          ),
+        if (_taxPreviewRp > 0)
+          _summaryRow(
+            context,
+            l10n.storeReceiptTaxLabel(_settings.taxRatePercent),
+            '+Rp${_fmtRp(_taxPreviewRp)}',
           ),
         const SizedBox(height: 6),
         Row(
@@ -4097,7 +4164,34 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
         )
       : 0;
 
-  int get _remainingRp => _dueBeforePoints - _pointsDiscountRp;
+  /// Pajak untuk nota ini: bawaan mengikuti Pengaturan (fix
+  /// ON/OFF); kasir bisa mengubahnya untuk nota ini saja —
+  /// tidak mengubah Pengaturan.
+  late bool _taxApplied;
+
+  @override
+  void initState() {
+    super.initState();
+    _taxApplied = widget.settings.taxEnabled;
+  }
+
+  /// Basis pajak: sisa sesudah semua diskon (termasuk diskon
+  /// poin) — pajak hanya atas rupiah yang sungguh dibayar.
+  int get _taxBaseRp => _dueBeforePoints - _pointsDiscountRp;
+
+  int get _taxRp => _taxApplied
+      ? taxAmountRp(
+          baseRp: _taxBaseRp,
+          ratePercent: widget.settings.taxRatePercent,
+        )
+      : 0;
+
+  int get _remainingRp => orderGrandTotalRp(
+    widget.lines,
+    widget.orderDiscount,
+    pointsDiscountRp: _pointsDiscountRp,
+    taxRp: _taxRp,
+  );
 
   /// Plafon poin dari sisi belanja saja (nilai per poin &
   /// persentase maksimal dari total).
@@ -4115,7 +4209,9 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
 
   int get _earnedPreview => widget.settings.pointsEnabled
       ? pointsEarnedFor(
-          paidRp: _remainingRp,
+          // Poin lahir dari rupiah barang yang dibayar —
+          // pajak bukan belanja, jadi tidak ikut dihitung.
+          paidRp: _taxBaseRp,
           stepRp: widget.settings.earnStepRp,
           pointsPerStep: widget.settings.earnPointsPerStep,
         )
@@ -4281,6 +4377,8 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
       pointsRedeemed: _redeemApplied ? _redeemPoints : 0,
       pointsRedeemOffer: _redeemApplied ? _redeemOffer : null,
       pointsDiscountRp: _pointsDiscountRp,
+      taxRp: _taxRp,
+      taxRatePercent: _taxApplied ? widget.settings.taxRatePercent : 0,
       pointsEarned: _earnedPreview,
       pointsIssueStatus: _earnedPreview > 0
           ? issueStatusPending
@@ -4435,6 +4533,33 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
                   ),
                   '−Rp${formatRupiah(_pointsDiscountRp)}',
                 ),
+              if (widget.settings.taxRatePercent > 0) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.storeTaxSwitchLabel(
+                          widget.settings.taxRatePercent,
+                        ),
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    Switch(
+                      value: _taxApplied,
+                      onChanged: (v) =>
+                          setState(() => _taxApplied = v),
+                    ),
+                  ],
+                ),
+                if (_taxRp > 0)
+                  _paySummaryRow(
+                    context,
+                    l10n.storeReceiptTaxLabel(
+                      widget.settings.taxRatePercent,
+                    ),
+                    '+Rp${formatRupiah(_taxRp)}',
+                  ),
+              ],
               const Divider(height: 22),
               Row(
                 children: [
@@ -4456,7 +4581,10 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
                   ),
                 ],
               ),
-              if (widget.settings.pointsEnabled && due > 0) ...[
+              if (showRedeemCard(
+                pointsEnabled: widget.settings.pointsEnabled,
+                dueRp: due,
+              )) ...[
                 const SizedBox(height: 20),
                 _buildRedeemSection(context),
               ],
@@ -4903,11 +5031,18 @@ class _CatalogManagerSheet extends StatefulWidget {
     required this.initialItems,
     required this.onChanged,
     this.initialCode,
+    this.isUnlocked = false,
+    this.nodeIdHex,
   });
 
   final List<CatalogItem> initialItems;
   final String? initialCode;
   final ValueChanged<List<CatalogItem>> onChanged;
+
+  /// Tokow berbayar (30 Nov 2026): versi gratis maksimal
+  /// [freeTierMaxProducts] produk — tambah ke-6 membuka paywall.
+  final bool isUnlocked;
+  final String? nodeIdHex;
 
   @override
   State<_CatalogManagerSheet> createState() => _CatalogManagerSheetState();
@@ -4916,10 +5051,15 @@ class _CatalogManagerSheet extends StatefulWidget {
 class _CatalogManagerSheetState extends State<_CatalogManagerSheet> {
   late List<CatalogItem> _items;
 
+  /// Status terbuka layar ini (bisa berubah bila merchant
+  /// mengaktifkan lisensi dari paywall di tengah kelola katalog).
+  late bool _unlocked;
+
   @override
   void initState() {
     super.initState();
     _items = List.of(widget.initialItems);
+    _unlocked = widget.isUnlocked;
     final code = widget.initialCode;
     if (code != null && code.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -4939,6 +5079,19 @@ class _CatalogManagerSheetState extends State<_CatalogManagerSheet> {
     String? initialCode,
   }) async {
     final l10n = context.l10n;
+    // Batas gratis (30 Nov 2026): produk ke-6 butuh Tokow
+    // berbayar. Ubah produk yang sudah ada tetap bebas — yang
+    // dihitung hanya TAMBAH baru melewati batas.
+    if (existing == null &&
+        catalogAddBlocked(itemCount: _items.length, isUnlocked: _unlocked)) {
+      final activated = await requestStoreUnlock(
+        context,
+        nodeIdHex: widget.nodeIdHex,
+        reason: l10n.storeLicenseFreeProducts,
+      );
+      if (!activated || !mounted) return;
+      setState(() => _unlocked = true);
+    }
     final existingDiscount = existing?.defaultDiscount;
     // Kode produk (keputusan NUX 8 Nov 2026): kode adalah kunci
     // input pesanan lewat pindai, jadi WAJIB selalu ada. Saat

@@ -235,7 +235,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jelajahAllCities => 'Semua kota';
 
   @override
-  String get jelajahPointsProgram => 'Program Poin Mode Toko';
+  String get jelajahPointsProgram => 'Program Poin Tokow';
 
   @override
   String get jelajahCopyOffer => 'Salin Offer';
@@ -258,6 +258,188 @@ class AppLocalizationsId extends AppLocalizations {
   String jelajahDirectoryUpdated(String time) {
     return 'Direktori diperbarui $time';
   }
+
+  @override
+  String get rentalTitle => 'Sewa Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.';
+
+  @override
+  String get rentalCapacity => 'Kapasitas';
+
+  @override
+  String get rentalDuration => 'Durasi';
+
+  @override
+  String get rentalFee => 'Biaya';
+
+  @override
+  String rentalDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get rentalRentButton => 'Sewa';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Sewa — bayar $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Tetap di aplikasi sampai channel siap';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.';
+
+  @override
+  String get rentalPayTitle => 'Bayar biaya sewa';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'Biaya $fee dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Bayar dari Saldo ELNUX';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Invoice biaya';
+
+  @override
+  String get rentalPayExpiry =>
+      'Bayar dalam 15 menit, atau order batal otomatis.';
+
+  @override
+  String get rentalPaying => 'Mengirim pembayaran…';
+
+  @override
+  String get rentalPayFailed =>
+      'Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.';
+
+  @override
+  String get rentalCopyInvoice => 'Salin Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice disalin';
+
+  @override
+  String get rentalWaitPayment =>
+      'Pembayaran dikirim — menunggu mesin mengonfirmasi…';
+
+  @override
+  String get rentalPaid => 'Pembayaran diterima — mesin membuka channel…';
+
+  @override
+  String get rentalOpening => 'Channel sedang dibuka…';
+
+  @override
+  String get rentalActive => 'Channel sewa aktif';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'Bisa terima sampai sekitar $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return 'Sisa $days hari $hours jam';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return 'Sisa $hours jam $minutes mnt';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return 'Sisa $minutes mnt';
+  }
+
+  @override
+  String get rentalExpired => 'Masa sewa habis';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Sewa $label';
+  }
+
+  @override
+  String get rentalClosing => 'Masa sewa habis — channel sedang ditutup…';
+
+  @override
+  String get rentalDone => 'Sewa selesai — channel sudah ditutup.';
+
+  @override
+  String get rentalFailed =>
+      'Order dibatalkan — biaya tidak dibayar tepat waktu.';
+
+  @override
+  String get rentalNewOrder => 'Buat Order Baru';
+
+  @override
+  String get rentalDoneButton => 'Selesai';
+
+  @override
+  String get rentalLoadFailed =>
+      'Tidak bisa memuat paket — periksa internet lalu coba lagi.';
+
+  @override
+  String get rentalRetry => 'Coba Lagi';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Terlalu banyak order aktif untuk dompet ini (maks 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.';
+
+  @override
+  String get rentalCtrlError =>
+      'Mesin sewa sedang bermasalah — coba lagi sebentar lagi.';
+
+  @override
+  String get rentalOrderFailed => 'Gagal membuat order sewa.';
+
+  @override
+  String get rentalNodeNotReady => 'Dompet belum berjalan — buka dompet dulu.';
+
+  @override
+  String get rentalPollFailed =>
+      'Tidak bisa memuat status terbaru — mencoba lagi…';
+
+  @override
+  String get profileNodeId => 'ID Node Dompet';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Dipakai untuk sewa channel & sambung manual antar-HP.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Dompet belum berjalan — ID node muncul sesudah dompet jalan.';
 
   @override
   String get home => 'Beranda';
@@ -846,11 +1028,99 @@ class AppLocalizationsId extends AppLocalizations {
   String get communityOpenFailed => 'Tidak dapat membuka tautan.';
 
   @override
-  String get storeMode => 'Mode Toko';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
       'Kasir toko — penjualan rupiah & program poin nusan';
+
+  @override
+  String get storeLicenseTitle => 'Tokow — Sekali Bayar';
+
+  @override
+  String get storeLicensePrice => 'Rp300.000 sekali bayar, seumur hidup';
+
+  @override
+  String get storeLicensePackageTitle => 'Yang didapat';
+
+  @override
+  String get storeLicensePackage1 => 'Update lifetime';
+
+  @override
+  String get storeLicensePackage2 => 'Free request fitur bila masuk akal';
+
+  @override
+  String get storeLicensePackage3 => 'Konsultasi gratis penerapan di toko';
+
+  @override
+  String get storeLicenseNodeTitle => 'ID Dompet (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Salin';
+
+  @override
+  String get storeLicenseNodeCopied => 'ID dompet disalin';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.';
+
+  @override
+  String get storeLicenseCodeLabel => 'Kode lisensi';
+
+  @override
+  String get storeLicenseCodeHint => 'Tempel kode dari NUX di sini';
+
+  @override
+  String get storeLicenseActivate => 'Aktifkan';
+
+  @override
+  String get storeLicenseValid => 'Lisensi aktif — Tokow terbuka.';
+
+  @override
+  String get storeLicenseOpenStore => 'Buka Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Format kode salah — periksa lagi tempelanmu.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.';
+
+  @override
+  String get storeLicenseHowTitle => 'Cara beli';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.';
+
+  @override
+  String get storeLicenseFreeReports =>
+      'Laporan ini hanya untuk Tokow berbayar.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Buka Kunci Tokow';
 
   @override
   String get storeIdleHint =>
@@ -1108,7 +1378,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.';
+      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.';
 
   @override
   String get storeShiftOpen => 'Buka Shift';
@@ -1268,7 +1538,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeOperatorSetupBody =>
-      'Mode Toko sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.';
+      'Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.';
 
   @override
   String get storeOperatorNameLabel => 'Nama Operator';
@@ -1737,10 +2007,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeReceiptDate => 'Tanggal';
 
   @override
-  String get storeReceiptBillNo => 'No. Bill';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'Order/Outlet';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1784,6 +2054,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeFilterYesterday => 'Kemarin';
+
+  @override
+  String get storeFilterCurrentShift => 'Sesi Ini';
 
   @override
   String get storeReportIncome => 'Income';
@@ -1888,11 +2161,34 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeSettingsCity => 'Kota Toko (baris kop struk)';
 
   @override
-  String get storeSettingsShowToken => 'Tampilkan Nomor Token di Struk';
+  String get storeSettingsShowToken => 'Tampilkan Nomor Tag di Struk';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Nomor antrean harian pada struk; mulai dari 1 setiap hari.';
+      'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.';
+
+  @override
+  String get storeSettingsTaxTitle => 'Pajak Penjualan';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Pajak Aktif (bawaan tiap nota)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tarif Pajak';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
 
   @override
   String get storeSettingsFooterText => 'Teks Penutup Struk';
@@ -1991,7 +2287,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketentuan ini mengikuti pedoman program poin toko. Simpan struk belanja sebagai bukti perolehan dan penukaran poin.';
 
   @override
-  String get storeMigrationTitle => 'Mode Toko Diperbarui';
+  String get storeMigrationTitle => 'Tokow Diperbarui';
 
   @override
   String get storeMigrationShiftClosed =>

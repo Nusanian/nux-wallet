@@ -1,7 +1,5 @@
-Offline Mode, Channel Management, and Market Info fixes:
-- The offline session chip on the Home screen is now tappable → it opens the Offline Mode screen directly
-- The privacy policy is now shown inside the app (WebView) with a one-time consent gate — the checkbox activates after scrolling to the bottom
-- Channel cards now follow the display unit and show when they were created ("Opened")
-- Offline Mode is now available without the testnet gate
-- LSP channel cards now show the node id
-- The NUX/IDR rate in Market Info now comes directly from CoinPaprika in a single call
+Tokow, licensing, tax, and Channel Rental:
+- Store Mode is now Tokow: settings save immediately, a "This Session" filter in sales history, and tag numbers
+- Paid Tokow: the license gate is now live with 4 free-tier limits
+- Sales tax: rate and ON/OFF switch, plus per-receipt on/off — free for all tiers
+- Channel Rental: showcase in Explore, a waiting screen, countdown on channel cards, and your own node id in Profile

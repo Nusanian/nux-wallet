@@ -1,7 +1,5 @@
-Perbaikan Mode Offline, Kelola Channel, dan Info Pasar:
-- Chip sesi offline di Beranda kini bisa diketuk → langsung membuka layar Mode Offline
-- Kebijakan privasi kini tampil di aplikasi (WebView) dengan persetujuan sekali — centangan aktif sesudah gulir sampai bawah
-- Kartu channel kini mengikuti satuan tampilan dan menampilkan waktu dibuat ("Dibuka")
-- Mode Offline kini tersedia tanpa gerbang testnet
-- Kartu channel LSP kini menampilkan id node
-- Kurs NUX/IDR di Info Pasar kini diambil langsung dari CoinPaprika dalam satu panggilan
+Tokow, lisensi, pajak, dan Sewa Channel:
+- Mode Toko kini bernama Tokow: pengaturan tersimpan langsung, filter "Sesi Ini" di riwayat penjualan, dan nomor tag
+- Tokow berbayar: gerbang lisensi kini aktif dengan 4 batas tier gratis
+- Pajak penjualan: tarif dan saklar ON/OFF, plus on/off per nota — gratis untuk semua tier
+- Sewa Channel: etalase di Jelajah, layar tunggu, hitung mundur di kartu channel, dan id node sendiri di Profil

@@ -11,6 +11,8 @@ import '../services/fee_estimate.dart';
 import '../services/lsp_service.dart';
 import '../services/offline_spike_utils.dart';
 import '../services/opening_paths_store.dart';
+import '../services/rental_orders.dart';
+import '../services/sewa_service.dart';
 import '../theme.dart';
 import '../unit_controller.dart';
 import '../utils/amount_input.dart';
@@ -138,6 +140,12 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
   // atau pengambilan gagal) — fail-open seperti baris biaya.
   final Map<String, DateTime> _fundingBlockTimes = {};
   final Set<String> _fundingBlockTimeTried = {};
+
+  /// Order sewa dompet ini yang tersimpan lokal (untuk hitung
+  /// mundur di kartu channel sewa — dicocokkan lewat
+  /// userChannelId, kunci stabil channel).
+  final RentalOrderStore _rentalStore = RentalOrderStore();
+  List<RentalRecord> _rentals = const [];
   // Penjaga dalam-penerbangan pembukaan channel — tombol terkunci
   // selama panggilan openChannel berjalan.
   bool _openingChannel = false;
@@ -248,6 +256,10 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
         _loadFailed = false;
       });
       _syncRefreshTimer();
+      // Sewaan (best-effort, jangan gagalkan muatan channel):
+      // muat record lokal + pangkas record kedaluwarsa yang
+      // channel-nya sudah tidak ada di node.
+      await _muatSewaan(sorted);
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -261,6 +273,36 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
           setState(() => _refreshing = false);
         }
       }
+    }
+  }
+
+  /// Muat record sewa lokal + pangkas record kedaluwarsa yang
+  /// channel-nya sudah tidak ada di node. Best-effort: gagal
+  /// baca simpanan = daftar kosong, layar tetap jalan.
+  Future<void> _muatSewaan(List<ChannelDetails> channels) async {
+    try {
+      final semua = await _rentalStore.load();
+      final sekarang = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final hidup = <RentalRecord>[];
+      for (final record in semua) {
+        final adaChannel = record.userChannelId.isEmpty ||
+            channels.any(
+              (ch) =>
+                  userChannelIdHex(ch.userChannelId).toLowerCase() ==
+                  record.userChannelId.toLowerCase(),
+            );
+        final kedaluwarsaLama = record.expiresAt != null &&
+            sekarang > record.expiresAt! + 86400;
+        if (!adaChannel && kedaluwarsaLama) {
+          await _rentalStore.remove(record.orderId);
+          continue;
+        }
+        hidup.add(record);
+      }
+      if (!mounted) return;
+      setState(() => _rentals = hidup);
+    } catch (_) {
+      // Diam — hitung mundur hanya tambahan tampilan.
     }
   }
 
@@ -1377,6 +1419,49 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     );
   }
 
+  /// Record sewa untuk channel ini (cocok userChannelId) — null
+  /// bila channel ini bukan channel sewa.
+  RentalRecord? _rentalFor(ChannelDetails ch) =>
+      RentalOrderStore.findByChannel(
+        _rentals,
+        userChannelIdHex(ch.userChannelId),
+      );
+
+  /// Teks hitung mundur sewa satu baris: "Sewa {label} — Sisa
+  /// 6 hari 4 jam" (atau "Masa sewa habis"). Sebelum aktif
+  /// (belum ada expires_at) tampilkan label status ordernya.
+  String _teksSewa(RentalRecord rental) {
+    final l10n = context.l10n;
+    final label = l10n.rentalChannelLabel(rental.packageLabel);
+    if (rental.expiresAt == null) {
+      return '$label — ${_labelStatusSewa(rental.status)}';
+    }
+    final sisa = rentalRemainingParts(
+      expiresAtEpoch: rental.expiresAt!,
+      now: DateTime.now(),
+    );
+    if (sisa.expired) return '$label — ${l10n.rentalExpired}';
+    if (sisa.days > 0) {
+      return '$label — ${l10n.rentalRemainingDays(sisa.days, sisa.hours)}';
+    }
+    if (sisa.hours > 0) {
+      return '$label — ${l10n.rentalRemainingHours(sisa.hours, sisa.minutes)}';
+    }
+    return '$label — ${l10n.rentalRemainingMinutes(sisa.minutes)}';
+  }
+
+  String _labelStatusSewa(String status) {
+    return switch (rentalStepFromStatus(status)) {
+      RentalStep.awaitingPayment => context.l10n.rentalPayTitle,
+      RentalStep.paid => context.l10n.rentalPaid,
+      RentalStep.opening => context.l10n.rentalOpening,
+      RentalStep.active => context.l10n.rentalActive,
+      RentalStep.closing => context.l10n.rentalClosing,
+      RentalStep.done => context.l10n.rentalDone,
+      RentalStep.failed => context.l10n.rentalFailed,
+    };
+  }
+
   Widget _barisChannel(ChannelDetails ch) {
     final l10n = context.l10n;
     final isLsp = _isLsp(ch);
@@ -1478,6 +1563,21 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
             Text(
               '${l10n.channelOpenedLabel} ${formatFullDateTime(_fundingBlockTimes[ch.fundingTxo?.txid.hash]!, locale: Localizations.localeOf(context).languageCode)}',
               style: TextStyle(fontSize: 12, color: context.palette.muted),
+            ),
+          ],
+          // Hitung mundur sewa (rancangan §5 langkah 5): bila channel
+          // ini adalah channel sewa (cocok userChannelId dengan
+          // record lokal), tampilkan sisa masa sewanya — hijau,
+          // satu baris, di bawah "Dibuka".
+          if (_rentalFor(ch) != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              _teksSewa(_rentalFor(ch)!),
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF34D399),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
           // Txid pendanaan (PR 2 rancangan Kelola Channel):

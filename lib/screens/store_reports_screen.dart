@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../locale_controller.dart';
 import '../theme.dart';
 import 'store_bestsellers_screen.dart';
+import 'store_license_screen.dart';
 import 'store_payment_report_screen.dart';
 import 'store_product_sales_screen.dart';
 
@@ -12,11 +13,63 @@ import 'store_product_sales_screen.dart';
 /// (persetujuan PIN admin, pola yang sama dengan Pengaturan
 /// Toko), jadi layar ini sendiri tidak memeriksa peran lagi.
 ///
+/// Batas gratis (30 Nov 2026): laporan Penjualan (shift) tetap
+/// terbuka untuk semua; ketiga laporan di halaman ini —
+/// Produk Terlaris, Penjualan Produk, Pembayaran — hanya untuk
+/// Tokow berbayar. Ubin terkunci menampilkan gembok + alasan,
+/// ketukan membuka paywall; sesudah aktivasi, ubin terbuka dan
+/// laporan bisa dibuka seperti biasa.
+///
 /// Laporan baru cukup ditambahkan sebagai satu entri di daftar
 /// isi build() + satu layar laporan — bentuk halaman ini tidak
 /// berubah mengikuti bertambahnya jenis laporan.
-class StoreReportsScreen extends StatelessWidget {
-  const StoreReportsScreen({super.key});
+class StoreReportsScreen extends StatefulWidget {
+  const StoreReportsScreen({
+    super.key,
+    this.isUnlocked = false,
+    this.nodeIdHex,
+  });
+
+  /// Tokow berbayar (bawaan false = terkunci, fail-closed).
+  final bool isUnlocked;
+
+  /// Node id dompet, untuk paywall.
+  final String? nodeIdHex;
+
+  @override
+  State<StoreReportsScreen> createState() => _StoreReportsScreenState();
+}
+
+class _StoreReportsScreenState extends State<StoreReportsScreen> {
+  late bool _unlocked;
+
+  @override
+  void initState() {
+    super.initState();
+    _unlocked = widget.isUnlocked;
+  }
+
+  Future<void> _open(_ReportEntry entry) async {
+    if (_unlocked) {
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: entry.builder),
+      );
+      return;
+    }
+    final activated = await requestStoreUnlock(
+      context,
+      nodeIdHex: widget.nodeIdHex,
+      reason: context.l10n.storeLicenseFreeReports,
+    );
+    if (!activated || !mounted) return;
+    setState(() => _unlocked = true);
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: entry.builder),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +99,12 @@ class StoreReportsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (final entry in entries) _ReportTile(entry: entry),
+          for (final entry in entries)
+            _ReportTile(
+              entry: entry,
+              locked: !_unlocked,
+              onTap: () => _open(entry),
+            ),
         ],
       ),
     );
@@ -70,9 +128,15 @@ class _ReportEntry {
 }
 
 class _ReportTile extends StatelessWidget {
-  const _ReportTile({required this.entry});
+  const _ReportTile({
+    required this.entry,
+    required this.locked,
+    required this.onTap,
+  });
 
   final _ReportEntry entry;
+  final bool locked;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -85,10 +149,7 @@ class _ReportTile extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: entry.builder),
-        ),
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -126,11 +187,35 @@ class _ReportTile extends StatelessWidget {
                         color: context.palette.muted,
                       ),
                     ),
+                    if (locked) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.lock_rounded,
+                            size: 13,
+                            color: Colors.orange,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              context.l10n.storeLicenseFreeReports,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.orange,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                locked
+                    ? Icons.lock_rounded
+                    : Icons.chevron_right_rounded,
                 color: context.palette.muted,
               ),
             ],
