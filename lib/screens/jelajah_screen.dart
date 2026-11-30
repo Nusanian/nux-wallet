@@ -14,6 +14,42 @@ import '../utils/format.dart';
 import '../utils/friendly_error.dart';
 import 'rental_order_screen.dart';
 
+/// Ikon tiap tier paket sewa — dekorasi kartu plan (NUX, 1 Des 2026):
+/// ikon mengikuti nama paketnya (tunas → piala). Tier tak dikenal
+/// (paket baru dari server) → ikon tagihan umum, bukan crash.
+IconData rentalTierIcon(String packageId) {
+  return switch (packageId.split('-').first) {
+    'kecil' => Icons.spa_rounded,
+    'sedang' => Icons.eco_rounded,
+    'besar' => Icons.park_rounded,
+    'raksasa' => Icons.terrain_rounded,
+    'paus' => Icons.waves_rounded,
+    'jumbo' => Icons.flight_rounded,
+    'kolosal' => Icons.account_balance_rounded,
+    'titan' => Icons.bolt_rounded,
+    'legenda' => Icons.emoji_events_rounded,
+    _ => Icons.local_offer_rounded,
+  };
+}
+
+/// Lencana kecil ikon tier — aksen hijau yang sama dengan kartu
+/// Sewaku (bukan warna per tier: dekorasi sedikit saja).
+Widget _lencanaTier(String packageId) {
+  return Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: const Color(0xFF34D399).withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Icon(
+      rentalTierIcon(packageId),
+      size: 20,
+      color: const Color(0xFF10B981),
+    ),
+  );
+}
+
 /// Layar Jelajah — pengganti tab Pasar.
 ///
 /// Tiga seksi dalam satu halaman bergulir (keputusan NUX
@@ -626,6 +662,8 @@ class _JelajahScreenState extends State<JelajahScreen> {
         children: [
           Row(
             children: [
+              _lencanaTier(paket.id),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   rentalLocalizedLabel(
@@ -697,17 +735,25 @@ class _JelajahScreenState extends State<JelajahScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              rentalLocalizedLabel(
-                l10n,
-                paket.id,
-                paket.durationSecs,
-                paket.label,
-              ),
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
+            Row(
+              children: [
+                _lencanaTier(paket.id),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    rentalLocalizedLabel(
+                      l10n,
+                      paket.id,
+                      paket.durationSecs,
+                      paket.label,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             _barisDetail(

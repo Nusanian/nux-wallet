@@ -86,6 +86,21 @@ void main() {
       expect(find.textContaining('2.500'), findsWidgets);
     });
 
+    testWidgets('tiap kartu paket memakai ikon tiernya', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: SewaService(client: _clientOk()),
+          ),
+        ),
+      );
+      await _pumpUntilFound(tester, find.text('Kecil — 7 hari'));
+      expect(find.byIcon(Icons.spa_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.flight_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.local_offer_rounded), findsNothing);
+    });
+
     testWidgets('server gagal -> kartu coba-lagi, bukan crash',
         (tester) async {
       final gagal = SewaService(
@@ -302,6 +317,25 @@ void main() {
         find.text('Sewa Jumbo — 30 hari'),
       );
       expect(find.textContaining('Sisa 29 hari'), findsOneWidget);
+    });
+  });
+
+  group('rentalTierIcon', () {
+    test('sembilan tier memetakan ke ikonnya masing-masing', () {
+      expect(rentalTierIcon('kecil-7'), Icons.spa_rounded);
+      expect(rentalTierIcon('sedang-7'), Icons.eco_rounded);
+      expect(rentalTierIcon('besar-30'), Icons.park_rounded);
+      expect(rentalTierIcon('raksasa-30'), Icons.terrain_rounded);
+      expect(rentalTierIcon('paus-30'), Icons.waves_rounded);
+      expect(rentalTierIcon('jumbo-30'), Icons.flight_rounded);
+      expect(rentalTierIcon('kolosal-30'), Icons.account_balance_rounded);
+      expect(rentalTierIcon('titan-30'), Icons.bolt_rounded);
+      expect(rentalTierIcon('legenda-30'), Icons.emoji_events_rounded);
+    });
+
+    test('tier tak dikenal -> ikon tagihan umum', () {
+      expect(rentalTierIcon('baru-30'), Icons.local_offer_rounded);
+      expect(rentalTierIcon(''), Icons.local_offer_rounded);
     });
   });
 }
