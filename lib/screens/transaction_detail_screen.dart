@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../locale_controller.dart';
 import '../unit_controller.dart';
+import '../services/payment_notes.dart';
 import '../services/print_service.dart';
 import '../services/saved_invoices.dart';
 import '../theme.dart';
@@ -44,10 +45,39 @@ class TransactionDetailScreen extends StatelessWidget {
   /// invoice ada, atau pembayaran keluar/on-chain).
   final SavedInvoice? savedInvoice;
 
+  /// Catatan pembayaran (deskripsi invoice) dari simpanan lokal;
+  /// null bila pembayaran ini tidak punya catatan. Catatan
+  /// pembayaran node sendiri tidak membawa deskripsi.
+  final String? note;
+
+  /// Tag rute lokal pembayaran (lihat PaymentTagStore); null bila
+  /// tidak tercatat. Saat ini hanya 'direct' yang dikenal:
+  /// pembayaran berjalan lewat channel langsung antar-HP.
+  final String? routeTag;
+
+  /// Label kustom offer Bolt12 statis node ini (lihat
+  /// Bolt12OfferStore); null bila user tidak memasang label.
+  /// Diterapkan dengan syarat yang sama persis seperti baris
+  /// riwayat — hanya untuk pembayaran Bolt12 MASUK — supaya
+  /// jenis yang tampil di sini sama dengan tag barisnya.
+  final String? bolt12Label;
+
+  /// Label pendanaan channel untuk kiriman on-chain ini (lihat
+  /// ChannelFundingLabelStore); null bila kiriman ini bukan
+  /// pendanaan channel. Hanya berlaku untuk kiriman KELUAR —
+  /// pendanaan tampil sebagai kiriman on-chain di sisi pendana
+  /// saja — dan hanya di layar detail ini, bukan di baris
+  /// riwayat (§4.4 rancangan Kelola Channel).
+  final String? fundingLabel;
+
   const TransactionDetailScreen({
     super.key,
     required this.payment,
     this.savedInvoice,
+    this.note,
+    this.routeTag,
+    this.bolt12Label,
+    this.fundingLabel,
   });
 
   String _hex(Iterable<int> bytes) =>
@@ -115,8 +145,13 @@ class TransactionDetailScreen extends StatelessWidget {
     final amountText = payment.amountMsat == null
         ? '-'
         : '${isIn ? '+' : '-'}${context.formatWalletAmount(payment.amountMsat!)}';
-    final typeText =
-        _isJit ? 'Lightning JIT' : _isOnchain ? 'On-chain' : 'Lightning';
+    final typeText = _isJit
+        ? 'Lightning JIT'
+        : _isOnchain
+            ? 'On-chain'
+            : routeTag == paymentTagDirect
+                ? 'Lightning Direct'
+                : 'Lightning';
     final txid = _txid;
     final hashHex = _paymentHashHex;
     final printableInvoice = savedInvoice != null &&
@@ -160,11 +195,23 @@ class TransactionDetailScreen extends StatelessWidget {
     final amountText = payment.amountMsat == null
         ? '—'
         : '${isIn ? '+' : '−'}${context.formatWalletAmount(payment.amountMsat!)}';
-    final typeText = _isJit
-        ? '⚡ JIT'
-        : _isOnchain
-            ? '⛓ on-chain'
-            : '⚡ Lightning';
+    // Jenis tampil dihitung helper yang SAMA dengan tag baris
+    // riwayat, supaya kedua permukaan tidak bisa berbeda
+    // urutan maupun pangkasannya. Satu-satunya penyesuaian:
+    // permukaan detail yang lapang menulis 'Lightning' di
+    // belakang petir polos, bukan '⚡' saja seperti baris sempit.
+    final tag = historyRowTag(
+      isJit: _isJit,
+      isOnchain: _isOnchain,
+      routeTag: routeTag,
+      isBolt12Inbound: isIn && payment.kind is PaymentKind_Bolt12Offer,
+      bolt12Label: bolt12Label,
+      // Label pendanaan hanya untuk kiriman keluar — pertahanan
+      // kedua sesudah pemanggil (main.dart) yang memang hanya
+      // mengopernya untuk kiriman on-chain keluar.
+      fundingLabel: isIn ? null : fundingLabel,
+    );
+    final typeText = tag == historyRowTagBare ? '⚡ Lightning' : tag;
     final hashHex = _paymentHashHex;
     final txid = _txid;
 
@@ -212,6 +259,8 @@ class TransactionDetailScreen extends StatelessWidget {
                   _row(context, context.l10n.txType, typeText),
                   _row(context, context.l10n.txStatus, statusText),
                   _row(context, context.l10n.amountLabel, amountText),
+                  if (note != null)
+                    _row(context, context.l10n.txNote, note!),
                   _row(context, context.l10n.txTime, _fullTime(context)),
                 ],
               ),
@@ -269,7 +318,13 @@ class TransactionDetailScreen extends StatelessWidget {
                     version: QrVersions.auto,
                     size: 220,
                     backgroundColor: Colors.white,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
+                    // Logo ELNUX di tengah QR (konsisten dengan
+                    // layar Terima); level H menjaga terpindai.
+                    errorCorrectionLevel: QrErrorCorrectLevel.H,
+                    embeddedImage: const AssetImage('assets/app_icon.png'),
+                    embeddedImageStyle: const QrEmbeddedImageStyle(
+                      size: Size(46, 46),
+                    ),
                   ),
                 ),
               ),

@@ -41,6 +41,19 @@ dependencies:
   # Pilihan tema Gelap/Terang tersimpan antar-buka aplikasi.
   shared_preferences: ^2.5.3
 
+  # Seed + frasa dompet di Keychain/Keystore (R1 audit kesiapan
+  # mainnet): berkas biasa bisa dibaca aplikasi lain/ekstraksi
+  # backup/perangkat root. Lihat lib/services/wallet_seed_store.dart.
+  flutter_secure_storage: ^11.2.0
+
+  # Basis data lokal Mode Toko (keputusan NUX 4 Nov 2026):
+  # katalog, pesanan, shift, dan data transaksional toko hidup
+  # di SQLite (satu berkas store_pos.db) — transaksi atomik &
+  # query berindeks untuk fondasi fitur berbayar. path dipakai
+  # menyusun lokasi berkas basis data & arsip riwayat.
+  sqflite: ^2.4.2
+  path: ^1.9.1
+
   # Lokalisasi (l10n): delegasi Material/Cupertino + format intl.
   flutter_localizations:
     sdk: flutter
@@ -61,9 +74,24 @@ dependencies:
   # dari kartu Komunitas di tab Profil.
   url_launcher: ^6.3.2
 
+  # Tampilkan kebijakan privasi (di-host di GitHub Pages) sebagai
+  # WebView di dalam aplikasi — layar persetujuan sekali sesudah
+  # instalasi (centangan aktif hanya sesudah gulir sampai bawah)
+  # dan tautan baca di kaki tab Profil. Lihat
+  # lib/screens/privacy_policy_screen.dart.
+  webview_flutter: ^4.13.0
+
   # Pemindai QR invoice lewat kamera (layar Kirim → tombol Scan QR).
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
+
+  # Jembatan offline antar-HP (spike): transport Google Nearby
+  # Connections (Bluetooth/Wi-Fi Direct) untuk meneruskan koneksi
+  # peer Lightning lewat localhost, plus permintaan izin runtime
+  # Android 12+ (BLUETOOTH_SCAN/ADVERTISE/CONNECT, lokasi).
+  # Lihat lib/services/offline_bridge.dart.
+  nearby_connections: ^4.3.0
+  permission_handler: ^11.3.1
 
   # Cetak struk 58mm Bluetooth (ESC/POS mode teks): transport
   # Bluetooth Classic + pembangkit perintah ESC/POS.
@@ -73,7 +101,6 @@ dependencies:
   # pindai perangkat Classic di sekitar + pasangkan (bonding)
   # dari dalam aplikasi. Transport cetak tetap
   # print_bluetooth_thermal di atas.
-  flutter_blue_classic: ^0.1.1
 
   # Peringatan koin masuk: bunyi "cling" (assets/sounds/cling.wav)
   # + getar (package vibration, pola sukses [0, 1000, 500, 1000]).
@@ -109,10 +136,15 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  # Backend SQLite untuk test di host (VM/desktop): test store
+  # Mode Toko membuka basis data sungguhan lewat factory FFI.
+  sqflite_common_ffi: ^2.3.6
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -140,6 +172,19 @@ flutter:
     - assets/app_icon.png
     - assets/splash_logo.png
     - assets/sounds/cling.wav
+    # Teks lisensi font aplikasi — ikut ter-bundle di APK supaya
+    # setiap salinan font membawa copyright + lisensinya (syarat
+    # OFL 1.1, pasal 2). Bukan gambar/suara, tapi aset teks.
+    - assets/fonts/OFL.txt
+
+  # Font aplikasi: Momo Trust Display (Google Fonts, Type Associates,
+  # lisensi SIL OFL 1.1 — lihat assets/fonts/OFL.txt). Satu bobot
+  # Regular saja; tebal (w700/w800) disintesis Flutter dari bobot
+  # ini. Menggantikan font sistem bawaan (permintaan NUX 12 Nov 2026).
+  fonts:
+    - family: Momo Trust Display
+      fonts:
+        - asset: assets/fonts/MomoTrustDisplay-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

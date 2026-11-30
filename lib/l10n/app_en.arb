@@ -17,6 +17,10 @@
   "splashTagline": "Your money, your control.",
   "bootFailedTitle": "Failed to connect node",
   "bootFailedRetry": "Try again",
+  "bootOfflineButton": "Continue without internet",
+  "bootTakingLong": "Taking a while to connect?",
+  "bootSkippingToOffline": "Preparing offline mode…",
+  "offlineSessionChip": "No internet — only paths that are already ready can be used",
   "bootGenericError": "Something went wrong while starting the wallet.",
   "lspNodeIdMissing": "lspNodeId is not set in lib/config.dart — ask the operator for the LSP node id.",
   "seedCorrupt": "Seed file corrupted (length {length}, must be 64). Delete {path} to regenerate (OLD FUNDS WILL BE LOST).",
@@ -30,11 +34,57 @@
       }
     }
   },
+  "seedSecureCorrupt": "Seed in secure storage is corrupted. Restore the wallet from the 12-word backup phrase.",
   "exitTitle": "Exit ELNUX?",
   "exitBody": "The app will close. While the app is closed, the wallet cannot receive payments.",
   "cancel": "Cancel",
   "exitConfirm": "Exit",
   "totalBalance": "Total Balance",
+  "balanceViaLsp": "Via LSP",
+  "balanceDirectChannel": "Direct channels",
+  "balanceOnchain": "On-chain",
+  "balanceSpendable": "Spendable",
+  "balanceTimelock": "Awaiting timelock",
+  "balanceTimelockUnlocks": "unlocks ~block {height}",
+  "@balanceTimelockUnlocks": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceLspShort": "LSP",
+  "balanceSelf": "Self",
+  "balanceDirectShort": "Direct",
+  "onchainTitle": "On-chain Wallet",
+  "onchainSubtitle": "On-chain balance and deposit address",
+  "onchainTotal": "Total",
+  "onchainAddress": "Deposit address",
+  "onchainAddressHint": "Send NUX to this address to fund the on-chain wallet. The address stays the same until you ask for a new one.",
+  "onchainCopied": "Address copied",
+  "onchainLoadFailed": "Could not load the on-chain wallet",
+  "onchainNewAddress": "New address",
+  "onchainPendingTitle": "Waiting for confirmation",
+  "onchainDepositConfirmations": "Confirmation {done}/{required}",
+  "@onchainDepositConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "onchainDepositWaitingFirst": "0/{required} — waiting for the first block",
+  "@onchainDepositWaitingFirst": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "onchainDepositConfirmationsUnknown": "Confirmations unavailable",
   "networkTestnet": "Lightning Network • Testnet",
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning active — ready for instant receive",
@@ -42,13 +92,170 @@
   "legacyStrip": "This wallet has no backup phrase yet. Open the Profile tab to create a new wallet with a phrase before receiving funds.",
   "send": "Send",
   "receive": "Receive",
-  "buy": "Buy",
-  "swap": "Swap",
   "activity": "Activity",
   "seeAll": "See all",
   "noActivity": "No activity yet",
-  "market": "Market",
-  "marketSoon": "NUX market info — coming soon.",
+  "market": "Explore",
+  "jelajahSource": "Market price — CoinPaprika",
+  "jelajahUpdated": "Updated {time}",
+  "@jelajahUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jelajahChange24h": "24h change",
+  "jelajahBlockHeight": "Block height",
+  "jelajahDirectory": "Merchant Directory",
+  "jelajahSearchHint": "Search merchants or goods…",
+  "jelajahAllCities": "All cities",
+  "jelajahPointsProgram": "Tokow Points Program",
+  "jelajahCopyOffer": "Copy Offer",
+  "jelajahOfferCopied": "Offer copied",
+  "jelajahEmpty": "No merchants are listed yet. Merchant owners can register their shop through the Nusacoin community channels.",
+  "jelajahNoResults": "No merchants match your search.",
+  "jelajahDisclaimer": "Market information from public sources. Not financial advice.",
+  "jelajahDirectoryUpdated": "Directory updated {time}",
+  "@jelajahDirectoryUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalTitle": "Rent a Channel",
+  "rentalSubtitle": "Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.",
+  "rentalCapacity": "Capacity",
+  "rentalDuration": "Duration",
+  "rentalFee": "Fee",
+  "rentalDays": "{days} days",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalTierKecil": "Small",
+  "rentalTierSedang": "Medium",
+  "rentalTierBesar": "Large",
+  "rentalTierRaksasa": "Giant",
+  "rentalTierPaus": "Whale",
+  "rentalTierJumbo": "Jumbo",
+  "rentalTierKolosal": "Colossal",
+  "rentalTierTitan": "Titan",
+  "rentalTierLegenda": "Legend",
+  "rentalRentButton": "Rent",
+  "rentalRentPayButton": "Rent — pay {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.",
+  "rentalBenefitNoWait": "No on-chain confirmation wait — the channel is ready to use right after paying.",
+  "rentalStayConnectedTitle": "Stay in the app until the channel is ready",
+  "rentalStayConnectedBody": "Do not close ELNUX yet — the channel opens through this phone's connection. If the phone disconnects, the service waits until it reconnects.",
+  "rentalStayConnectedHint": "Stay in the app until the channel is ready — do not close ELNUX yet.",
+  "rentalPayTitle": "Pay the rental fee",
+  "rentalPayFromBalanceHint": "The {fee} fee is paid from your ELNUX balance (off-chain, through an existing channel).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Pay from ELNUX Balance",
+  "rentalPayInvoiceLabel": "Fee invoice",
+  "rentalPayExpiry": "Pay within 15 minutes, or the order cancels automatically.",
+  "rentalPaying": "Sending payment…",
+  "rentalPayFailed": "Payment failed — check your balance and connection, then try again.",
+  "rentalCopyInvoice": "Copy Invoice",
+  "rentalInvoiceCopied": "Invoice copied",
+  "rentalWaitPayment": "Payment sent — waiting for the service to confirm…",
+  "rentalPaid": "Payment received — the service is opening the channel…",
+  "rentalOpening": "Opening the channel…",
+  "rentalActive": "Rental channel active",
+  "rentalCanReceive": "You can receive up to about {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "{days} days {hours} hours left",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "{hours} hours {minutes} min left",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "{minutes} min left",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Rental period over",
+  "rentalExpiresOn": "Ends {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Rental {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Rental period over — closing the channel…",
+  "rentalDone": "Rental finished — the channel is closed.",
+  "rentalFailed": "Order cancelled — the fee was not paid in time.",
+  "rentalNewOrder": "Create a New Order",
+  "rentalDoneButton": "Done",
+  "rentalLoadFailed": "Could not load packages — check your connection and try again.",
+  "rentalRetry": "Try Again",
+  "rentalTrackTitle": "Older order not showing? Find it by order ID.",
+  "rentalTrackHint": "Order ID, e.g. sewa-…",
+  "rentalTrackButton": "Find",
+  "rentalTrackFound": "Order found — added to your rentals.",
+  "rentalTrackNotFound": "Order not found — check the order ID and try again.",
+  "rentalTooManyOrders": "Too many active orders for this wallet (max 3).",
+  "rentalNoTreasury": "Not enough treasury funds for this package — try a smaller one.",
+  "rentalCtrlError": "The rental service is having trouble — try again shortly.",
+  "rentalOrderFailed": "Could not create the rental order.",
+  "rentalNodeNotReady": "Wallet is not running — open the wallet first.",
+  "rentalPollFailed": "Could not load the latest status — retrying…",
+  "profileNodeId": "Wallet Node ID",
+  "profileNodeIdSubtitle": "Used for channel rentals and manual phone-to-phone connections.",
+  "profileNodeNotReady": "Wallet is not running — the node ID appears once the wallet is running.",
   "home": "Home",
   "history": "History",
   "profile": "Profile",
@@ -64,6 +271,7 @@
   "txTime": "Time",
   "txPaymentId": "Payment ID",
   "txPaymentHash": "Payment Hash",
+  "txNote": "Note",
   "txSucceeded": "Succeeded",
   "txExpiredBadge": "Expired",
   "txInvoiceExpiredNote": "This invoice has expired and can no longer be paid. Create a new invoice to receive a payment.",
@@ -102,6 +310,8 @@
   "done": "Done",
   "invalidAmount": "Enter a valid amount",
   "receiveInvoiceDesc": "Receive {amount}",
+  "receiveNoteLabel": "Note (optional)",
+  "receiveNoteHint": "e.g. November fees",
   "@receiveInvoiceDesc": {
     "placeholders": {
       "amount": {
@@ -130,9 +340,11 @@
   "shareInvoiceHint": "Share this invoice with the sender. The channel will open automatically when the payment is received.",
   "staticCodeTitle": "Static Payment Code",
   "staticCodeHint": "This code can be used again and again with no expiry — share it once, and the payer chooses the amount each time they pay.",
+  "staticCodeInactive": "Static code is not active yet. Receive one payment via an invoice first — once the first path is in place, this code activates on its own.",
   "staticCodeCopied": "Payment code copied",
   "staticCodeNeedsConnection": "Your payment code is created once the wallet is connected. Check your connection, then try again.",
   "staticCodeFailed": "Couldn't create your payment code. Try again.",
+  "staticCodeOfflineNote": "Static Payment Code can't be used without internet — receive with the invoice above.",
   "staticOfferDescription": "ELNUX payment code",
   "confirmPayOfferTitle": "Pay this payment code?",
   "sendOfferAmountLine": "Amount: {amount}",
@@ -162,6 +374,14 @@
       }
     }
   },
+  "sendableLineDirect": "Available to send via the direct path: {amount}",
+  "@sendableLineDirect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sendInsufficientBalance": "Your balance is not enough to pay this invoice.",
   "sendReserveNote": "This amount can't be sent yet. Of your balance, {reserve} is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: {sendable}.",
   "@sendReserveNote": {
@@ -175,6 +395,26 @@
     }
   },
   "sendZeroSendableHint": "Receive a payment first so your balance rises above the reserve — after that you can send again.",
+  "sendOfflinePeerLimit": "This amount exceeds what can be sent to the linked device. The limit right now is {amount}.",
+  "@sendOfflinePeerLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendOfflinePeerLimitReserve": "Of {balance} on this path, {reserve} is kept aside as a channel safety reserve — still yours, returned in full when the path is closed.",
+  "@sendOfflinePeerLimitReserve": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "reserve": {
+        "type": "String"
+      }
+    }
+  },
+  "sendOfflineRouteFailed": "The path to the linked device cannot carry this amount. Try a smaller amount.",
   "backToHome": "Back to Home",
   "paste": "Paste",
   "scanQr": "Scan QR",
@@ -289,14 +529,40 @@
   "communityWebsiteLabel": "Website",
   "communityTelegramGroup": "Telegram Group",
   "communityOpenFailed": "Couldn't open the link.",
-  "storeMode": "Store Mode",
+  "storeMode": "Tokow",
   "storeModeSubtitle": "Store cashier — rupiah sales & nusan points program",
+  "storeLicenseTitle": "Tokow — One-Time Payment",
+  "storeLicensePrice": "Rp300,000 one-time, lifetime",
+  "storeLicensePackageTitle": "What you get",
+  "storeLicensePackage1": "Lifetime updates",
+  "storeLicensePackage2": "Free feature requests when possible",
+  "storeLicensePackage3": "Free consultation for in-store setup",
+  "storeLicenseNodeTitle": "Wallet ID (node id)",
+  "storeLicenseNodeCopy": "Copy",
+  "storeLicenseNodeCopied": "Wallet ID copied",
+  "storeLicenseNodeMissing": "Wallet is not running yet — open ELNUX until the wallet is active, then come back here.",
+  "storeLicenseCodeLabel": "License code",
+  "storeLicenseCodeHint": "Paste the code from the team here",
+  "storeLicenseActivate": "Activate",
+  "storeLicenseValid": "License active — Tokow is open.",
+  "storeLicenseOpenStore": "Open Tokow",
+  "storeLicenseFormatError": "Wrong code format — check what you pasted.",
+  "storeLicenseMismatch": "This code does not match this wallet — a code is bound to the buyer's wallet ID.",
+  "storeLicenseNoKey": "Licenses cannot be verified in this build yet — the operator key is not installed.",
+  "storeLicenseHowTitle": "How to buy",
+  "storeLicenseHowBody": "1. Copy the wallet ID above and send it to the team.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.",
+  "storeLicensePlaySoon": "Google Play payment comes when ELNUX launches on the Play Store.",
+  "storeLicenseFreeProducts": "Free version: max 5 products — unlock to add more.",
+  "storeLicenseFreeReports": "This report is for paid Tokow only.",
+  "storeLicenseFreeReceipt": "Receipt settings are for paid Tokow only — defaults apply.",
+  "storeLicenseFreeUsers": "Free version: max 1 user — unlock to add operators.",
+  "storeLicenseUnlockNow": "Unlock Tokow",
   "storeIdleHint": "Build an order, then settle the payment in rupiah. Customers earn nusan points after a settled sale.",
   "storeFreeAmountLabel": "Custom Amount (Rp)",
   "storeAddFreeItem": "Add Custom Item",
   "storeFreeItem": "Custom Item",
   "storeFreeTitleLabel": "Item Name (optional)",
-  "storeSearchHint": "Search by product name or code…",
+  "storeSearchHint": "Search products…",
   "storeSearchNoResults": "No products match your search.",
   "storeRemoveLineTitle": "Remove from Order?",
   "storeRemoveLineMessage": "Remove {name} from the order?",
@@ -313,7 +579,7 @@
   "storeNoteWord": "Note",
   "storeClearNote": "Clear Note",
   "storeSaveNote": "Save",
-  "storeHoldOrder": "Hold Order",
+  "storeHoldOrder": "Hold",
   "storeHeldSaved": "Order held — resume it any time from the Held list.",
   "storeHeldTitle": "Held Orders",
   "storeHeldBadge": "Held ({count})",
@@ -341,6 +607,12 @@
   },
   "storeHeldResumeBlocked": "The current order is not empty — hold or finish the order being built first.",
   "storeHeldResumed": "Held order resumed.",
+  "storeExitHoldTitle": "Order Not Finished",
+  "storeExitHoldBody": "The order you are putting together is not finished. If you leave now, it will be held automatically and can be resumed any time from the Held list.",
+  "storeExitStay": "Stay Here",
+  "storeExitHoldLeave": "Hold & Exit",
+  "storeExitHoldFailed": "Could not hold the order — staying on this screen so the order is not lost.",
+  "storeDraftRestored": "Your last order draft was restored — pick up right where you left off.",
   "storeDeleteHeldTitle": "Delete Held Order?",
   "storeDeleteHeldMessage": "Delete the held order {summary}? This can't be undone.",
   "@storeDeleteHeldMessage": {
@@ -402,9 +674,13 @@
   "storeCatalogTitle": "Product Catalog",
   "storeManageCatalog": "Manage",
   "storeCatalogEmpty": "The catalog is still empty — add the first product via Manage.",
+  "storeCategoryAll": "All",
   "storeCodeNotRegistered": "This code isn't registered in the catalog yet.",
   "storeRegisterNow": "Register It Now",
   "storeProductCode": "Product Code",
+  "storeProductCodeHint": "Filled in automatically — you may replace it with the product's barcode.",
+  "storeProductCodeLocked": "The code can't be changed once the product exists.",
+  "storeProductCodeDuplicate": "This product code is already used by another product.",
   "storeProductName": "Product Name",
   "storeProductPrice": "Price (Rp)",
   "storeProductDiscount": "Default Discount (optional)",
@@ -430,7 +706,7 @@
   "storeProductCategory": "Category (optional)",
   "storeShiftTitle": "Cashier Shift",
   "storeShiftNotOpen": "Shift Not Open",
-  "storeShiftOpenHint": "Open a shift first to build orders and take rupiah payments in Store Mode.",
+  "storeShiftOpenHint": "Open a shift first to build orders and take rupiah payments in Tokow.",
   "storeShiftOpen": "Open Shift",
   "storeShiftClose": "Close Shift",
   "storeShiftOpenedAt": "Opened {time}",
@@ -464,6 +740,132 @@
   "storeLater": "Later",
   "storeViewReport": "View Report",
   "storeSalesReport": "Sales Report",
+  "storeReportsTitle": "Reports",
+  "storeExportPdf": "Export PDF",
+  "storeReportPaymentsTitle": "Payment Report",
+  "storeReportPaymentsSubtitle": "Receipts by date, broken down by shift.",
+  "storePaymentReportBreakdown": "Per-Shift Breakdown",
+  "storeReportPointsUsed": "Points used: {points} points (−{amount})",
+  "@storeReportPointsUsed": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storePaymentReportInvoices": "{count} invoices",
+  "@storePaymentReportInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storePaymentReportTotalLine": "Total {count} invoices • Rp{amount}",
+  "@storePaymentReportTotalLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeReportProductSalesTitle": "Product Sales Report",
+  "storeReportProductSalesSubtitle": "All sales per product in the selected period.",
+  "storeProductSalesGross": "Gross",
+  "storeReportBestsellersTitle": "Best-Selling Products",
+  "storeReportBestsellersSubtitle": "Products ranked by how much they sold.",
+  "storeBestsellersEmpty": "No sales in this period yet.",
+  "storePeriod7Days": "Last 7 Days",
+  "storePeriod30Days": "Last 30 Days",
+  "storePeriodAll": "All Time",
+  "storePeriodCustom": "Pick Dates",
+  "storeBestsellersSoldQty": "Sold {qty}",
+  "@storeBestsellersSoldQty": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "storeBestsellersTotalLine": "Total sold {qty} • Rp{amount}",
+  "@storeBestsellersTotalLine": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeSalesHistory": "Sales History",
+  "storeSalesHistoryEmpty": "No sales recorded yet.",
+  "storeSaleDetailTitle": "Sale Details",
+  "storeSalePaymentLabel": "Payment",
+  "storeSaleReceiptUnavailable": "Receipt not available for this record.",
+  "storeReprintReceipt": "Reprint Receipt",
+  "storePreviewShareReceipt": "Preview & Share",
+  "storeOperatorLoginTitle": "Operator Login",
+  "storeOperatorSetupTitle": "Create Owner Account",
+  "storeOperatorSetupBody": "Tokow now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.",
+  "storeOperatorNameLabel": "Operator Name",
+  "storeOperatorPinLabel": "PIN (6 digits)",
+  "storeOperatorPinConfirmLabel": "Repeat PIN",
+  "storeOperatorPinMismatch": "PINs do not match.",
+  "storeOperatorPinInvalid": "PIN must be 6 digits.",
+  "storeOperatorNameRequired": "Operator name is required.",
+  "storeOperatorLoginButton": "Log In",
+  "storeOperatorWrongPin": "Wrong PIN.",
+  "storeOperatorSwitch": "Switch Operator",
+  "storeOperatorRoleOwner": "Owner",
+  "storeOperatorRoleCashier": "Cashier",
+  "storeAdminPinTitle": "Admin PIN",
+  "storeAdminPinBody": "This action needs owner approval. Ask the owner to enter their PIN.",
+  "storeAdminApproved": "Admin approval accepted.",
+  "storeVoidSaleButton": "Void Sale",
+  "storeVoidSaleTitle": "Void Settled Sale?",
+  "storeVoidSaleBody": "The sale is marked VOID: it leaves report totals and its points journal entries are reversed. The original record stays, marked VOID. This cannot be undone.",
+  "storeVoidReasonLabel": "Void reason (required)",
+  "storeVoidDone": "Sale marked VOID.",
+  "storeOperatorsTitle": "Manage Operators",
+  "storeOperatorLastOwner": "Cannot deactivate the last active owner.",
+  "storeOperatorAdd": "Add Operator",
+  "storeOperatorRoleLabel": "Role",
+  "storeOperatorDeactivate": "Deactivate",
+  "storeOperatorActivate": "Activate",
+  "storeOperatorResetPin": "Change PIN",
+  "storeOperatorInactiveBadge": "Inactive",
+  "storeAuditTitle": "Activity Log",
+  "storeAuditEmpty": "No activity recorded yet.",
+  "storeSettingsAdminSection": "Operators & Security",
+  "storeSettingsDiscountThresholdLabel": "Cashier discount limit (%)",
+  "storeSettingsDiscountThresholdHint": "Manual discounts above this limit must be approved with an admin PIN.",
+  "storeCustomerTitle": "Customers",
+  "storeCustomerChoose": "Choose Customer",
+  "storeCustomerAdd": "Add Customer",
+  "storeCustomerNameLabel": "Customer Name",
+  "storeCustomerOfferLabel": "Static Payment Code (Bolt12)",
+  "storeCustomerScan": "Scan",
+  "storeCustomerInvalidOffer": "Invalid payment code — must be a Bolt12 offer (lno1…).",
+  "storeCustomerEmpty": "No saved customers yet.",
+  "storeCustomerEdit": "Edit",
+  "storeCustomerDelete": "Delete",
+  "storeCustomerManage": "Manage Customers",
+  "storeAuditLogin": "Login",
+  "storeAuditLogout": "Log out",
+  "storeAuditOperatorCreated": "Operator created",
+  "storeAuditOperatorUpdated": "Operator updated",
+  "storeAuditPinChanged": "PIN changed",
+  "storeAuditShiftOpen": "Shift opened",
+  "storeAuditShiftClose": "Shift closed",
+  "storeAuditAdminOverride": "Admin override",
+  "storeAuditSaleVoid": "Sale voided",
   "storeReportCurrentShift": "Current Shift",
   "storeReportByDate": "By Date",
   "storeReportPastShifts": "Past Shifts",
@@ -505,7 +907,7 @@
   "storeAddProduct": "Add Product",
   "storeEditProduct": "Edit Product",
   "storeNoDiscount": "No Discount",
-  "storeCheckout": "Settle Payment",
+  "storeCheckout": "Finish",
   "storePayTitle": "Settle Payment",
   "storePayTotalLabel": "Order Total",
   "storeCash": "Cash",
@@ -530,10 +932,34 @@
   "storeVoidConfirmTitle": "Cancel This Order?",
   "storeVoidConfirmBody": "The order is cancelled and recorded as VOID in the report. This can't be undone.",
   "storeVoidRecorded": "Order cancelled — recorded as VOID.",
-  "storeCancelBlockedRedeem": "The points redemption is already verified — this order can no longer be cancelled; settle its payment.",
   "storeRedeemTitle": "Redeem Nusan Points",
-  "storeRedeemHint": "The customer redeems nusan points as a discount on this order. Enter the points, create a redemption code, and ask the customer to pay it from their own ELNUX app. The discount applies only after the points payment is verified.",
+  "storeRedeemHint": "Redemption is read from this store's own points issuance records — the customer pays nothing. Ask the customer to show their Bolt12 offer in their ELNUX app, scan it, then apply a discount up to the points recorded for them.",
+  "storeRedeemScanOffer": "Scan Customer Offer",
+  "storeRedeemBalance": "Recorded points for this customer: {balance} points.",
+  "@storeRedeemBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "storeRedeemNoBalance": "No points are recorded for this offer at this store yet — redemption isn't possible.",
+  "storeRedeemNeedOffer": "Redemption uses the customer's Bolt12 offer. That code isn't an offer — ask the customer to open their offer in ELNUX and scan again.",
   "storeRedeemPointsLabel": "Points",
+  "storeRedeemApply": "Apply Discount",
+  "storeRedeemApplied": "Redemption recorded: {points} points = Rp{amount} discount.",
+  "@storeRedeemApplied": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeRedeemUndo": "Undo Redemption",
+  "storeRedeemScanAgain": "Scan Again",
   "storeRedeemMaxNote": "At most {max} points for this order.",
   "@storeRedeemMaxNote": {
     "placeholders": {
@@ -550,26 +976,6 @@
       }
     }
   },
-  "storeRedeemCreate": "Create Redemption Code",
-  "storeRedeemWaiting": "Waiting for the customer's points payment…",
-  "storeRedeemCopied": "Redemption code copied",
-  "storeRedeemVerified": "Redemption verified: {points} points = Rp{amount} discount.",
-  "@storeRedeemVerified": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "storeRedeemFailed": "The points redemption failed or expired — no discount. The order can still be paid in rupiah.",
-  "storeRedeemCancel": "Cancel Redemption",
-  "storeRedeemCancelWarn": "This redemption code will be cancelled. If the customer pays it afterwards anyway, the points still arrive in the store wallet but no discount applies — settle this order in full rupiah.",
-  "storeRedeemLeaveBody": "A points redemption is still in progress. Leaving this page cancels the redemption — the order returns to the cashier without a points discount.",
-  "storeRedeemDesc": "Nusan points redemption",
-  "storeRedeemMinChannel": "This points amount is below the minimum for creating a new receiving path (1,000 points). Increase the points, or skip redemption this time.",
   "storeRedeemInvalidPoints": "That points amount isn't valid, or exceeds the possible discount for this order.",
   "storeSaleCompleted": "Sale Completed",
   "storePointsEarnedLine": "Nusan points earned: {points} points",
@@ -587,6 +993,7 @@
   "storeIssueAmountMismatch": "The code amount doesn't equal the points to issue — ask the customer to create a code for exactly the earned points.",
   "storeIssueFailed": "Issuing the points failed — they stay pending and can be issued from the Pending Points list.",
   "storeIssueStillPending": "The points payment is still in flight — it stays pending; check again from the Pending Points list.",
+  "storeIssueInvoiceNote": "Points issued to a one-time invoice — they are not recorded in the store journal. To make points redeemable on the next visit, issue them to the customer's Bolt12 offer.",
   "storeDoneButton": "Done",
   "storePendingBadge": "Pending Points ({count})",
   "@storePendingBadge": {
@@ -652,7 +1059,7 @@
       }
     }
   },
-  "storeReceiptPointsRule": "1 nusan point = Rp{rate} discount (store policy)",
+  "storeReceiptPointsRule": "1 nusan = Disc. Rp{rate}",
   "@storeReceiptPointsRule": {
     "placeholders": {
       "rate": {
@@ -663,13 +1070,48 @@
   "storeReceiptPromo": "No payment (promotion)",
   "storeReceiptCustomer": "Customer",
   "storeReceiptDate": "Date",
-  "storeReceiptBillNo": "Bill No",
-  "storeReceiptTokenNo": "Token No",
+  "storeReceiptBillNo": "Bill",
+  "storeReceiptTokenNo": "Tag/Outlet",
   "storeReceiptItemHeader": "Item",
   "storeReceiptAmountHeader": "Amount",
   "storeReceiptOrderDiscount": "Order Discount",
-  "storeReceiptGrandTotal": "GRAND TOTAL",
-  "storeReceiptPointsDiscountLabel": "Nusan points discount ({points} pts)",
+  "storeReceiptLineDiscount": "Item Disc.",
+  "storeReceiptGrandTotal": "Pay",
+  "storeReceiptReprintBanner": "*** REPRINT ***",
+  "storeReceiptReprintLabel": "Reprint",
+  "storeReceiptCashier": "Cashier",
+  "storePayAmountLabel": "Amount",
+  "storeAddPayMethod": "Add Payment Method",
+  "storeNonCashOverNote": "Non-cash methods cannot exceed the remaining total.",
+  "storeMethodSplit": "Split",
+  "storeFilterToday": "Today",
+  "storeFilterYesterday": "Yesterday",
+  "storeFilterCurrentShift": "Current Session",
+  "storeReportIncome": "Income",
+  "storeReportOpeningFloat": "Float",
+  "storeReportCashPosition": "Cash Position",
+  "storeReportHeldInfo": "Held Orders",
+  "storeReportHeldTotal": "Held Total ORDER",
+  "storeOpeningFloatTitle": "Shift Opening Float",
+  "storeOpeningFloatHint": "Cash in the drawer when the shift opens (for change). Rp0 is fine — only cash payments add to the drawer position; non-cash methods do not affect it.",
+  "storeOpeningFloatLabel": "Drawer Float",
+  "storePayMethodsTitle": "Non-Cash Payment Methods",
+  "storePayMethodsHint": "Methods offered in the payment page dropdown (Cash is always available). Tap × to remove.",
+  "storePayMethodNameLabel": "New Method Name",
+  "storePayMethodAdd": "Add",
+  "storeTelegramTitle": "Send Report via Telegram",
+  "storeTelegramHint": "The shift report is sent to Telegram automatically when a shift is closed — straight from the app, no middleman server. Create a bot via @BotFather, then fill in its token and the destination chat ID below.",
+  "storeTelegramTokenLabel": "Telegram Bot Token",
+  "storeTelegramTokenHint": "123456789:AA…",
+  "storeTelegramChatLabel": "Destination Chat ID",
+  "storeTelegramChatHint": "e.g. -1001234567890",
+  "storeTelegramChatHelper": "Numeric ID of the destination chat or group.",
+  "storeTelegramSent": "Shift report sent to Telegram.",
+  "storeTelegramFailed": "Telegram report failed to send — check the connection & settings.",
+  "staticCodeLabelTitle": "Payment Code Label",
+  "staticCodeLabelEdit": "Edit Label",
+  "staticCodeLabelHint": "This label is written into the payment code and seen by payers. Changing it creates a NEW payment code — share the new code again. Leave empty to return to the default label.",
+  "storeReceiptPointsDiscountLabel": "Disc. ({points} nusan)",
   "@storeReceiptPointsDiscountLabel": {
     "placeholders": {
       "points": {
@@ -677,17 +1119,39 @@
       }
     }
   },
-  "storeReceiptFooterDefault": "Thank You & Visit Again",
+  "storeReceiptFooterDefault": "Thank You\nPlease Visit Again",
   "storeShareReceipt": "Share Receipt",
   "storeReceiptPreviewTitle": "Receipt",
   "storeShareReceiptFailed": "Could not create the receipt image.",
   "storeCustomerNameLabel": "Customer Name (optional)",
   "storeSettingsAddress": "Store Address (receipt header line)",
-  "storeSettingsShowToken": "Show Token Number on Receipt",
-  "storeSettingsShowTokenHint": "Daily queue number on the receipt; restarts from 1 each day.",
+  "storeSettingsCity": "Store City (receipt header line)",
+  "storeSettingsShowToken": "Show Tag Number on Receipt",
+  "storeSettingsShowTokenHint": "Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.",
+  "storeSettingsTaxTitle": "Sales Tax",
+  "storeSettingsTaxEnabled": "Tax On (default for each receipt)",
+  "storeSettingsTaxHint": "When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.",
+  "storeSettingsTaxRate": "Tax Rate",
+  "storeTaxSwitchLabel": "Tax ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Tax ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Receipt Footer Text",
-  "storeSettingsFooterTextHint": "Leave empty for the default text in the app language.",
-  "storeSettingsTitle": "Store Settings",
+  "storeSettingsFooterTextHint": "e.g. See you again!",
+  "storeSettingsFooterTextHelper": "Leave empty for the default text in the app language.",
+  "storeSettingsTitle": "Settings",
   "storeSettingsStoreName": "Store Name",
   "storeSettingsPointsEnabled": "Nusan Points Program On",
   "storeSettingsPointsHint": "Points are a promotional bonus on rupiah purchases — not a payment method. Points are only redeemed as a discount at this store.",
@@ -721,7 +1185,7 @@
   "storeRulesP6": "To receive and redeem points, customers use their own ELNUX app.",
   "storeRulesP7": "When first receiving points, the customer's wallet may be charged a one-time receiving-path creation fee of 0.5% of the amount received (a network rule, charged only when the path is created).",
   "storeRulesFooter": "These terms follow the store's points program guidelines. Keep your purchase receipt as proof of points earned and redeemed.",
-  "storeMigrationTitle": "Store Mode Updated",
+  "storeMigrationTitle": "Tokow Updated",
   "storeMigrationShiftClosed": "An old shift (nusan pricing) that was still open has been closed and marked as legacy data. Sales are recorded in rupiah from now on.",
   "storeMigrationHeldDropped": "{count} held order(s) from the old version (nusan pricing) were dropped and not carried over.",
   "@storeMigrationHeldDropped": {
@@ -738,5 +1202,399 @@
   "storeReportPointsDiscount": "Points Discount",
   "storeReportPointsIssued": "Points Issued",
   "storeReportPointsPending": "Points Pending",
-  "storeReportPointsRedeemed": "Points Redeemed"
+  "storeReportPointsRedeemed": "Points Redeemed",
+  "offlineSpike": "Lightning Offline Test",
+  "offlineSpikeSubtitle": "Connect two phones over Bluetooth (experimental)",
+  "offlineModeTitle": "Offline Mode",
+  "offlineModeOff": "Pay without internet with a nearby device",
+  "offlineModeSearching": "Looking for nearby devices…",
+  "offlineModeConnect": "Connect",
+  "offlineModeConnected": "Connected",
+  "offlineModeConnectedTo": "Connected to {name}",
+  "@offlineModeConnectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeMyCode": "My device code",
+  "offlineModeNoPath": "No payment path yet",
+  "offlineModeReady": "Path ready — you can pay without internet",
+  "offlineModeCanSendUpTo": "Can send up to {amount}",
+  "@offlineModeCanSendUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeEndSession": "End Session",
+  "offlineModeStartFailed": "Offline Mode failed to start. Try again.",
+  "offlineModeConnectFailed": "Couldn't connect to this device. Move both phones closer, then try again.",
+  "offlineModeStartFailedPermission": "Allow Bluetooth and Location for ELNUX",
+  "offlineModeStartFailedLocation": "Turn on Location to use Offline Mode",
+  "offlineModeStartFailedBluetooth": "Turn on Bluetooth to use Offline Mode",
+  "offlineModeStartFailedUnknown": "Offline Mode failed to start. Make sure Bluetooth and Location are on, then try again.",
+  "offlineModeMakePath": "Create Payment Path",
+  "offlineModePreparing": "Preparing the payment path…",
+  "offlineModePreparingConfirmations": "Confirmation {done}/{required}",
+  "@offlineModePreparingConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineModePreparingOfRequired": "of {required} confirmations needed",
+  "@offlineModePreparingOfRequired": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineModePreparingValue": "Path value: {amount}",
+  "@offlineModePreparingValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePreparingFee": "Network fee: {amount}",
+  "@offlineModePreparingFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeWaitingFirst": "Waiting for the first confirmation…",
+  "offlineModeWaitingConfirmations": "Waiting for confirmation…",
+  "offlineModeWaitingFirstNote": "New blocks appear on the network's mining schedule — please wait, or start mining on the Nusacoin network yourself.",
+  "offlineModeReadyUnlinked": "Path ready — reconnect to {name} to pay",
+  "@offlineModeReadyUnlinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePathNeedsInternet": "A new path needs internet once while it is prepared — payments over a ready path still work",
+  "offlineModeAmountTitle": "Create Payment Path",
+  "offlineModeAmountDefaultNote": "Default amount",
+  "offlineModeAmountOther": "Another amount",
+  "offlineModeAmountHint": "e.g. {example}",
+  "@offlineModeAmountHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountHelper": "At least {amount}, worth a whole number of nusan.",
+  "@offlineModeAmountHelper": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeOnchainBalance": "Your on-chain balance: {amount}",
+  "@offlineModeOnchainBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountTooSmall": "At least {amount} for one path.",
+  "@offlineModeAmountTooSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountInvalid": "Enter a valid amount in {unit}.",
+  "@offlineModeAmountInvalid": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountContinue": "Continue",
+  "offlineModeConfirmTitle": "Create a path to {name}?",
+  "@offlineModeConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeConfirmAmount": "Path amount",
+  "offlineModeConfirmFeeEstimate": "Network fee (estimate)",
+  "offlineModeConfirmFeeUnknown": "calculated when sending",
+  "offlineModeConfirmFeeWord": "network fee",
+  "offlineModeConfirmTotal": "Total from your on-chain wallet",
+  "offlineModeConfirmDirection": "{amount} moves from your on-chain wallet into this path — you will be the one who can send through it.",
+  "@offlineModeConfirmDirection": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeConfirmWait": "The path is ready to use after 6 network confirmations. You will be notified when it is ready.",
+  "offlineModeConfirmCreate": "Create Path",
+  "offlineModeNoBalanceTitle": "On-chain balance too low",
+  "offlineModeNoBalanceBody": "Creating a {amount} path needs that much on-chain balance, plus a small network fee. Your on-chain balance is now {balance}. Top up your on-chain wallet first, then come back here to create the path.",
+  "@offlineModeNoBalanceBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeNoBalanceDeposit": "Top Up On-chain Wallet",
+  "offlineModeNoBalanceLater": "Not now",
+  "offlineModeOpenFailedPeer": "The device disconnected while creating the path. Bring both phones close, reconnect, then try again.",
+  "offlineModeOpenFailedGeneric": "Creating the path failed. Try again.",
+  "offlineModeOpenFailedNotReady": "The wallet is not ready yet. Try again in a moment.",
+  "offlineModePathReadyTitle": "Your path to {name} is ready",
+  "@offlineModePathReadyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePathReadyBody": "You can pay without internet now.",
+  "offlineModeNotifyPermissionNote": "Turn on notification permission so you are told when the path is ready.",
+  "offlineIntro": "Stage 2 test: two ELNUX nodes connect as peers over a Bluetooth bridge, open a direct channel, then pay over Lightning while both phones are offline. Open the channel while the phones are side by side and the funder (the opening phone) is online; offline payments use a channel that is already ready. Turn on Bluetooth and Location services on both phones before starting.",
+  "offlineOwnNodeId": "This Phone's Node ID",
+  "offlineNodeNotRunning": "Node is not running yet",
+  "offlineCopy": "Copy",
+  "offlineCopied": "Node ID copied",
+  "offlineChooseRole": "This Phone's Role",
+  "offlineRoleHost": "Host (waits for a guest)",
+  "offlineRoleGuest": "Guest (searches for a host)",
+  "offlineRoleCombined": "Combined Mode (test, no roles)",
+  "offlineStop": "Stop",
+  "offlineDiscoveredHosts": "Discovered Hosts",
+  "offlineDiscoveredDevices": "Discovered Devices",
+  "offlineHelloPeer": "Peer node ID (from HELLO)",
+  "offlineConnect": "Connect",
+  "offlineHostNodeIdLabel": "Host Node ID",
+  "offlineHostNodeIdHint": "Paste the node ID from the host phone",
+  "offlineConnectNode": "Connect Lightning Node",
+  "offlineScan": "Scan QR",
+  "offlinePeersTitle": "Lightning Peers",
+  "offlinePeerConnected": "Connected",
+  "offlinePeerDisconnected": "Disconnected",
+  "offlineNoPeers": "No peers yet.",
+  "offlineChannelTitle": "Direct Channel",
+  "offlineTargetPeer": "Target peer",
+  "offlineNoTargetPeer": "not known yet",
+  "offlineOnchainAddress": "Node on-chain address (for channel funds)",
+  "offlineOnchainBalance": "Spendable on-chain balance",
+  "offlineChannelAmount": "Channel amount (nusan)",
+  "offlineOpenChannel": "Open Channel",
+  "offlineOpenChannelToLsp": "Open Channel to LSP",
+  "offlineOpenBlockedOfflineSession": "This session started without internet, so the node has no chain access and a new channel's funding broadcast cannot reach the network. Restart the app with internet to open a channel.",
+  "offlineChannelPending": "Awaiting confirmations",
+  "offlineConfirmations": "Confirmations",
+  "offlineChannelReady": "Ready",
+  "offlineChannelReadyPeerDown": "Ready (peer disconnected)",
+  "offlineNoDirectChannels": "No direct channels yet.",
+  "offlineChannelValue": "Value",
+  "offlineOutbound": "Out",
+  "offlineInbound": "In",
+  "offlinePayTestTitle": "Test Payment",
+  "offlineInvoiceAmount": "Invoice amount (nusan)",
+  "offlineCreateInvoice": "Create Invoice",
+  "offlineInvoiceToPay": "Invoice to pay",
+  "offlinePayNow": "Pay",
+  "offlineLogTitle": "Test Log",
+  "offlineStatusIdle": "Not started",
+  "offlineStatusAdvertising": "Advertising as host…",
+  "offlineStatusDiscovering": "Searching for hosts…",
+  "offlineStatusConnecting": "Connecting the bridge…",
+  "offlineStatusLinked": "Bridge linked",
+  "offlineStatusError": "Error",
+  "channelsTitle": "Manage Channels",
+  "channelsSubtitle": "View and close your Lightning channels",
+  "channelsEmpty": "No channels yet",
+  "channelsEmptyHint": "Your first channel is born automatically when you receive a payment via the LSP.",
+  "channelsLoadFailed": "Failed to load channels",
+  "channelCapacity": "Capacity",
+  "channelYourBalance": "Your balance",
+  "channelStatusReady": "Ready",
+  "channelStatusPeerDown": "Ready (peer not connected)",
+  "channelStatusPending": "Awaiting confirmations",
+  "channelStatusClosing": "Closing…",
+  "channelOpenToLsp": "Open Channel to LSP",
+  "channelFundingTxid": "Funding tx",
+  "channelLspJit": "Via LSP — JIT",
+  "channelLspSelfFunded": "Via LSP — Self-Funded",
+  "channelDirect": "Direct Channel",
+  "kelolaLspAmountTitle": "Open Channel to LSP",
+  "kelolaLspAmountDefaultNote": "Default amount",
+  "kelolaLspAmountOther": "Another amount",
+  "kelolaLspAmountHint": "e.g. {example}",
+  "@kelolaLspAmountHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountHelper": "At least {amount}, a whole number of nusan.",
+  "@kelolaLspAmountHelper": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspOnchainBalance": "Your on-chain balance: {amount}",
+  "@kelolaLspOnchainBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountTooSmall": "At least {amount} for one channel.",
+  "@kelolaLspAmountTooSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountInvalid": "Enter a valid {unit} amount.",
+  "@kelolaLspAmountInvalid": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountContinue": "Continue",
+  "kelolaLspConfirmTitle": "Open a channel to the LSP?",
+  "kelolaLspConfirmAmount": "Channel amount",
+  "kelolaLspConfirmFeeEstimate": "Network fee (estimate)",
+  "kelolaLspConfirmFeeUnknown": "calculated when sending",
+  "kelolaLspConfirmFeeWord": "network fee",
+  "kelolaLspConfirmTotal": "Total from on-chain wallet",
+  "kelolaLspConfirmDirection": "{amount} moves from your on-chain wallet into this channel — you can send to anyone through the LSP.",
+  "@kelolaLspConfirmDirection": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspConfirmWait": "The channel is ready to use after 6 network confirmations.",
+  "kelolaLspConfirmCreate": "Open Channel",
+  "kelolaLspNoBalanceTitle": "On-chain balance is not enough",
+  "kelolaLspNoBalanceBody": "Opening a channel of {amount} needs that much on-chain balance, plus a little network fee. Your on-chain balance is now {balance}. Top up your on-chain wallet first, then come back here to open the channel.",
+  "@kelolaLspNoBalanceBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspNoBalanceDeposit": "Top Up On-chain Wallet",
+  "kelolaLspNoBalanceLater": "Later",
+  "kelolaLspPreparing": "Channel to the LSP is being prepared…",
+  "kelolaLspPreparingConfirmations": "Confirmations {done}/{required}",
+  "@kelolaLspPreparingConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "kelolaLspPreparingOfRequired": "of {required} confirmations needed",
+  "@kelolaLspPreparingOfRequired": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "kelolaLspPreparingValue": "Channel value: {amount}",
+  "@kelolaLspPreparingValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspPreparingFee": "Network fee: {amount}",
+  "@kelolaLspPreparingFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspWaitingFirst": "Waiting for the first confirmation…",
+  "kelolaLspWaitingConfirmations": "Waiting for confirmations…",
+  "kelolaLspWaitingFirstNote": "New blocks appear on the network's mining schedule — please wait, or start mining on the Nusacoin network yourself.",
+  "kelolaLspOfflineDisabled": "Opening a channel needs internet — this session started without it.",
+  "kelolaLspOpenFailedGeneric": "Opening a channel to the LSP failed. Try again.",
+  "kelolaLspOpenFailedNotReady": "The wallet is not ready yet. Try again in a moment.",
+  "closeChannelButton": "Close Channel",
+  "closeChannelTitle": "Close this channel?",
+  "closeChannelBody": "Your Lightning balance in this channel ({amount}) will return to your on-chain wallet once the closing transaction confirms on the network, minus the closing network fee.",
+  "@closeChannelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeChannelLspWarning": "This channel is your path to the LSP. Closing it stops receiving via the LSP — your Static Payment Code and channel-birthing invoices cannot be paid — until a new channel is born automatically on a future incoming payment while you are online.",
+  "closeChannelDirectWarning": "This channel is your offline payment path to the device across from you. Closing it ends that path; opening it again has to go through the opening process from the start (mining).",
+  "closeChannelStarted": "Cooperative closing has started. The balance will land in your on-chain wallet once the closing transaction confirms.",
+  "closeForceTitle": "Cooperative close did not succeed",
+  "closeForceFallback": "The channel counterparty cannot close together right now.",
+  "closeForceBody": "A force close broadcasts the channel's last state unilaterally: your funds stay locked for a safety delay of 144 blocks before they are swept to your on-chain wallet, and its on-chain fees are higher. Use it only when there is no other way.",
+  "closeForceUnlockEstimate": "Estimated unlock: around block {height}.",
+  "@closeForceUnlockEstimate": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "closeForceDaysNote": "On the current network, 144 blocks ≈ 10 days.",
+  "closeForceButton": "Force Close",
+  "closeForceStarted": "Force close has started. Funds will be swept to your on-chain wallet after the safety delay ends.",
+  "privacyPolicy": "Privacy Policy",
+  "privacyConsentCheck": "I have read and agree to the Privacy Policy",
+  "privacyConsentContinue": "Continue",
+  "privacyScrollHint": "Scroll to the bottom to enable the checkbox",
+  "privacyLoadFailed": "The privacy policy failed to load. Check your internet connection and try again.",
+  "privacyRetry": "Reload",
+  "privacySkipForNow": "Skip for now",
+  "channelOpenedLabel": "Opened"
 }

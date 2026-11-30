@@ -200,6 +200,30 @@ abstract class AppLocalizations {
   /// **'Coba lagi'**
   String get bootFailedRetry;
 
+  /// No description provided for @bootOfflineButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan tanpa internet'**
+  String get bootOfflineButton;
+
+  /// No description provided for @bootTakingLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Lama tersambung?'**
+  String get bootTakingLong;
+
+  /// No description provided for @bootSkippingToOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan mode offline…'**
+  String get bootSkippingToOffline;
+
+  /// No description provided for @offlineSessionChip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa internet — hanya jalur yang sudah siap yang bisa dipakai'**
+  String get offlineSessionChip;
+
   /// No description provided for @bootGenericError.
   ///
   /// In id, this message translates to:
@@ -217,6 +241,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'File seed korup (panjang {length}, harus 64). Hapus {path} untuk generate ulang (DANA LAMA HILANG).'**
   String seedCorrupt(int length, String path);
+
+  /// No description provided for @seedSecureCorrupt.
+  ///
+  /// In id, this message translates to:
+  /// **'Seed di penyimpanan aman korup. Pulihkan dompet dari frasa backup 12 kata.'**
+  String get seedSecureCorrupt;
 
   /// No description provided for @exitTitle.
   ///
@@ -247,6 +277,132 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Total Saldo'**
   String get totalBalance;
+
+  /// No description provided for @balanceViaLsp.
+  ///
+  /// In id, this message translates to:
+  /// **'Via LSP'**
+  String get balanceViaLsp;
+
+  /// No description provided for @balanceDirectChannel.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel langsung'**
+  String get balanceDirectChannel;
+
+  /// No description provided for @balanceOnchain.
+  ///
+  /// In id, this message translates to:
+  /// **'On-chain'**
+  String get balanceOnchain;
+
+  /// No description provided for @balanceSpendable.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap pakai'**
+  String get balanceSpendable;
+
+  /// No description provided for @balanceTimelock.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu timelock'**
+  String get balanceTimelock;
+
+  /// No description provided for @balanceTimelockUnlocks.
+  ///
+  /// In id, this message translates to:
+  /// **'terbuka ~blok {height}'**
+  String balanceTimelockUnlocks(int height);
+
+  /// No description provided for @balanceLspShort.
+  ///
+  /// In id, this message translates to:
+  /// **'LSP'**
+  String get balanceLspShort;
+
+  /// No description provided for @balanceSelf.
+  ///
+  /// In id, this message translates to:
+  /// **'Self'**
+  String get balanceSelf;
+
+  /// No description provided for @balanceDirectShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Langsung'**
+  String get balanceDirectShort;
+
+  /// No description provided for @onchainTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet On-chain'**
+  String get onchainTitle;
+
+  /// No description provided for @onchainSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo dan alamat deposit on-chain'**
+  String get onchainSubtitle;
+
+  /// No description provided for @onchainTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get onchainTotal;
+
+  /// No description provided for @onchainAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat deposit'**
+  String get onchainAddress;
+
+  /// No description provided for @onchainAddressHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim NUX ke alamat ini untuk mengisi dompet on-chain. Alamat tetap sama sampai kamu minta yang baru.'**
+  String get onchainAddressHint;
+
+  /// No description provided for @onchainCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat disalin'**
+  String get onchainCopied;
+
+  /// No description provided for @onchainLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat dompet on-chain'**
+  String get onchainLoadFailed;
+
+  /// No description provided for @onchainNewAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat baru'**
+  String get onchainNewAddress;
+
+  /// No description provided for @onchainPendingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi'**
+  String get onchainPendingTitle;
+
+  /// No description provided for @onchainDepositConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi {done}/{required}'**
+  String onchainDepositConfirmations(int done, int required);
+
+  /// No description provided for @onchainDepositWaitingFirst.
+  ///
+  /// In id, this message translates to:
+  /// **'0/{required} — menunggu blok pertama'**
+  String onchainDepositWaitingFirst(int required);
+
+  /// No description provided for @onchainDepositConfirmationsUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi belum dapat dimuat'**
+  String get onchainDepositConfirmationsUnknown;
 
   /// No description provided for @networkTestnet.
   ///
@@ -290,18 +446,6 @@ abstract class AppLocalizations {
   /// **'Terima'**
   String get receive;
 
-  /// No description provided for @buy.
-  ///
-  /// In id, this message translates to:
-  /// **'Beli'**
-  String get buy;
-
-  /// No description provided for @swap.
-  ///
-  /// In id, this message translates to:
-  /// **'Tukar'**
-  String get swap;
-
   /// No description provided for @activity.
   ///
   /// In id, this message translates to:
@@ -323,14 +467,470 @@ abstract class AppLocalizations {
   /// No description provided for @market.
   ///
   /// In id, this message translates to:
-  /// **'Pasar'**
+  /// **'Jelajah'**
   String get market;
 
-  /// No description provided for @marketSoon.
+  /// No description provided for @jelajahSource.
   ///
   /// In id, this message translates to:
-  /// **'Info pasar NUX — segera hadir.'**
-  String get marketSoon;
+  /// **'Harga pasar — CoinPaprika'**
+  String get jelajahSource;
+
+  /// No description provided for @jelajahUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperbarui {time}'**
+  String jelajahUpdated(String time);
+
+  /// No description provided for @jelajahChange24h.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan 24 jam'**
+  String get jelajahChange24h;
+
+  /// No description provided for @jelajahBlockHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi blok'**
+  String get jelajahBlockHeight;
+
+  /// No description provided for @jelajahDirectory.
+  ///
+  /// In id, this message translates to:
+  /// **'Direktori Toko'**
+  String get jelajahDirectory;
+
+  /// No description provided for @jelajahSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari toko atau barang…'**
+  String get jelajahSearchHint;
+
+  /// No description provided for @jelajahAllCities.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kota'**
+  String get jelajahAllCities;
+
+  /// No description provided for @jelajahPointsProgram.
+  ///
+  /// In id, this message translates to:
+  /// **'Program Poin Tokow'**
+  String get jelajahPointsProgram;
+
+  /// No description provided for @jelajahCopyOffer.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Offer'**
+  String get jelajahCopyOffer;
+
+  /// No description provided for @jelajahOfferCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Offer tersalin'**
+  String get jelajahOfferCopied;
+
+  /// No description provided for @jelajahEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada toko terdaftar. Pemilik toko dapat mendaftarkan tokonya lewat kanal komunitas Nusacoin.'**
+  String get jelajahEmpty;
+
+  /// No description provided for @jelajahNoResults.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada toko yang cocok dengan pencarian.'**
+  String get jelajahNoResults;
+
+  /// No description provided for @jelajahDisclaimer.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi pasar dari sumber publik. Bukan nasihat keuangan.'**
+  String get jelajahDisclaimer;
+
+  /// No description provided for @jelajahDirectoryUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Direktori diperbarui {time}'**
+  String jelajahDirectoryUpdated(String time);
+
+  /// No description provided for @rentalTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa Channel'**
+  String get rentalTitle;
+
+  /// No description provided for @rentalSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.'**
+  String get rentalSubtitle;
+
+  /// No description provided for @rentalCapacity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapasitas'**
+  String get rentalCapacity;
+
+  /// No description provided for @rentalDuration.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi'**
+  String get rentalDuration;
+
+  /// No description provided for @rentalFee.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya'**
+  String get rentalFee;
+
+  /// No description provided for @rentalDays.
+  ///
+  /// In id, this message translates to:
+  /// **'{days} hari'**
+  String rentalDays(int days);
+
+  /// No description provided for @rentalTierKecil.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecil'**
+  String get rentalTierKecil;
+
+  /// No description provided for @rentalTierSedang.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get rentalTierSedang;
+
+  /// No description provided for @rentalTierBesar.
+  ///
+  /// In id, this message translates to:
+  /// **'Besar'**
+  String get rentalTierBesar;
+
+  /// No description provided for @rentalTierRaksasa.
+  ///
+  /// In id, this message translates to:
+  /// **'Raksasa'**
+  String get rentalTierRaksasa;
+
+  /// No description provided for @rentalTierPaus.
+  ///
+  /// In id, this message translates to:
+  /// **'Paus'**
+  String get rentalTierPaus;
+
+  /// No description provided for @rentalTierJumbo.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumbo'**
+  String get rentalTierJumbo;
+
+  /// No description provided for @rentalTierKolosal.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolosal'**
+  String get rentalTierKolosal;
+
+  /// No description provided for @rentalTierTitan.
+  ///
+  /// In id, this message translates to:
+  /// **'Titan'**
+  String get rentalTierTitan;
+
+  /// No description provided for @rentalTierLegenda.
+  ///
+  /// In id, this message translates to:
+  /// **'Legenda'**
+  String get rentalTierLegenda;
+
+  /// No description provided for @rentalRentButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa'**
+  String get rentalRentButton;
+
+  /// No description provided for @rentalRentPayButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa — bayar {fee}'**
+  String rentalRentPayButton(String fee);
+
+  /// No description provided for @rentalBenefitNoCapital.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.'**
+  String get rentalBenefitNoCapital;
+
+  /// No description provided for @rentalBenefitNoWait.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.'**
+  String get rentalBenefitNoWait;
+
+  /// No description provided for @rentalStayConnectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap di aplikasi sampai channel siap'**
+  String get rentalStayConnectedTitle;
+
+  /// No description provided for @rentalStayConnectedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.'**
+  String get rentalStayConnectedBody;
+
+  /// No description provided for @rentalStayConnectedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.'**
+  String get rentalStayConnectedHint;
+
+  /// No description provided for @rentalPayTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar biaya sewa'**
+  String get rentalPayTitle;
+
+  /// No description provided for @rentalPayFromBalanceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya {fee} dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).'**
+  String rentalPayFromBalanceHint(String fee);
+
+  /// No description provided for @rentalPayFromBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar dari Saldo ELNUX'**
+  String get rentalPayFromBalance;
+
+  /// No description provided for @rentalPayInvoiceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice biaya'**
+  String get rentalPayInvoiceLabel;
+
+  /// No description provided for @rentalPayExpiry.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar dalam 15 menit, atau order batal otomatis.'**
+  String get rentalPayExpiry;
+
+  /// No description provided for @rentalPaying.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim pembayaran…'**
+  String get rentalPaying;
+
+  /// No description provided for @rentalPayFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.'**
+  String get rentalPayFailed;
+
+  /// No description provided for @rentalCopyInvoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Invoice'**
+  String get rentalCopyInvoice;
+
+  /// No description provided for @rentalInvoiceCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice disalin'**
+  String get rentalInvoiceCopied;
+
+  /// No description provided for @rentalWaitPayment.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran dikirim — menunggu mesin mengonfirmasi…'**
+  String get rentalWaitPayment;
+
+  /// No description provided for @rentalPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran diterima — mesin membuka channel…'**
+  String get rentalPaid;
+
+  /// No description provided for @rentalOpening.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel sedang dibuka…'**
+  String get rentalOpening;
+
+  /// No description provided for @rentalActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel sewa aktif'**
+  String get rentalActive;
+
+  /// No description provided for @rentalCanReceive.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa terima sampai sekitar {amount}'**
+  String rentalCanReceive(String amount);
+
+  /// No description provided for @rentalRemainingDays.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {days} hari {hours} jam'**
+  String rentalRemainingDays(int days, int hours);
+
+  /// No description provided for @rentalRemainingHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {hours} jam {minutes} mnt'**
+  String rentalRemainingHours(int hours, int minutes);
+
+  /// No description provided for @rentalRemainingMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {minutes} mnt'**
+  String rentalRemainingMinutes(int minutes);
+
+  /// No description provided for @rentalExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Masa sewa habis'**
+  String get rentalExpired;
+
+  /// No description provided for @rentalExpiresOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Berakhir {date}'**
+  String rentalExpiresOn(String date);
+
+  /// No description provided for @rentalChannelLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa {label}'**
+  String rentalChannelLabel(String label);
+
+  /// No description provided for @rentalClosing.
+  ///
+  /// In id, this message translates to:
+  /// **'Masa sewa habis — channel sedang ditutup…'**
+  String get rentalClosing;
+
+  /// No description provided for @rentalDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa selesai — channel sudah ditutup.'**
+  String get rentalDone;
+
+  /// No description provided for @rentalFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Order dibatalkan — biaya tidak dibayar tepat waktu.'**
+  String get rentalFailed;
+
+  /// No description provided for @rentalNewOrder.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Order Baru'**
+  String get rentalNewOrder;
+
+  /// No description provided for @rentalDoneButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get rentalDoneButton;
+
+  /// No description provided for @rentalLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa memuat paket — periksa internet lalu coba lagi.'**
+  String get rentalLoadFailed;
+
+  /// No description provided for @rentalRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get rentalRetry;
+
+  /// No description provided for @rentalTrackTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Order lama tidak tampil? Lacak dengan ID order.'**
+  String get rentalTrackTitle;
+
+  /// No description provided for @rentalTrackHint.
+  ///
+  /// In id, this message translates to:
+  /// **'ID order, mis. sewa-…'**
+  String get rentalTrackHint;
+
+  /// No description provided for @rentalTrackButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lacak'**
+  String get rentalTrackButton;
+
+  /// No description provided for @rentalTrackFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order ditemukan — ditambahkan ke daftar sewa.'**
+  String get rentalTrackFound;
+
+  /// No description provided for @rentalTrackNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order tidak ditemukan — periksa lagi ID ordernya.'**
+  String get rentalTrackNotFound;
+
+  /// No description provided for @rentalTooManyOrders.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak order aktif untuk dompet ini (maks 3).'**
+  String get rentalTooManyOrders;
+
+  /// No description provided for @rentalNoTreasury.
+  ///
+  /// In id, this message translates to:
+  /// **'Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.'**
+  String get rentalNoTreasury;
+
+  /// No description provided for @rentalCtrlError.
+  ///
+  /// In id, this message translates to:
+  /// **'Mesin sewa sedang bermasalah — coba lagi sebentar lagi.'**
+  String get rentalCtrlError;
+
+  /// No description provided for @rentalOrderFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat order sewa.'**
+  String get rentalOrderFailed;
+
+  /// No description provided for @rentalNodeNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — buka dompet dulu.'**
+  String get rentalNodeNotReady;
+
+  /// No description provided for @rentalPollFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa memuat status terbaru — mencoba lagi…'**
+  String get rentalPollFailed;
+
+  /// No description provided for @profileNodeId.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Node Dompet'**
+  String get profileNodeId;
+
+  /// No description provided for @profileNodeIdSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipakai untuk sewa channel & sambung manual antar-HP.'**
+  String get profileNodeIdSubtitle;
+
+  /// No description provided for @profileNodeNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — ID node muncul sesudah dompet jalan.'**
+  String get profileNodeNotReady;
 
   /// No description provided for @home.
   ///
@@ -421,6 +1021,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hash Pembayaran'**
   String get txPaymentHash;
+
+  /// No description provided for @txNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get txNote;
 
   /// No description provided for @txSucceeded.
   ///
@@ -590,6 +1196,18 @@ abstract class AppLocalizations {
   /// **'Terima {amount}'**
   String receiveInvoiceDesc(String amount);
 
+  /// No description provided for @receiveNoteLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get receiveNoteLabel;
+
+  /// No description provided for @receiveNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'cth. SPP November'**
+  String get receiveNoteHint;
+
   /// No description provided for @createInvoiceFailed.
   ///
   /// In id, this message translates to:
@@ -674,6 +1292,12 @@ abstract class AppLocalizations {
   /// **'Kode ini bisa dipakai berulang kali tanpa kedaluwarsa — bagikan sekali, pembayar menentukan jumlahnya setiap kali membayar.'**
   String get staticCodeHint;
 
+  /// No description provided for @staticCodeInactive.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode statis belum aktif. Terima satu pembayaran lewat invoice terlebih dahulu — sesudah jalur pertama terbentuk, kode ini aktif dengan sendirinya.'**
+  String get staticCodeInactive;
+
   /// No description provided for @staticCodeCopied.
   ///
   /// In id, this message translates to:
@@ -691,6 +1315,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membuat kode bayar. Coba lagi.'**
   String get staticCodeFailed;
+
+  /// No description provided for @staticCodeOfflineNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode Bayar Statis tidak bisa dipakai tanpa internet — terima lewat invoice di atas.'**
+  String get staticCodeOfflineNote;
 
   /// No description provided for @staticOfferDescription.
   ///
@@ -782,6 +1412,12 @@ abstract class AppLocalizations {
   /// **'Bisa dikirim: {amount}'**
   String sendableLine(String amount);
 
+  /// No description provided for @sendableLineDirect.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dikirim via jalur langsung: {amount}'**
+  String sendableLineDirect(String amount);
+
   /// No description provided for @sendInsufficientBalance.
   ///
   /// In id, this message translates to:
@@ -799,6 +1435,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terima kiriman terlebih dahulu supaya saldomu melewati cadangan — sesudah itu kamu bisa mengirim lagi.'**
   String get sendZeroSendableHint;
+
+  /// No description provided for @sendOfflinePeerLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah ini melebihi yang bisa dikirim ke perangkat yang tertaut. Batasnya sekarang {amount}.'**
+  String sendOfflinePeerLimit(String amount);
+
+  /// No description provided for @sendOfflinePeerLimitReserve.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari {balance} di jalur ini, {reserve} disisakan sebagai cadangan pengaman — tetap milikmu, kembali bila jalur ditutup.'**
+  String sendOfflinePeerLimitReserve(String balance, String reserve);
+
+  /// No description provided for @sendOfflineRouteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur ke perangkat yang tertaut tidak bisa membawa jumlah ini. Coba jumlah yang lebih kecil.'**
+  String get sendOfflineRouteFailed;
 
   /// No description provided for @backToHome.
   ///
@@ -1319,7 +1973,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeMode.
   ///
   /// In id, this message translates to:
-  /// **'Mode Toko'**
+  /// **'Tokow'**
   String get storeMode;
 
   /// No description provided for @storeModeSubtitle.
@@ -1327,6 +1981,162 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kasir toko — penjualan rupiah & program poin nusan'**
   String get storeModeSubtitle;
+
+  /// No description provided for @storeLicenseTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tokow — Sekali Bayar'**
+  String get storeLicenseTitle;
+
+  /// No description provided for @storeLicensePrice.
+  ///
+  /// In id, this message translates to:
+  /// **'Rp300.000 sekali bayar, seumur hidup'**
+  String get storeLicensePrice;
+
+  /// No description provided for @storeLicensePackageTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang didapat'**
+  String get storeLicensePackageTitle;
+
+  /// No description provided for @storeLicensePackage1.
+  ///
+  /// In id, this message translates to:
+  /// **'Update lifetime'**
+  String get storeLicensePackage1;
+
+  /// No description provided for @storeLicensePackage2.
+  ///
+  /// In id, this message translates to:
+  /// **'Free request fitur bila memungkinkan'**
+  String get storeLicensePackage2;
+
+  /// No description provided for @storeLicensePackage3.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsultasi gratis penerapan di toko'**
+  String get storeLicensePackage3;
+
+  /// No description provided for @storeLicenseNodeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Dompet (node id)'**
+  String get storeLicenseNodeTitle;
+
+  /// No description provided for @storeLicenseNodeCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin'**
+  String get storeLicenseNodeCopy;
+
+  /// No description provided for @storeLicenseNodeCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'ID dompet disalin'**
+  String get storeLicenseNodeCopied;
+
+  /// No description provided for @storeLicenseNodeMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.'**
+  String get storeLicenseNodeMissing;
+
+  /// No description provided for @storeLicenseCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode lisensi'**
+  String get storeLicenseCodeLabel;
+
+  /// No description provided for @storeLicenseCodeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel kode dari TIM di sini'**
+  String get storeLicenseCodeHint;
+
+  /// No description provided for @storeLicenseActivate.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get storeLicenseActivate;
+
+  /// No description provided for @storeLicenseValid.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi aktif — Tokow terbuka.'**
+  String get storeLicenseValid;
+
+  /// No description provided for @storeLicenseOpenStore.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Tokow'**
+  String get storeLicenseOpenStore;
+
+  /// No description provided for @storeLicenseFormatError.
+  ///
+  /// In id, this message translates to:
+  /// **'Format kode salah — periksa lagi tempelanmu.'**
+  String get storeLicenseFormatError;
+
+  /// No description provided for @storeLicenseMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.'**
+  String get storeLicenseMismatch;
+
+  /// No description provided for @storeLicenseNoKey.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.'**
+  String get storeLicenseNoKey;
+
+  /// No description provided for @storeLicenseHowTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara beli'**
+  String get storeLicenseHowTitle;
+
+  /// No description provided for @storeLicenseHowBody.
+  ///
+  /// In id, this message translates to:
+  /// **'1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.'**
+  String get storeLicenseHowBody;
+
+  /// No description provided for @storeLicensePlaySoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.'**
+  String get storeLicensePlaySoon;
+
+  /// No description provided for @storeLicenseFreeProducts.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.'**
+  String get storeLicenseFreeProducts;
+
+  /// No description provided for @storeLicenseFreeReports.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan ini hanya untuk Tokow berbayar.'**
+  String get storeLicenseFreeReports;
+
+  /// No description provided for @storeLicenseFreeReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.'**
+  String get storeLicenseFreeReceipt;
+
+  /// No description provided for @storeLicenseFreeUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.'**
+  String get storeLicenseFreeUsers;
+
+  /// No description provided for @storeLicenseUnlockNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Kunci Tokow'**
+  String get storeLicenseUnlockNow;
 
   /// No description provided for @storeIdleHint.
   ///
@@ -1361,7 +2171,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeSearchHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari nama atau kode produk…'**
+  /// **'Cari produk…'**
   String get storeSearchHint;
 
   /// No description provided for @storeSearchNoResults.
@@ -1403,7 +2213,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeNoteWord.
   ///
   /// In id, this message translates to:
-  /// **'Catatan'**
+  /// **'Cat.'**
   String get storeNoteWord;
 
   /// No description provided for @storeClearNote.
@@ -1421,7 +2231,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeHoldOrder.
   ///
   /// In id, this message translates to:
-  /// **'Tahan Pesanan'**
+  /// **'Tahan'**
   String get storeHoldOrder;
 
   /// No description provided for @storeHeldSaved.
@@ -1465,6 +2275,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pesanan ditahan dilanjutkan.'**
   String get storeHeldResumed;
+
+  /// No description provided for @storeExitHoldTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesanan Belum Selesai'**
+  String get storeExitHoldTitle;
+
+  /// No description provided for @storeExitHoldBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesanan yang sedang disusun belum selesai. Bila keluar sekarang, pesanan ini ditahan otomatis dan bisa dilanjutkan kapan saja dari daftar Ditahan.'**
+  String get storeExitHoldBody;
+
+  /// No description provided for @storeExitStay.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap di Sini'**
+  String get storeExitStay;
+
+  /// No description provided for @storeExitHoldLeave.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan & Keluar'**
+  String get storeExitHoldLeave;
+
+  /// No description provided for @storeExitHoldFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesanan gagal ditahan — tetap di layar ini supaya pesanan tidak hilang.'**
+  String get storeExitHoldFailed;
+
+  /// No description provided for @storeDraftRestored.
+  ///
+  /// In id, this message translates to:
+  /// **'Draf pesanan terakhir dipulihkan — lanjutkan dari tempat terakhir.'**
+  String get storeDraftRestored;
 
   /// No description provided for @storeDeleteHeldTitle.
   ///
@@ -1628,6 +2474,12 @@ abstract class AppLocalizations {
   /// **'Katalog masih kosong — tambahkan produk pertama lewat tombol Kelola.'**
   String get storeCatalogEmpty;
 
+  /// No description provided for @storeCategoryAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get storeCategoryAll;
+
   /// No description provided for @storeCodeNotRegistered.
   ///
   /// In id, this message translates to:
@@ -1645,6 +2497,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kode Produk'**
   String get storeProductCode;
+
+  /// No description provided for @storeProductCodeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Terisi otomatis — boleh diganti dengan barcode produk.'**
+  String get storeProductCodeHint;
+
+  /// No description provided for @storeProductCodeLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode tidak bisa diubah setelah produk dibuat.'**
+  String get storeProductCodeLocked;
+
+  /// No description provided for @storeProductCodeDuplicate.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode produk ini sudah dipakai produk lain.'**
+  String get storeProductCodeDuplicate;
 
   /// No description provided for @storeProductName.
   ///
@@ -1715,7 +2585,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeShiftOpenHint.
   ///
   /// In id, this message translates to:
-  /// **'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.'**
+  /// **'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.'**
   String get storeShiftOpenHint;
 
   /// No description provided for @storeShiftOpen.
@@ -1813,6 +2683,498 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Laporan Penjualan'**
   String get storeSalesReport;
+
+  /// No description provided for @storeReportsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Laporan'**
+  String get storeReportsTitle;
+
+  /// No description provided for @storeExportPdf.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor PDF'**
+  String get storeExportPdf;
+
+  /// No description provided for @storeReportPaymentsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Pembayaran'**
+  String get storeReportPaymentsTitle;
+
+  /// No description provided for @storeReportPaymentsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Penerimaan per tanggal, dirinci per shift.'**
+  String get storeReportPaymentsSubtitle;
+
+  /// No description provided for @storePaymentReportBreakdown.
+  ///
+  /// In id, this message translates to:
+  /// **'Rincian per Shift'**
+  String get storePaymentReportBreakdown;
+
+  /// No description provided for @storeReportPointsUsed.
+  ///
+  /// In id, this message translates to:
+  /// **'Poin terpakai: {points} poin (−{amount})'**
+  String storeReportPointsUsed(int points, String amount);
+
+  /// No description provided for @storePaymentReportInvoices.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} nota'**
+  String storePaymentReportInvoices(int count);
+
+  /// No description provided for @storePaymentReportTotalLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Total {count} nota • Rp{amount}'**
+  String storePaymentReportTotalLine(int count, String amount);
+
+  /// No description provided for @storeReportProductSalesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Penjualan Produk'**
+  String get storeReportProductSalesTitle;
+
+  /// No description provided for @storeReportProductSalesSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua penjualan per produk pada periode terpilih.'**
+  String get storeReportProductSalesSubtitle;
+
+  /// No description provided for @storeProductSalesGross.
+  ///
+  /// In id, this message translates to:
+  /// **'Bruto'**
+  String get storeProductSalesGross;
+
+  /// No description provided for @storeReportBestsellersTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Produk Terlaris'**
+  String get storeReportBestsellersTitle;
+
+  /// No description provided for @storeReportBestsellersSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutan produk dari yang paling banyak terjual.'**
+  String get storeReportBestsellersSubtitle;
+
+  /// No description provided for @storeBestsellersEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada penjualan pada periode ini.'**
+  String get storeBestsellersEmpty;
+
+  /// No description provided for @storePeriod7Days.
+  ///
+  /// In id, this message translates to:
+  /// **'7 Hari Terakhir'**
+  String get storePeriod7Days;
+
+  /// No description provided for @storePeriod30Days.
+  ///
+  /// In id, this message translates to:
+  /// **'30 Hari Terakhir'**
+  String get storePeriod30Days;
+
+  /// No description provided for @storePeriodAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get storePeriodAll;
+
+  /// No description provided for @storePeriodCustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Tanggal'**
+  String get storePeriodCustom;
+
+  /// No description provided for @storeBestsellersSoldQty.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjual {qty}'**
+  String storeBestsellersSoldQty(int qty);
+
+  /// No description provided for @storeBestsellersTotalLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Total terjual {qty} • Rp{amount}'**
+  String storeBestsellersTotalLine(int qty, String amount);
+
+  /// No description provided for @storeSalesHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat Penjualan'**
+  String get storeSalesHistory;
+
+  /// No description provided for @storeSalesHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada penjualan yang tercatat.'**
+  String get storeSalesHistoryEmpty;
+
+  /// No description provided for @storeSaleDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Penjualan'**
+  String get storeSaleDetailTitle;
+
+  /// No description provided for @storeSalePaymentLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran'**
+  String get storeSalePaymentLabel;
+
+  /// No description provided for @storeSaleReceiptUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Struk tidak tersedia untuk record ini.'**
+  String get storeSaleReceiptUnavailable;
+
+  /// No description provided for @storeReprintReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Cetak Ulang'**
+  String get storeReprintReceipt;
+
+  /// No description provided for @storePreviewShareReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Pratinjau & Bagikan'**
+  String get storePreviewShareReceipt;
+
+  /// No description provided for @storeOperatorLoginTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Login Operator'**
+  String get storeOperatorLoginTitle;
+
+  /// No description provided for @storeOperatorSetupTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Akun Owner'**
+  String get storeOperatorSetupTitle;
+
+  /// No description provided for @storeOperatorSetupBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.'**
+  String get storeOperatorSetupBody;
+
+  /// No description provided for @storeOperatorNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Operator'**
+  String get storeOperatorNameLabel;
+
+  /// No description provided for @storeOperatorPinLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN (6 digit)'**
+  String get storeOperatorPinLabel;
+
+  /// No description provided for @storeOperatorPinConfirmLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulangi PIN'**
+  String get storeOperatorPinConfirmLabel;
+
+  /// No description provided for @storeOperatorPinMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN tidak sama.'**
+  String get storeOperatorPinMismatch;
+
+  /// No description provided for @storeOperatorPinInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN harus 6 digit angka.'**
+  String get storeOperatorPinInvalid;
+
+  /// No description provided for @storeOperatorNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama operator wajib diisi.'**
+  String get storeOperatorNameRequired;
+
+  /// No description provided for @storeOperatorLoginButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get storeOperatorLoginButton;
+
+  /// No description provided for @storeOperatorWrongPin.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN salah.'**
+  String get storeOperatorWrongPin;
+
+  /// No description provided for @storeOperatorSwitch.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Operator'**
+  String get storeOperatorSwitch;
+
+  /// No description provided for @storeOperatorRoleOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Owner'**
+  String get storeOperatorRoleOwner;
+
+  /// No description provided for @storeOperatorRoleCashier.
+  ///
+  /// In id, this message translates to:
+  /// **'Kasir'**
+  String get storeOperatorRoleCashier;
+
+  /// No description provided for @storeAdminPinTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN Admin'**
+  String get storeAdminPinTitle;
+
+  /// No description provided for @storeAdminPinBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi ini butuh persetujuan owner. Minta owner memasukkan PIN-nya.'**
+  String get storeAdminPinBody;
+
+  /// No description provided for @storeAdminApproved.
+  ///
+  /// In id, this message translates to:
+  /// **'Persetujuan admin diterima.'**
+  String get storeAdminApproved;
+
+  /// No description provided for @storeVoidSaleButton.
+  ///
+  /// In id, this message translates to:
+  /// **'VOID Penjualan'**
+  String get storeVoidSaleButton;
+
+  /// No description provided for @storeVoidSaleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'VOID Penjualan Lunas?'**
+  String get storeVoidSaleTitle;
+
+  /// No description provided for @storeVoidSaleBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Penjualan ditandai VOID: hilang dari total laporan dan jurnal poin dibalikkan. Record asal tetap tersimpan bertanda VOID. Tindakan ini tidak bisa dibatalkan.'**
+  String get storeVoidSaleBody;
+
+  /// No description provided for @storeVoidReasonLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Alasan VOID (wajib)'**
+  String get storeVoidReasonLabel;
+
+  /// No description provided for @storeVoidDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Penjualan ditandai VOID.'**
+  String get storeVoidDone;
+
+  /// No description provided for @storeOperatorsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Operator'**
+  String get storeOperatorsTitle;
+
+  /// No description provided for @storeOperatorLastOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa menonaktifkan owner aktif terakhir.'**
+  String get storeOperatorLastOwner;
+
+  /// No description provided for @storeOperatorAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Operator'**
+  String get storeOperatorAdd;
+
+  /// No description provided for @storeOperatorRoleLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran'**
+  String get storeOperatorRoleLabel;
+
+  /// No description provided for @storeOperatorDeactivate.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktifkan'**
+  String get storeOperatorDeactivate;
+
+  /// No description provided for @storeOperatorActivate.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get storeOperatorActivate;
+
+  /// No description provided for @storeOperatorResetPin.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti PIN'**
+  String get storeOperatorResetPin;
+
+  /// No description provided for @storeOperatorInactiveBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get storeOperatorInactiveBadge;
+
+  /// No description provided for @storeAuditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Log Aktivitas'**
+  String get storeAuditTitle;
+
+  /// No description provided for @storeAuditEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada aktivitas tercatat.'**
+  String get storeAuditEmpty;
+
+  /// No description provided for @storeSettingsAdminSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Operator & Keamanan'**
+  String get storeSettingsAdminSection;
+
+  /// No description provided for @storeSettingsDiscountThresholdLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambang diskon kasir (%)'**
+  String get storeSettingsDiscountThresholdLabel;
+
+  /// No description provided for @storeSettingsDiscountThresholdHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Diskon manual di atas ambang ini wajib disetujui PIN admin.'**
+  String get storeSettingsDiscountThresholdHint;
+
+  /// No description provided for @storeCustomerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelanggan'**
+  String get storeCustomerTitle;
+
+  /// No description provided for @storeCustomerChoose.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Pelanggan'**
+  String get storeCustomerChoose;
+
+  /// No description provided for @storeCustomerAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Pelanggan'**
+  String get storeCustomerAdd;
+
+  /// No description provided for @storeCustomerNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Pelanggan (opsional)'**
+  String get storeCustomerNameLabel;
+
+  /// No description provided for @storeCustomerOfferLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode Bayar Statis (Bolt12)'**
+  String get storeCustomerOfferLabel;
+
+  /// No description provided for @storeCustomerScan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai'**
+  String get storeCustomerScan;
+
+  /// No description provided for @storeCustomerInvalidOffer.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode bayar tidak sah — harus offer Bolt12 (lno1…).'**
+  String get storeCustomerInvalidOffer;
+
+  /// No description provided for @storeCustomerEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pelanggan tersimpan.'**
+  String get storeCustomerEmpty;
+
+  /// No description provided for @storeCustomerEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get storeCustomerEdit;
+
+  /// No description provided for @storeCustomerDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get storeCustomerDelete;
+
+  /// No description provided for @storeCustomerManage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Pelanggan'**
+  String get storeCustomerManage;
+
+  /// No description provided for @storeAuditLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Login'**
+  String get storeAuditLogin;
+
+  /// No description provided for @storeAuditLogout.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get storeAuditLogout;
+
+  /// No description provided for @storeAuditOperatorCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Operator dibuat'**
+  String get storeAuditOperatorCreated;
+
+  /// No description provided for @storeAuditOperatorUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Operator diubah'**
+  String get storeAuditOperatorUpdated;
+
+  /// No description provided for @storeAuditPinChanged.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN diganti'**
+  String get storeAuditPinChanged;
+
+  /// No description provided for @storeAuditShiftOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka shift'**
+  String get storeAuditShiftOpen;
+
+  /// No description provided for @storeAuditShiftClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup shift'**
+  String get storeAuditShiftClose;
+
+  /// No description provided for @storeAuditAdminOverride.
+  ///
+  /// In id, this message translates to:
+  /// **'Override admin'**
+  String get storeAuditAdminOverride;
+
+  /// No description provided for @storeAuditSaleVoid.
+  ///
+  /// In id, this message translates to:
+  /// **'VOID penjualan'**
+  String get storeAuditSaleVoid;
 
   /// No description provided for @storeReportCurrentShift.
   ///
@@ -1979,7 +3341,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeCheckout.
   ///
   /// In id, this message translates to:
-  /// **'Selesaikan Pembayaran'**
+  /// **'Selesai'**
   String get storeCheckout;
 
   /// No description provided for @storePayTitle.
@@ -2084,12 +3446,6 @@ abstract class AppLocalizations {
   /// **'Pesanan dibatalkan — tercatat sebagai VOID.'**
   String get storeVoidRecorded;
 
-  /// No description provided for @storeCancelBlockedRedeem.
-  ///
-  /// In id, this message translates to:
-  /// **'Penukaran poin sudah terverifikasi — pesanan tidak bisa dibatalkan; selesaikan pembayarannya.'**
-  String get storeCancelBlockedRedeem;
-
   /// No description provided for @storeRedeemTitle.
   ///
   /// In id, this message translates to:
@@ -2099,14 +3455,62 @@ abstract class AppLocalizations {
   /// No description provided for @storeRedeemHint.
   ///
   /// In id, this message translates to:
-  /// **'Pelanggan menukar poin nusan sebagai potongan belanja. Masukkan jumlah poin, buat kode penukaran, dan minta pelanggan membayarnya dari aplikasi ELNUX miliknya. Potongan berlaku sesudah pembayaran poin terverifikasi.'**
+  /// **'Penukaran dibaca dari catatan penerbitan poin toko ini — pelanggan tidak membayar apa pun. Minta pelanggan menunjukkan offer Bolt12 dari aplikasi ELNUX miliknya, pindai, lalu terapkan potongan sampai sebesar poin yang tercatat untuknya.'**
   String get storeRedeemHint;
+
+  /// No description provided for @storeRedeemScanOffer.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai Offer Pelanggan'**
+  String get storeRedeemScanOffer;
+
+  /// No description provided for @storeRedeemBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Poin tercatat untuk pelanggan ini: {balance} poin.'**
+  String storeRedeemBalance(int balance);
+
+  /// No description provided for @storeRedeemNoBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada poin tercatat untuk offer ini di toko ini — penukaran belum bisa dilakukan.'**
+  String get storeRedeemNoBalance;
+
+  /// No description provided for @storeRedeemNeedOffer.
+  ///
+  /// In id, this message translates to:
+  /// **'Penukaran memakai offer Bolt12 pelanggan. Kode ini bukan offer — minta pelanggan membuka offer-nya di ELNUX lalu pindai ulang.'**
+  String get storeRedeemNeedOffer;
 
   /// No description provided for @storeRedeemPointsLabel.
   ///
   /// In id, this message translates to:
   /// **'Jumlah Poin'**
   String get storeRedeemPointsLabel;
+
+  /// No description provided for @storeRedeemApply.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan Potongan'**
+  String get storeRedeemApply;
+
+  /// No description provided for @storeRedeemApplied.
+  ///
+  /// In id, this message translates to:
+  /// **'Penukaran tercatat: {points} poin = potongan Rp{amount}.'**
+  String storeRedeemApplied(int points, String amount);
+
+  /// No description provided for @storeRedeemUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan Penukaran'**
+  String get storeRedeemUndo;
+
+  /// No description provided for @storeRedeemScanAgain.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai Ulang'**
+  String get storeRedeemScanAgain;
 
   /// No description provided for @storeRedeemMaxNote.
   ///
@@ -2119,66 +3523,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jumlah poin melebihi batas — dipakai {max} poin.'**
   String storeRedeemClamped(int max);
-
-  /// No description provided for @storeRedeemCreate.
-  ///
-  /// In id, this message translates to:
-  /// **'Buat Kode Tukar'**
-  String get storeRedeemCreate;
-
-  /// No description provided for @storeRedeemWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Menunggu pembayaran poin dari pelanggan…'**
-  String get storeRedeemWaiting;
-
-  /// No description provided for @storeRedeemCopied.
-  ///
-  /// In id, this message translates to:
-  /// **'Kode penukaran disalin'**
-  String get storeRedeemCopied;
-
-  /// No description provided for @storeRedeemVerified.
-  ///
-  /// In id, this message translates to:
-  /// **'Penukaran terverifikasi: {points} poin = potongan Rp{amount}.'**
-  String storeRedeemVerified(int points, String amount);
-
-  /// No description provided for @storeRedeemFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Penukaran poin gagal atau kedaluwarsa — tidak ada potongan. Pesanan tetap bisa dibayar rupiah.'**
-  String get storeRedeemFailed;
-
-  /// No description provided for @storeRedeemCancel.
-  ///
-  /// In id, this message translates to:
-  /// **'Batalkan Penukaran'**
-  String get storeRedeemCancel;
-
-  /// No description provided for @storeRedeemCancelWarn.
-  ///
-  /// In id, this message translates to:
-  /// **'Kode penukaran ini dibatalkan. Bila pelanggan terlanjur membayar sesudah ini, poinnya tetap masuk ke dompet toko tetapi potongan tidak berlaku — selesaikan belanja ini dalam rupiah penuh.'**
-  String get storeRedeemCancelWarn;
-
-  /// No description provided for @storeRedeemLeaveBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Penukaran poin masih berjalan. Meninggalkan halaman ini membatalkan penukaran — pesanan kembali ke kasir tanpa potongan poin.'**
-  String get storeRedeemLeaveBody;
-
-  /// No description provided for @storeRedeemDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Penukaran poin nusan'**
-  String get storeRedeemDesc;
-
-  /// No description provided for @storeRedeemMinChannel.
-  ///
-  /// In id, this message translates to:
-  /// **'Jumlah poin ini di bawah minimum pembuatan jalur terima baru (1.000 poin). Naikkan jumlah poin, atau lewati penukaran kali ini.'**
-  String get storeRedeemMinChannel;
 
   /// No description provided for @storeRedeemInvalidPoints.
   ///
@@ -2239,6 +3583,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pembayaran poin masih berjalan — statusnya tetap tertunda; cek lagi dari daftar Poin Tertunda.'**
   String get storeIssueStillPending;
+
+  /// No description provided for @storeIssueInvoiceNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Poin terbit ke invoice sekali pakai — poin seperti ini tidak tercatat di jurnal toko. Agar bisa ditukar pada kunjungan berikutnya, terbitkan ke offer Bolt12 pelanggan.'**
+  String get storeIssueInvoiceNote;
 
   /// No description provided for @storeDoneButton.
   ///
@@ -2327,7 +3677,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeReceiptPointsRule.
   ///
   /// In id, this message translates to:
-  /// **'1 poin nusan = potongan Rp{rate} (ketentuan toko)'**
+  /// **'1 nusan = pot. Rp{rate}'**
   String storeReceiptPointsRule(String rate);
 
   /// No description provided for @storeReceiptPromo.
@@ -2351,13 +3701,13 @@ abstract class AppLocalizations {
   /// No description provided for @storeReceiptBillNo.
   ///
   /// In id, this message translates to:
-  /// **'No. Bill'**
+  /// **'Bill'**
   String get storeReceiptBillNo;
 
   /// No description provided for @storeReceiptTokenNo.
   ///
   /// In id, this message translates to:
-  /// **'No. Token'**
+  /// **'Tag/Outlet'**
   String get storeReceiptTokenNo;
 
   /// No description provided for @storeReceiptItemHeader.
@@ -2378,22 +3728,232 @@ abstract class AppLocalizations {
   /// **'Diskon Order'**
   String get storeReceiptOrderDiscount;
 
+  /// No description provided for @storeReceiptLineDiscount.
+  ///
+  /// In id, this message translates to:
+  /// **'Diskon Item'**
+  String get storeReceiptLineDiscount;
+
   /// No description provided for @storeReceiptGrandTotal.
   ///
   /// In id, this message translates to:
-  /// **'TOTAL BAYAR'**
+  /// **'Bayar'**
   String get storeReceiptGrandTotal;
+
+  /// No description provided for @storeReceiptReprintBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'*** REPRINT ***'**
+  String get storeReceiptReprintBanner;
+
+  /// No description provided for @storeReceiptReprintLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Reprint'**
+  String get storeReceiptReprintLabel;
+
+  /// No description provided for @storeReceiptCashier.
+  ///
+  /// In id, this message translates to:
+  /// **'Kasir'**
+  String get storeReceiptCashier;
+
+  /// No description provided for @storePayAmountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah'**
+  String get storePayAmountLabel;
+
+  /// No description provided for @storeAddPayMethod.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Metode Bayar'**
+  String get storeAddPayMethod;
+
+  /// No description provided for @storeNonCashOverNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode non-tunai tidak boleh melebihi sisa tagihan.'**
+  String get storeNonCashOverNote;
+
+  /// No description provided for @storeMethodSplit.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungan'**
+  String get storeMethodSplit;
+
+  /// No description provided for @storeFilterToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari Ini'**
+  String get storeFilterToday;
+
+  /// No description provided for @storeFilterYesterday.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemarin'**
+  String get storeFilterYesterday;
+
+  /// No description provided for @storeFilterCurrentShift.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Ini'**
+  String get storeFilterCurrentShift;
+
+  /// No description provided for @storeReportIncome.
+  ///
+  /// In id, this message translates to:
+  /// **'Income'**
+  String get storeReportIncome;
+
+  /// No description provided for @storeReportOpeningFloat.
+  ///
+  /// In id, this message translates to:
+  /// **'Modal'**
+  String get storeReportOpeningFloat;
+
+  /// No description provided for @storeReportCashPosition.
+  ///
+  /// In id, this message translates to:
+  /// **'Posisi Tunai'**
+  String get storeReportCashPosition;
+
+  /// No description provided for @storeReportHeldInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Order Ditahan'**
+  String get storeReportHeldInfo;
+
+  /// No description provided for @storeReportHeldTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Order Ditahan'**
+  String get storeReportHeldTotal;
+
+  /// No description provided for @storeOpeningFloatTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Modal Awal Shift'**
+  String get storeOpeningFloatTitle;
+
+  /// No description provided for @storeOpeningFloatHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang tunai di laci saat shift dibuka (untuk kembalian). Boleh Rp0 — hanya pembayaran tunai yang menambah posisi laci; metode non-tunai tidak memengaruhinya.'**
+  String get storeOpeningFloatHint;
+
+  /// No description provided for @storeOpeningFloatLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Modal di Laci'**
+  String get storeOpeningFloatLabel;
+
+  /// No description provided for @storePayMethodsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode Bayar Non-Tunai'**
+  String get storePayMethodsTitle;
+
+  /// No description provided for @storePayMethodsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode yang ditawarkan pada dropdown halaman pembayaran (Tunai selalu tersedia). Ketuk × untuk menghapus.'**
+  String get storePayMethodsHint;
+
+  /// No description provided for @storePayMethodNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Metode Baru'**
+  String get storePayMethodNameLabel;
+
+  /// No description provided for @storePayMethodAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get storePayMethodAdd;
+
+  /// No description provided for @storeTelegramTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Laporan via Telegram'**
+  String get storeTelegramTitle;
+
+  /// No description provided for @storeTelegramHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan shift terkirim otomatis ke Telegram saat shift ditutup — langsung dari aplikasi, tanpa server perantara. Buat bot lewat @BotFather, isi token botnya dan ID chat tujuan di bawah.'**
+  String get storeTelegramHint;
+
+  /// No description provided for @storeTelegramTokenLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Token Bot Telegram'**
+  String get storeTelegramTokenLabel;
+
+  /// No description provided for @storeTelegramTokenHint.
+  ///
+  /// In id, this message translates to:
+  /// **'123456789:AA…'**
+  String get storeTelegramTokenHint;
+
+  /// No description provided for @storeTelegramChatLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Chat Tujuan'**
+  String get storeTelegramChatLabel;
+
+  /// No description provided for @storeTelegramChatHint.
+  ///
+  /// In id, this message translates to:
+  /// **'cth. -1001234567890'**
+  String get storeTelegramChatHint;
+
+  /// No description provided for @storeTelegramChatHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'ID numerik chat atau grup tujuan laporan.'**
+  String get storeTelegramChatHelper;
+
+  /// No description provided for @storeTelegramSent.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan shift terkirim ke Telegram.'**
+  String get storeTelegramSent;
+
+  /// No description provided for @storeTelegramFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Telegram gagal terkirim — periksa koneksi & pengaturannya.'**
+  String get storeTelegramFailed;
+
+  /// No description provided for @staticCodeLabelTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Label Kode Bayar'**
+  String get staticCodeLabelTitle;
+
+  /// No description provided for @staticCodeLabelEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Label'**
+  String get staticCodeLabelEdit;
+
+  /// No description provided for @staticCodeLabelHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Label ini tertulis di dalam kode bayar dan dilihat pembayar. Mengganti label membuat kode bayar BARU — bagikan ulang kode yang baru. Kosongkan untuk kembali ke label bawaan.'**
+  String get staticCodeLabelHint;
 
   /// No description provided for @storeReceiptPointsDiscountLabel.
   ///
   /// In id, this message translates to:
-  /// **'Diskon poin nusan ({points} poin)'**
+  /// **'Pot. ({points} nusan)'**
   String storeReceiptPointsDiscountLabel(String points);
 
   /// No description provided for @storeReceiptFooterDefault.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih & silakan berkunjung kembali'**
+  /// **'Terima Kasih\nSilakan berkunjung kembali'**
   String get storeReceiptFooterDefault;
 
   /// No description provided for @storeShareReceipt.
@@ -2414,29 +3974,65 @@ abstract class AppLocalizations {
   /// **'Tidak dapat membuat gambar struk.'**
   String get storeShareReceiptFailed;
 
-  /// No description provided for @storeCustomerNameLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Nama Pelanggan (opsional)'**
-  String get storeCustomerNameLabel;
-
   /// No description provided for @storeSettingsAddress.
   ///
   /// In id, this message translates to:
   /// **'Alamat Toko (baris kop struk)'**
   String get storeSettingsAddress;
 
+  /// No description provided for @storeSettingsCity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota Toko (baris kop struk)'**
+  String get storeSettingsCity;
+
   /// No description provided for @storeSettingsShowToken.
   ///
   /// In id, this message translates to:
-  /// **'Tampilkan Nomor Token di Struk'**
+  /// **'Tampilkan Nomor Tag di Struk'**
   String get storeSettingsShowToken;
 
   /// No description provided for @storeSettingsShowTokenHint.
   ///
   /// In id, this message translates to:
-  /// **'Nomor antrean harian pada struk; mulai dari 1 setiap hari.'**
+  /// **'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.'**
   String get storeSettingsShowTokenHint;
+
+  /// No description provided for @storeSettingsTaxTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak Penjualan'**
+  String get storeSettingsTaxTitle;
+
+  /// No description provided for @storeSettingsTaxEnabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak Aktif (bawaan tiap nota)'**
+  String get storeSettingsTaxEnabled;
+
+  /// No description provided for @storeSettingsTaxHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.'**
+  String get storeSettingsTaxHint;
+
+  /// No description provided for @storeSettingsTaxRate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tarif Pajak'**
+  String get storeSettingsTaxRate;
+
+  /// No description provided for @storeTaxSwitchLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak ({rate}%)'**
+  String storeTaxSwitchLabel(int rate);
+
+  /// No description provided for @storeReceiptTaxLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak ({rate}%)'**
+  String storeReceiptTaxLabel(int rate);
 
   /// No description provided for @storeSettingsFooterText.
   ///
@@ -2447,13 +4043,19 @@ abstract class AppLocalizations {
   /// No description provided for @storeSettingsFooterTextHint.
   ///
   /// In id, this message translates to:
-  /// **'Kosongkan untuk teks bawaan bahasa aplikasi.'**
+  /// **'cth. Sampai jumpa lagi!'**
   String get storeSettingsFooterTextHint;
+
+  /// No description provided for @storeSettingsFooterTextHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Kosongkan untuk teks bawaan bahasa aplikasi.'**
+  String get storeSettingsFooterTextHelper;
 
   /// No description provided for @storeSettingsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Pengaturan Toko'**
+  /// **'Pengaturan'**
   String get storeSettingsTitle;
 
   /// No description provided for @storeSettingsStoreName.
@@ -2597,7 +4199,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeMigrationTitle.
   ///
   /// In id, this message translates to:
-  /// **'Mode Toko Diperbarui'**
+  /// **'Tokow Diperbarui'**
   String get storeMigrationTitle;
 
   /// No description provided for @storeMigrationShiftClosed.
@@ -2659,6 +4261,1080 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Poin Ditukar'**
   String get storeReportPointsRedeemed;
+
+  /// No description provided for @offlineSpike.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji Offline Lightning'**
+  String get offlineSpike;
+
+  /// No description provided for @offlineSpikeSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung dua HP lewat Bluetooth (eksperimental)'**
+  String get offlineSpikeSubtitle;
+
+  /// No description provided for @offlineModeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline'**
+  String get offlineModeTitle;
+
+  /// No description provided for @offlineModeOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar tanpa internet dengan perangkat di dekatmu'**
+  String get offlineModeOff;
+
+  /// No description provided for @offlineModeSearching.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencari perangkat di dekat…'**
+  String get offlineModeSearching;
+
+  /// No description provided for @offlineModeConnect.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambungkan'**
+  String get offlineModeConnect;
+
+  /// No description provided for @offlineModeConnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung'**
+  String get offlineModeConnected;
+
+  /// No description provided for @offlineModeConnectedTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung ke {name}'**
+  String offlineModeConnectedTo(String name);
+
+  /// No description provided for @offlineModeMyCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode perangkat saya'**
+  String get offlineModeMyCode;
+
+  /// No description provided for @offlineModeNoPath.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur pembayaran belum ada'**
+  String get offlineModeNoPath;
+
+  /// No description provided for @offlineModeReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur siap — bisa bayar tanpa internet'**
+  String get offlineModeReady;
+
+  /// No description provided for @offlineModeCanSendUpTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa kirim sampai {amount}'**
+  String offlineModeCanSendUpTo(String amount);
+
+  /// No description provided for @offlineModeEndSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhiri Sesi'**
+  String get offlineModeEndSession;
+
+  /// No description provided for @offlineModeStartFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline gagal dimulai. Coba lagi.'**
+  String get offlineModeStartFailed;
+
+  /// No description provided for @offlineModeConnectFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa tersambung ke perangkat ini. Dekatkan kedua HP, lalu coba lagi.'**
+  String get offlineModeConnectFailed;
+
+  /// No description provided for @offlineModeStartFailedPermission.
+  ///
+  /// In id, this message translates to:
+  /// **'Izinkan Bluetooth dan Lokasi untuk ELNUX'**
+  String get offlineModeStartFailedPermission;
+
+  /// No description provided for @offlineModeStartFailedLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan Lokasi untuk memakai Mode Offline'**
+  String get offlineModeStartFailedLocation;
+
+  /// No description provided for @offlineModeStartFailedBluetooth.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan Bluetooth untuk memakai Mode Offline'**
+  String get offlineModeStartFailedBluetooth;
+
+  /// No description provided for @offlineModeStartFailedUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline gagal dimulai. Pastikan Bluetooth dan Lokasi menyala, lalu coba lagi.'**
+  String get offlineModeStartFailedUnknown;
+
+  /// No description provided for @offlineModeMakePath.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Jalur Pembayaran'**
+  String get offlineModeMakePath;
+
+  /// No description provided for @offlineModePreparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur sedang disiapkan…'**
+  String get offlineModePreparing;
+
+  /// No description provided for @offlineModePreparingConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi {done}/{required}'**
+  String offlineModePreparingConfirmations(int done, int required);
+
+  /// No description provided for @offlineModePreparingOfRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'dari {required} konfirmasi dibutuhkan'**
+  String offlineModePreparingOfRequired(int required);
+
+  /// No description provided for @offlineModePreparingValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai jalur: {amount}'**
+  String offlineModePreparingValue(String amount);
+
+  /// No description provided for @offlineModePreparingFee.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan: {amount}'**
+  String offlineModePreparingFee(String amount);
+
+  /// No description provided for @offlineModeWaitingFirst.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi pertama…'**
+  String get offlineModeWaitingFirst;
+
+  /// No description provided for @offlineModeWaitingConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi…'**
+  String get offlineModeWaitingConfirmations;
+
+  /// No description provided for @offlineModeWaitingFirstNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.'**
+  String get offlineModeWaitingFirstNote;
+
+  /// No description provided for @offlineModeReadyUnlinked.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur siap — sambungkan lagi ke {name} untuk membayar'**
+  String offlineModeReadyUnlinked(String name);
+
+  /// No description provided for @offlineModePathNeedsInternet.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur baru butuh internet sekali saat disiapkan — pembayaran lewat jalur yang sudah siap tetap bisa'**
+  String get offlineModePathNeedsInternet;
+
+  /// No description provided for @offlineModeAmountTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Jalur Pembayaran'**
+  String get offlineModeAmountTitle;
+
+  /// No description provided for @offlineModeAmountDefaultNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal bawaan'**
+  String get offlineModeAmountDefaultNote;
+
+  /// No description provided for @offlineModeAmountOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal lain'**
+  String get offlineModeAmountOther;
+
+  /// No description provided for @offlineModeAmountHint.
+  ///
+  /// In id, this message translates to:
+  /// **'cth. {example}'**
+  String offlineModeAmountHint(String example);
+
+  /// No description provided for @offlineModeAmountHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal {amount}, bernilai nusan bulat.'**
+  String offlineModeAmountHelper(String amount);
+
+  /// No description provided for @offlineModeOnchainBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain-mu: {amount}'**
+  String offlineModeOnchainBalance(String amount);
+
+  /// No description provided for @offlineModeAmountTooSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal {amount} untuk satu jalur.'**
+  String offlineModeAmountTooSmall(String amount);
+
+  /// No description provided for @offlineModeAmountInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis jumlah {unit} yang sah.'**
+  String offlineModeAmountInvalid(String unit);
+
+  /// No description provided for @offlineModeAmountContinue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get offlineModeAmountContinue;
+
+  /// No description provided for @offlineModeConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat jalur ke {name}?'**
+  String offlineModeConfirmTitle(String name);
+
+  /// No description provided for @offlineModeConfirmAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah jalur'**
+  String get offlineModeConfirmAmount;
+
+  /// No description provided for @offlineModeConfirmFeeEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan (perkiraan)'**
+  String get offlineModeConfirmFeeEstimate;
+
+  /// No description provided for @offlineModeConfirmFeeUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'dihitung saat pengiriman'**
+  String get offlineModeConfirmFeeUnknown;
+
+  /// No description provided for @offlineModeConfirmFeeWord.
+  ///
+  /// In id, this message translates to:
+  /// **'biaya jaringan'**
+  String get offlineModeConfirmFeeWord;
+
+  /// No description provided for @offlineModeConfirmTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total dari dompet on-chain'**
+  String get offlineModeConfirmTotal;
+
+  /// No description provided for @offlineModeConfirmDirection.
+  ///
+  /// In id, this message translates to:
+  /// **'{amount} dari dompet on-chain-mu pindah ke jalur ini — kamulah yang bisa mengirim lewat jalur ini.'**
+  String offlineModeConfirmDirection(String amount);
+
+  /// No description provided for @offlineModeConfirmWait.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur siap dipakai setelah 6 konfirmasi jaringan. Kamu akan diberi tahu saat sudah siap.'**
+  String get offlineModeConfirmWait;
+
+  /// No description provided for @offlineModeConfirmCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Jalur'**
+  String get offlineModeConfirmCreate;
+
+  /// No description provided for @offlineModeNoBalanceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain belum cukup'**
+  String get offlineModeNoBalanceTitle;
+
+  /// No description provided for @offlineModeNoBalanceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat jalur {amount} butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang {balance}. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuat jalur.'**
+  String offlineModeNoBalanceBody(String amount, String balance);
+
+  /// No description provided for @offlineModeNoBalanceDeposit.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi Dompet On-chain'**
+  String get offlineModeNoBalanceDeposit;
+
+  /// No description provided for @offlineModeNoBalanceLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti saja'**
+  String get offlineModeNoBalanceLater;
+
+  /// No description provided for @offlineModeOpenFailedPeer.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat terputus saat membuat jalur. Dekatkan kedua HP, sambungkan lagi, lalu coba lagi.'**
+  String get offlineModeOpenFailedPeer;
+
+  /// No description provided for @offlineModeOpenFailedGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat jalur gagal. Coba lagi.'**
+  String get offlineModeOpenFailedGeneric;
+
+  /// No description provided for @offlineModeOpenFailedNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum siap. Coba lagi sebentar.'**
+  String get offlineModeOpenFailedNotReady;
+
+  /// No description provided for @offlineModePathReadyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur ke {name} sudah siap'**
+  String offlineModePathReadyTitle(String name);
+
+  /// No description provided for @offlineModePathReadyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu bisa membayar tanpa internet sekarang.'**
+  String get offlineModePathReadyBody;
+
+  /// No description provided for @offlineModeNotifyPermissionNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan izin notifikasi supaya kamu diberi tahu saat jalur siap.'**
+  String get offlineModeNotifyPermissionNote;
+
+  /// No description provided for @offlineIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji tahap 2: dua node ELNUX tersambung sebagai peer lewat jembatan Bluetooth, membuka channel langsung, lalu membayar Lightning saat kedua HP offline. Buka channel-nya saat kedua HP berdampingan dan pendana (HP yang membuka) sedang online; pembayaran offline memakai channel yang sudah siap. Nyalakan Bluetooth dan layanan Lokasi di kedua HP sebelum mulai.'**
+  String get offlineIntro;
+
+  /// No description provided for @offlineOwnNodeId.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Node HP Ini'**
+  String get offlineOwnNodeId;
+
+  /// No description provided for @offlineNodeNotRunning.
+  ///
+  /// In id, this message translates to:
+  /// **'Node belum berjalan'**
+  String get offlineNodeNotRunning;
+
+  /// No description provided for @offlineCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin'**
+  String get offlineCopy;
+
+  /// No description provided for @offlineCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'ID node tersalin'**
+  String get offlineCopied;
+
+  /// No description provided for @offlineChooseRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran HP Ini'**
+  String get offlineChooseRole;
+
+  /// No description provided for @offlineRoleHost.
+  ///
+  /// In id, this message translates to:
+  /// **'Host (menunggu tamu)'**
+  String get offlineRoleHost;
+
+  /// No description provided for @offlineRoleGuest.
+  ///
+  /// In id, this message translates to:
+  /// **'Tamu (mencari host)'**
+  String get offlineRoleGuest;
+
+  /// No description provided for @offlineRoleCombined.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Gabung (uji, tanpa peran)'**
+  String get offlineRoleCombined;
+
+  /// No description provided for @offlineStop.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti'**
+  String get offlineStop;
+
+  /// No description provided for @offlineDiscoveredHosts.
+  ///
+  /// In id, this message translates to:
+  /// **'Host Ditemukan'**
+  String get offlineDiscoveredHosts;
+
+  /// No description provided for @offlineDiscoveredDevices.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat Ditemukan'**
+  String get offlineDiscoveredDevices;
+
+  /// No description provided for @offlineHelloPeer.
+  ///
+  /// In id, this message translates to:
+  /// **'ID node peer (dari HELLO)'**
+  String get offlineHelloPeer;
+
+  /// No description provided for @offlineConnect.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung'**
+  String get offlineConnect;
+
+  /// No description provided for @offlineHostNodeIdLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Node Host'**
+  String get offlineHostNodeIdLabel;
+
+  /// No description provided for @offlineHostNodeIdHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel ID node dari HP host'**
+  String get offlineHostNodeIdHint;
+
+  /// No description provided for @offlineConnectNode.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambungkan Node Lightning'**
+  String get offlineConnectNode;
+
+  /// No description provided for @offlineScan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai QR'**
+  String get offlineScan;
+
+  /// No description provided for @offlinePeersTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Peer Lightning'**
+  String get offlinePeersTitle;
+
+  /// No description provided for @offlinePeerConnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung'**
+  String get offlinePeerConnected;
+
+  /// No description provided for @offlinePeerDisconnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Putus'**
+  String get offlinePeerDisconnected;
+
+  /// No description provided for @offlineNoPeers.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada peer.'**
+  String get offlineNoPeers;
+
+  /// No description provided for @offlineChannelTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel Langsung'**
+  String get offlineChannelTitle;
+
+  /// No description provided for @offlineTargetPeer.
+  ///
+  /// In id, this message translates to:
+  /// **'Peer tujuan'**
+  String get offlineTargetPeer;
+
+  /// No description provided for @offlineNoTargetPeer.
+  ///
+  /// In id, this message translates to:
+  /// **'belum dikenal'**
+  String get offlineNoTargetPeer;
+
+  /// No description provided for @offlineOnchainAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat on-chain node (untuk dana channel)'**
+  String get offlineOnchainAddress;
+
+  /// No description provided for @offlineOnchainBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain siap pakai'**
+  String get offlineOnchainBalance;
+
+  /// No description provided for @offlineChannelAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah channel (nusan)'**
+  String get offlineChannelAmount;
+
+  /// No description provided for @offlineOpenChannel.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Channel'**
+  String get offlineOpenChannel;
+
+  /// No description provided for @offlineOpenChannelToLsp.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Channel ke LSP'**
+  String get offlineOpenChannelToLsp;
+
+  /// No description provided for @offlineOpenBlockedOfflineSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi ini dimulai tanpa internet, jadi node tidak punya akses ke rantai dan siaran pendanaan channel baru tidak akan sampai ke jaringan. Mulai ulang aplikasi dengan internet untuk membuka channel.'**
+  String get offlineOpenBlockedOfflineSession;
+
+  /// No description provided for @offlineChannelPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi'**
+  String get offlineChannelPending;
+
+  /// No description provided for @offlineConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi'**
+  String get offlineConfirmations;
+
+  /// No description provided for @offlineChannelReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap'**
+  String get offlineChannelReady;
+
+  /// No description provided for @offlineChannelReadyPeerDown.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap (peer tidak tersambung)'**
+  String get offlineChannelReadyPeerDown;
+
+  /// No description provided for @offlineNoDirectChannels.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada channel langsung.'**
+  String get offlineNoDirectChannels;
+
+  /// No description provided for @offlineChannelValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get offlineChannelValue;
+
+  /// No description provided for @offlineOutbound.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get offlineOutbound;
+
+  /// No description provided for @offlineInbound.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get offlineInbound;
+
+  /// No description provided for @offlinePayTestTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran Uji'**
+  String get offlinePayTestTitle;
+
+  /// No description provided for @offlineInvoiceAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah invoice (nusan)'**
+  String get offlineInvoiceAmount;
+
+  /// No description provided for @offlineCreateInvoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Invoice'**
+  String get offlineCreateInvoice;
+
+  /// No description provided for @offlineInvoiceToPay.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice yang akan dibayar'**
+  String get offlineInvoiceToPay;
+
+  /// No description provided for @offlinePayNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar'**
+  String get offlinePayNow;
+
+  /// No description provided for @offlineLogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan Uji'**
+  String get offlineLogTitle;
+
+  /// No description provided for @offlineStatusIdle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum mulai'**
+  String get offlineStatusIdle;
+
+  /// No description provided for @offlineStatusAdvertising.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengiklankan sebagai host…'**
+  String get offlineStatusAdvertising;
+
+  /// No description provided for @offlineStatusDiscovering.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencari host…'**
+  String get offlineStatusDiscovering;
+
+  /// No description provided for @offlineStatusConnecting.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyambungkan jembatan…'**
+  String get offlineStatusConnecting;
+
+  /// No description provided for @offlineStatusLinked.
+  ///
+  /// In id, this message translates to:
+  /// **'Jembatan terhubung'**
+  String get offlineStatusLinked;
+
+  /// No description provided for @offlineStatusError.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesalahan'**
+  String get offlineStatusError;
+
+  /// No description provided for @channelsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Channel'**
+  String get channelsTitle;
+
+  /// No description provided for @channelsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat dan tutup channel Lightning kamu'**
+  String get channelsSubtitle;
+
+  /// No description provided for @channelsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada channel'**
+  String get channelsEmpty;
+
+  /// No description provided for @channelsEmptyHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel pertama lahir otomatis saat kamu menerima pembayaran lewat LSP.'**
+  String get channelsEmptyHint;
+
+  /// No description provided for @channelsLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat channel'**
+  String get channelsLoadFailed;
+
+  /// No description provided for @channelCapacity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapasitas'**
+  String get channelCapacity;
+
+  /// No description provided for @channelYourBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo kamu'**
+  String get channelYourBalance;
+
+  /// No description provided for @channelStatusReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap'**
+  String get channelStatusReady;
+
+  /// No description provided for @channelStatusPeerDown.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap (peer tidak tersambung)'**
+  String get channelStatusPeerDown;
+
+  /// No description provided for @channelStatusPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi'**
+  String get channelStatusPending;
+
+  /// No description provided for @channelStatusClosing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menutup…'**
+  String get channelStatusClosing;
+
+  /// No description provided for @channelOpenToLsp.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Channel ke LSP'**
+  String get channelOpenToLsp;
+
+  /// No description provided for @channelFundingTxid.
+  ///
+  /// In id, this message translates to:
+  /// **'Tx pendanaan'**
+  String get channelFundingTxid;
+
+  /// No description provided for @channelLspJit.
+  ///
+  /// In id, this message translates to:
+  /// **'Via LSP — JIT'**
+  String get channelLspJit;
+
+  /// No description provided for @channelLspSelfFunded.
+  ///
+  /// In id, this message translates to:
+  /// **'Via LSP — Self-Funded'**
+  String get channelLspSelfFunded;
+
+  /// No description provided for @channelDirect.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel Langsung'**
+  String get channelDirect;
+
+  /// No description provided for @kelolaLspAmountTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Channel ke LSP'**
+  String get kelolaLspAmountTitle;
+
+  /// No description provided for @kelolaLspAmountDefaultNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal bawaan'**
+  String get kelolaLspAmountDefaultNote;
+
+  /// No description provided for @kelolaLspAmountOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal lain'**
+  String get kelolaLspAmountOther;
+
+  /// No description provided for @kelolaLspAmountHint.
+  ///
+  /// In id, this message translates to:
+  /// **'cth. {example}'**
+  String kelolaLspAmountHint(String example);
+
+  /// No description provided for @kelolaLspAmountHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal {amount}, bernilai nusan bulat.'**
+  String kelolaLspAmountHelper(String amount);
+
+  /// No description provided for @kelolaLspOnchainBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain-mu: {amount}'**
+  String kelolaLspOnchainBalance(String amount);
+
+  /// No description provided for @kelolaLspAmountTooSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal {amount} untuk satu channel.'**
+  String kelolaLspAmountTooSmall(String amount);
+
+  /// No description provided for @kelolaLspAmountInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis jumlah {unit} yang sah.'**
+  String kelolaLspAmountInvalid(String unit);
+
+  /// No description provided for @kelolaLspAmountContinue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get kelolaLspAmountContinue;
+
+  /// No description provided for @kelolaLspConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka channel ke LSP?'**
+  String get kelolaLspConfirmTitle;
+
+  /// No description provided for @kelolaLspConfirmAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah channel'**
+  String get kelolaLspConfirmAmount;
+
+  /// No description provided for @kelolaLspConfirmFeeEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan (perkiraan)'**
+  String get kelolaLspConfirmFeeEstimate;
+
+  /// No description provided for @kelolaLspConfirmFeeUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'dihitung saat pengiriman'**
+  String get kelolaLspConfirmFeeUnknown;
+
+  /// No description provided for @kelolaLspConfirmFeeWord.
+  ///
+  /// In id, this message translates to:
+  /// **'biaya jaringan'**
+  String get kelolaLspConfirmFeeWord;
+
+  /// No description provided for @kelolaLspConfirmTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total dari dompet on-chain'**
+  String get kelolaLspConfirmTotal;
+
+  /// No description provided for @kelolaLspConfirmDirection.
+  ///
+  /// In id, this message translates to:
+  /// **'{amount} dari dompet on-chain-mu pindah ke channel ini — kamu bisa mengirim ke siapa pun lewat LSP.'**
+  String kelolaLspConfirmDirection(String amount);
+
+  /// No description provided for @kelolaLspConfirmWait.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel siap dipakai setelah 6 konfirmasi jaringan.'**
+  String get kelolaLspConfirmWait;
+
+  /// No description provided for @kelolaLspConfirmCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Channel'**
+  String get kelolaLspConfirmCreate;
+
+  /// No description provided for @kelolaLspNoBalanceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain belum cukup'**
+  String get kelolaLspNoBalanceTitle;
+
+  /// No description provided for @kelolaLspNoBalanceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuka channel {amount} butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang {balance}. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuka channel.'**
+  String kelolaLspNoBalanceBody(String amount, String balance);
+
+  /// No description provided for @kelolaLspNoBalanceDeposit.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi Dompet On-chain'**
+  String get kelolaLspNoBalanceDeposit;
+
+  /// No description provided for @kelolaLspNoBalanceLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti saja'**
+  String get kelolaLspNoBalanceLater;
+
+  /// No description provided for @kelolaLspPreparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel ke LSP sedang disiapkan…'**
+  String get kelolaLspPreparing;
+
+  /// No description provided for @kelolaLspPreparingConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi {done}/{required}'**
+  String kelolaLspPreparingConfirmations(int done, int required);
+
+  /// No description provided for @kelolaLspPreparingOfRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'dari {required} konfirmasi dibutuhkan'**
+  String kelolaLspPreparingOfRequired(int required);
+
+  /// No description provided for @kelolaLspPreparingValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai channel: {amount}'**
+  String kelolaLspPreparingValue(String amount);
+
+  /// No description provided for @kelolaLspPreparingFee.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan: {amount}'**
+  String kelolaLspPreparingFee(String amount);
+
+  /// No description provided for @kelolaLspWaitingFirst.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi pertama…'**
+  String get kelolaLspWaitingFirst;
+
+  /// No description provided for @kelolaLspWaitingConfirmations.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi…'**
+  String get kelolaLspWaitingConfirmations;
+
+  /// No description provided for @kelolaLspWaitingFirstNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.'**
+  String get kelolaLspWaitingFirstNote;
+
+  /// No description provided for @kelolaLspOfflineDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuka channel butuh internet — sesi ini dimulai tanpa internet.'**
+  String get kelolaLspOfflineDisabled;
+
+  /// No description provided for @kelolaLspOpenFailedGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka channel ke LSP gagal. Coba lagi.'**
+  String get kelolaLspOpenFailedGeneric;
+
+  /// No description provided for @kelolaLspOpenFailedNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum siap. Coba lagi sebentar.'**
+  String get kelolaLspOpenFailedNotReady;
+
+  /// No description provided for @closeChannelButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup Channel'**
+  String get closeChannelButton;
+
+  /// No description provided for @closeChannelTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup channel ini?'**
+  String get closeChannelTitle;
+
+  /// No description provided for @closeChannelBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo Lightning kamu di channel ini ({amount}) akan kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi di jaringan, dikurangi biaya jaringan penutupan.'**
+  String closeChannelBody(String amount);
+
+  /// No description provided for @closeChannelLspWarning.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel ini adalah jalurmu ke LSP. Menutupnya menghentikan penerimaan lewat LSP — Kode Bayar Statis dan invoice yang melahirkan channel baru tidak akan bisa dibayar — sampai channel baru lahir lagi secara otomatis pada penerimaan berikutnya saat kamu online.'**
+  String get closeChannelLspWarning;
+
+  /// No description provided for @closeChannelDirectWarning.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel ini adalah jalur pembayaran offline-mu dengan perangkat di seberang. Menutupnya mengakhiri jalur itu; membukanya lagi harus melalui proses pembukaan dari awal (penambangan).'**
+  String get closeChannelDirectWarning;
+
+  /// No description provided for @closeChannelStarted.
+  ///
+  /// In id, this message translates to:
+  /// **'Penutupan kerja sama dimulai. Saldo akan masuk ke dompet on-chain setelah transaksi penutup terkonfirmasi.'**
+  String get closeChannelStarted;
+
+  /// No description provided for @closeForceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup kerja sama tidak berhasil'**
+  String get closeForceTitle;
+
+  /// No description provided for @closeForceFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'Lawan channel tidak bisa diajak menutup bersama saat ini.'**
+  String get closeForceFallback;
+
+  /// No description provided for @closeForceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup paksa menyiarkan keadaan terakhir channel secara sepihak: dana kamu terkunci jeda pengaman 144 blok sebelum tersapu ke dompet on-chain, dan biaya on-chain-nya lebih mahal. Pakai hanya bila memang terpaksa.'**
+  String get closeForceBody;
+
+  /// No description provided for @closeForceUnlockEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan terbuka: sekitar blok {height}.'**
+  String closeForceUnlockEstimate(int height);
+
+  /// No description provided for @closeForceDaysNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Di jaringan saat ini, 144 blok ≈ 10 hari.'**
+  String get closeForceDaysNote;
+
+  /// No description provided for @closeForceButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup Paksa'**
+  String get closeForceButton;
+
+  /// No description provided for @closeForceStarted.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup paksa dimulai. Dana akan tersapu ke dompet on-chain sesudah jeda pengaman berakhir.'**
+  String get closeForceStarted;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyConsentCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya telah membaca dan menyetujui Kebijakan Privasi'**
+  String get privacyConsentCheck;
+
+  /// No description provided for @privacyConsentContinue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get privacyConsentContinue;
+
+  /// No description provided for @privacyScrollHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Gulir sampai ke bawah untuk mengaktifkan centangan'**
+  String get privacyScrollHint;
+
+  /// No description provided for @privacyLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan privasi gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.'**
+  String get privacyLoadFailed;
+
+  /// No description provided for @privacyRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get privacyRetry;
+
+  /// No description provided for @privacySkipForNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati untuk sekarang'**
+  String get privacySkipForNow;
+
+  /// No description provided for @channelOpenedLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibuka'**
+  String get channelOpenedLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -15,7 +15,7 @@ val pakaiSigningRilis =
     jalurKeystoreRilis != null && File(jalurKeystoreRilis).exists()
 
 android {
-    namespace = "com.example.nux_wallet"
+    namespace = "org.nusacoin.elnux"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.nux_wallet"
+        applicationId = "org.nusacoin.elnux"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

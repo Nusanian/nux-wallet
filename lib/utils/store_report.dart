@@ -47,6 +47,16 @@ class ShiftReportLabels {
   final String cashLabel;
   final String qrisLabel;
 
+  /// Label baris-baris laporan 5 Nov 2026: Income (total
+  /// diterima), Modal (modal awal laci), Posisi Tunai
+  /// (modal + tunai terjual), dan blok info Order Ditahan
+  /// (pasangan info VOID untuk pesanan yang ditahan).
+  final String incomeLabel;
+  final String openingFloatLabel;
+  final String cashPositionLabel;
+  final String heldInfoLabel;
+  final String heldTotalLabel;
+
   /// Label blok poin: poin diterbitkan (sudah terkirim),
   /// poin tertunda (belum diterbitkan), poin ditukar.
   final String pointsIssued;
@@ -79,6 +89,11 @@ class ShiftReportLabels {
     required this.invUnit,
     required this.cashLabel,
     required this.qrisLabel,
+    required this.incomeLabel,
+    required this.openingFloatLabel,
+    required this.cashPositionLabel,
+    required this.heldInfoLabel,
+    required this.heldTotalLabel,
     required this.pointsIssued,
     required this.pointsPending,
     required this.pointsRedeemed,
@@ -232,6 +247,12 @@ class ShiftSalesSummary {
   final List<CategorySales> categories;
   final VoidSalesSummary voids;
 
+  /// Total diterima per metode bayar (kunci tampilan: 'cash'
+  /// untuk tunai, selain itu nama metode — 'qris' warisan
+  /// dinormalisasi ke 'QRIS'). Dari daftar pembayaran efektif
+  /// tiap record, jadi split payment terhitung per bagiannya.
+  final Map<String, int> methodTotalsRp;
+
   const ShiftSalesSummary({
     required this.invoiceCount,
     required this.itemQty,
@@ -250,7 +271,18 @@ class ShiftSalesSummary {
     required this.pointsRedeemed,
     required this.categories,
     required this.voids,
+    this.methodTotalsRp = const {},
   });
+
+  /// Income toko pada jendela ini: seluruh rupiah yang
+  /// sungguh diterima dari penjualan lunas (permintaan NUX
+  /// 5 Nov 2026 — angka yang sama dengan total penjualan
+  /// lunas, ditampilkan dengan labelnya sendiri di laporan).
+  int get incomeRp => totalRp;
+
+  /// Tunai yang masuk laci dari penjualan jendela ini (bahan
+  /// posisi tunai = modal awal + angka ini).
+  int get cashSalesRp => methodTotalsRp[payMethodCash] ?? 0;
 }
 
 int _compareCategoryNames(String a, String b) {
@@ -289,6 +321,7 @@ ShiftSalesSummary aggregateShiftSales(
   var vGross = 0;
   var vDiscount = 0;
   var vTotal = 0;
+  final methodTotals = <String, int>{};
 
   for (final order in orders) {
     if (!order.isRupiahEra) continue;
@@ -318,16 +351,33 @@ ShiftSalesSummary aggregateShiftSales(
     orderDiscount += orderDisc < 0 ? 0 : orderDisc;
     pointsDiscount += order.pointsDiscountRp;
     total += order.grandTotalRp;
-    switch (order.payMethod) {
-      case payMethodCash:
-        cashCount++;
-        cashTotal += order.grandTotalRp;
-      case payMethodQris:
-        qrisCount++;
-        qrisTotal += order.grandTotalRp;
-      default:
-        // Tanpa metode & tidak batal = promosi penuh Rp0.
-        promoCount++;
+    // Pembayaran per metode dari daftar pembayaran EFEKTIF
+    // (split payment terhitung per bagian; record lama satu
+    // metode dipetakan ke jumlah totalnya). Tanpa pembayaran
+    // sama sekali & tidak batal = promosi penuh Rp0.
+    final effective = effectivePaymentsOf(order);
+    if (effective.isEmpty) {
+      promoCount++;
+    } else {
+      var hasCash = false;
+      var hasQris = false;
+      for (final payment in effective) {
+        final key = payment.isCash
+            ? payMethodCash
+            : payment.method == payMethodQris
+                ? 'QRIS'
+                : payment.method;
+        methodTotals[key] = (methodTotals[key] ?? 0) + payment.amountRp;
+        if (payment.isCash) {
+          hasCash = true;
+          cashTotal += payment.amountRp;
+        } else if (key == 'QRIS') {
+          hasQris = true;
+          qrisTotal += payment.amountRp;
+        }
+      }
+      if (hasCash) cashCount++;
+      if (hasQris) qrisCount++;
     }
     pointsRedeemed += order.pointsRedeemed;
     if (order.pointsIssueStatus == issueStatusIssued) {
@@ -380,7 +430,32 @@ ShiftSalesSummary aggregateShiftSales(
       discountRp: vDiscount,
       totalRp: vTotal,
     ),
+    methodTotalsRp: methodTotals,
   );
+}
+
+/// Total sesi berjalan ("Sesi Ini") dari RECORD TERSIMPAN, bukan
+/// akumulator memori layar.
+///
+/// Semantik (keputusan NUX 14 Nov 2026): angka di kartu "Sesi Ini"
+/// adalah penjualan shift yang sedang berjalan SAMPAI SAAT INI —
+/// jendela [shiftOpenedAt] inklusif sampai [now] eksklusif, dari
+/// record resmi yang sama dengan laporan shift. Karena itu
+/// penjualan yang lunas SEBELUM Mode Toko dibuka (tapi sesudah
+/// shift dibuka — mis. kasir keluar-masuk tengah shift) TETAP
+/// terhitung, dan angka kartu SELALU sama dengan angka yang
+/// tampil saat kartunya diketuk (review live shift). Pesanan VOID
+/// tidak masuk hitungan penjualan (hanya blok VOID di laporan).
+/// Menggantikan akumulator StoreSessionSummary yang nol lagi
+/// setiap Mode Toko dibuka.
+({int saleCount, int totalRp}) liveSessionTotals(
+  List<CompletedOrder> orders, {
+  required DateTime shiftOpenedAt,
+  required DateTime now,
+}) {
+  final summary =
+      aggregateShiftSales(orders, from: shiftOpenedAt, to: now);
+  return (saleCount: summary.invoiceCount, totalRp: summary.totalRp);
 }
 
 // ---------------------------------------------------------------------
@@ -529,6 +604,471 @@ List<MenuSalesGroup> aggregateMenuDetails(
   ];
 }
 
+/// Satu entri Laporan Produk Terlaris: semua baris lunas untuk
+/// satu produk teragregasi lintas pesanan. Identitas produk =
+/// kode baris bila ada (kode adalah identitas stabil produk —
+/// nama boleh berubah di katalog, kode tidak); baris tanpa kode
+/// (baris bebas keypad) berkelompok menurut labelnya.
+class ProductSalesEntry {
+  /// Kode produk; '' untuk kelompok baris bebas tanpa kode.
+  final String code;
+
+  /// Nama tampil — label dari baris terbaru dalam kelompok.
+  final String label;
+  final int qty;
+  final int grossRp;
+
+  /// Σ diskon baris kelompok ini (angka dari record).
+  final int discountRp;
+
+  const ProductSalesEntry({
+    required this.code,
+    required this.label,
+    required this.qty,
+    required this.grossRp,
+    required this.discountRp,
+  });
+
+  /// Omzet bersih kelompok: bruto − diskon baris. (Diskon level
+  /// pesanan tidak dialokasikan ke produk — angka ini memang
+  /// "penjualan produk", bukan bagian dari total tagihan.)
+  int get netRp => grossRp - discountRp;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProductSalesEntry &&
+      other.code == code &&
+      other.label == label &&
+      other.qty == qty &&
+      other.grossRp == grossRp &&
+      other.discountRp == discountRp;
+
+  @override
+  int get hashCode => Object.hash(code, label, qty, grossRp, discountRp);
+}
+
+/// Cara mengurutkan hasil [aggregateProductSales].
+enum ProductSalesSort {
+  /// Terlaris dulu: qty terbanyak, lalu omzet bersih, lalu
+  /// nama — untuk Laporan Produk Terlaris.
+  byQty,
+
+  /// Abjad nama (tak peka huruf), seri → kode — untuk Laporan
+  /// Penjualan Produk yang daftarnya lengkap.
+  byName,
+}
+
+/// Agregasi murni penjualan per produk untuk jendela [from, to).
+/// Hanya pesanan LUNAS era rupiah; pesanan VOID & era nusan
+/// dikecualikan, sama seperti rincian menu. [sort] memilih
+/// urutan hasil (bawaan [ProductSalesSort.byQty]); [limit]
+/// membatasi hasil sesudah pengurutan (null = semua).
+List<ProductSalesEntry> aggregateProductSales(
+  List<CompletedOrder> orders, {
+  required DateTime from,
+  required DateTime to,
+  int? limit,
+  ProductSalesSort sort = ProductSalesSort.byQty,
+}) {
+  final qtyByKey = <String, int>{};
+  final grossByKey = <String, int>{};
+  final discountByKey = <String, int>{};
+  final codeByKey = <String, String>{};
+  final labelByKey = <String, String>{};
+  final latestByKey = <String, DateTime>{};
+
+  for (final order in orders) {
+    if (!order.isRupiahEra) continue;
+    if (order.isVoid) continue;
+    if (order.time.isBefore(from) || !order.time.isBefore(to)) continue;
+    for (final line in order.lines) {
+      final code = line.code?.trim() ?? '';
+      final key = code.isNotEmpty ? 'C$code' : 'N${line.label}';
+      codeByKey[key] = code;
+      qtyByKey[key] = (qtyByKey[key] ?? 0) + line.qty;
+      grossByKey[key] = (grossByKey[key] ?? 0) + line.lineGrossRp;
+      discountByKey[key] =
+          (discountByKey[key] ?? 0) + line.lineDiscountRp;
+      final latest = latestByKey[key];
+      if (latest == null || order.time.isAfter(latest)) {
+        latestByKey[key] = order.time;
+        labelByKey[key] = line.label;
+      }
+    }
+  }
+
+  final entries = [
+    for (final key in qtyByKey.keys)
+      ProductSalesEntry(
+        code: codeByKey[key]!,
+        label: labelByKey[key]!,
+        qty: qtyByKey[key]!,
+        grossRp: grossByKey[key]!,
+        discountRp: discountByKey[key]!,
+      ),
+  ]..sort((a, b) {
+      if (sort == ProductSalesSort.byName) {
+        final byLabel = a.label
+            .toLowerCase()
+            .compareTo(b.label.toLowerCase());
+        if (byLabel != 0) return byLabel;
+        return a.code.compareTo(b.code);
+      }
+      final byQty = b.qty.compareTo(a.qty);
+      if (byQty != 0) return byQty;
+      final byNet = b.netRp.compareTo(a.netRp);
+      if (byNet != 0) return byNet;
+      return a.label.toLowerCase().compareTo(b.label.toLowerCase());
+    });
+  if (limit != null && entries.length > limit) {
+    return entries.sublist(0, limit);
+  }
+  return entries;
+}
+
+/// Total penerimaan satu metode bayar (nama metode dari
+/// master metode bayar toko, mis. 'Tunai', 'QRIS', 'DANA').
+/// Jumlahnya adalah yang DITERAPKAN ke tagihan — untuk tunai
+/// tanpa kembalian (kembalian tercatat terpisah di record),
+/// jadi Σ per metode selalu rekonsiliasi dengan total tagihan.
+class PaymentMethodTotal {
+  final String method;
+  final int totalRp;
+
+  const PaymentMethodTotal({required this.method, required this.totalRp});
+
+  @override
+  bool operator ==(Object other) =>
+      other is PaymentMethodTotal &&
+      other.method == method &&
+      other.totalRp == totalRp;
+
+  @override
+  int get hashCode => Object.hash(method, totalRp);
+}
+
+/// Urutkan peta total per metode menjadi daftar: terbesar
+/// dulu, seri → nama metode menaik.
+List<PaymentMethodTotal> _sortedMethodTotals(Map<String, int> byMethod) {
+  return [
+    for (final e in byMethod.entries)
+      PaymentMethodTotal(method: e.key, totalRp: e.value),
+  ]..sort((a, b) {
+      final byTotal = b.totalRp.compareTo(a.totalRp);
+      return byTotal != 0 ? byTotal : a.method.compareTo(b.method);
+    });
+}
+
+/// Satu shift di Laporan Pembayaran: jumlah nota lunas dan
+/// total penerimaannya.
+class ShiftPaymentEntry {
+  final StoreShift shift;
+  final int invoiceCount;
+
+  /// Σ total tagihan (grandTotalRp) nota lunas shift ini —
+  /// angka yang sama dengan Total ORDER laporan shiftnya.
+  final int totalRp;
+
+  /// Rincian penerimaan per metode bayar shift ini
+  /// (Σ-nya = [totalRp]).
+  final List<PaymentMethodTotal> methodTotals;
+
+  /// Poin terpakai (tertukar) pada nota-nota shift ini:
+  /// jumlah poinnya dan nilai potongan rupiahnya. Poin BUKAN
+  /// penerimaan — potongannya sudah mengurangi [totalRp] —
+  /// ia tampil sebagai keterangan rekonsiliasi (permintaan
+  /// NUX 8 Nov 2026).
+  final int pointsRedeemed;
+  final int pointsDiscountRp;
+
+  const ShiftPaymentEntry({
+    required this.shift,
+    required this.invoiceCount,
+    required this.totalRp,
+    required this.methodTotals,
+    this.pointsRedeemed = 0,
+    this.pointsDiscountRp = 0,
+  });
+}
+
+/// Satu tanggal di Laporan Pembayaran: rincian shift-shift
+/// yang DIBUKA pada tanggal itu + subtotal harinya.
+class DayPaymentEntry {
+  /// Tanggal kalender (jam 00:00 lokal) menurut jam buka shift.
+  final DateTime day;
+  final List<ShiftPaymentEntry> shifts;
+
+  const DayPaymentEntry({required this.day, required this.shifts});
+
+  int get totalRp => shifts.fold(0, (sum, e) => sum + e.totalRp);
+  int get invoiceCount => shifts.fold(0, (sum, e) => sum + e.invoiceCount);
+
+  /// Poin terpakai sepanjang hari ini (gabungan semua shift).
+  int get pointsRedeemed =>
+      shifts.fold(0, (sum, e) => sum + e.pointsRedeemed);
+  int get pointsDiscountRp =>
+      shifts.fold(0, (sum, e) => sum + e.pointsDiscountRp);
+
+  /// Rincian penerimaan per metode bayar sepanjang hari ini
+  /// (gabungan semua shiftnya; Σ-nya = [totalRp]).
+  List<PaymentMethodTotal> get methodTotals {
+    final byMethod = <String, int>{};
+    for (final shift in shifts) {
+      for (final m in shift.methodTotals) {
+        byMethod[m.method] = (byMethod[m.method] ?? 0) + m.totalRp;
+      }
+    }
+    return _sortedMethodTotals(byMethod);
+  }
+}
+
+/// Agregasi murni Laporan Pembayaran: penerimaan per tanggal,
+/// dirinci per shift. Tanggal & keanggotaan ditentukan jam
+/// BUKA shift (keputusan NUX 8 Nov 2026 — bukan jam tutupnya):
+/// shift yang dibuka 22:00 dan ditutup lewat tengah malam
+/// tetap tercatat di tanggal bukanya, beserta seluruh
+/// penjualannya; jendela [from, to) pun menyaring menurut jam
+/// buka shift.
+///
+/// Penjualan yang dihitung: pesanan lunas era rupiah, bukan
+/// VOID, yang cap `shiftOpenedMs`-nya cocok dengan shift ybs.
+/// Shift tanpa penjualan lunas tidak tampil (ini laporan
+/// pembayaran, bukan daftar kehadiran shift), dan pesanan yang
+/// shiftnya sudah tidak tercatat ikut tidak terinci — laporan
+/// ini memang hanya bisa merinci shift yang catatannya ada.
+/// Urutan: tanggal terbaru dulu; dalam satu tanggal, shift
+/// urut jam buka menaik.
+List<DayPaymentEntry> aggregatePaymentsByDay(
+  List<CompletedOrder> orders,
+  List<StoreShift> shifts, {
+  required DateTime from,
+  required DateTime to,
+}) {
+  final totals = <int, ({int count, int total, int points, int pointsRp})>{};
+  final methodsByShiftMs = <int, Map<String, int>>{};
+  for (final order in orders) {
+    if (!order.isRupiahEra || order.isVoid) continue;
+    final ms = order.shiftOpenedMs;
+    if (ms == null) continue;
+    final current = totals[ms] ?? (count: 0, total: 0, points: 0, pointsRp: 0);
+    totals[ms] = (
+      count: current.count + 1,
+      total: current.total + order.grandTotalRp,
+      points: current.points + order.pointsRedeemed,
+      pointsRp: current.pointsRp + order.pointsDiscountRp,
+    );
+    // Rincian metode lewat effectivePaymentsOf — dasar yang
+    // sama dengan tender laporan shift, termasuk promosi
+    // record lama satu-metode menjadi satu baris pembayaran.
+    final byMethod = methodsByShiftMs.putIfAbsent(ms, () => {});
+    for (final payment in effectivePaymentsOf(order)) {
+      byMethod[payment.method] =
+          (byMethod[payment.method] ?? 0) + payment.amountRp;
+    }
+  }
+  final byDay = <DateTime, List<ShiftPaymentEntry>>{};
+  for (final shift in shifts) {
+    if (shift.openedAt.isBefore(from) || !shift.openedAt.isBefore(to)) {
+      continue;
+    }
+    final ms = shift.openedAt.millisecondsSinceEpoch;
+    final t = totals[ms];
+    if (t == null) continue;
+    final day = DateTime(
+      shift.openedAt.year,
+      shift.openedAt.month,
+      shift.openedAt.day,
+    );
+    byDay
+        .putIfAbsent(day, () => [])
+        .add(
+          ShiftPaymentEntry(
+            shift: shift,
+            invoiceCount: t.count,
+            totalRp: t.total,
+            methodTotals: _sortedMethodTotals(methodsByShiftMs[ms] ?? {}),
+            pointsRedeemed: t.points,
+            pointsDiscountRp: t.pointsRp,
+          ),
+        );
+  }
+  final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+  return [
+    for (final day in days)
+      DayPaymentEntry(
+        day: day,
+        shifts: byDay[day]!
+          ..sort((a, b) => a.shift.openedAt.compareTo(b.shift.openedAt)),
+      ),
+  ];
+}
+
+/// Lebar teks ekspor laporan-laporan layar (PDF A4 fon
+/// Courier) — lebih lega dari lebar struk 58mm ([reportWidth]).
+const reportTextWidth = 56;
+
+String _textRule() => '-' * reportTextWidth;
+
+/// Satu baris "label .... nilai" selebar [reportTextWidth];
+/// bila tidak muat satu baris, nilai turun ke baris berikut
+/// rata kanan (nama produk panjang tidak pernah terpotong).
+String _textAmountRow(String left, String right) {
+  if (left.length + 1 + right.length <= reportTextWidth) {
+    return left.padRight(reportTextWidth - right.length) + right;
+  }
+  return '$left\n${right.padLeft(reportTextWidth)}';
+}
+
+String _hhmm(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+List<String> _textHeader({
+  required String title,
+  required String periodLabel,
+  required String generatedStamp,
+}) => [title, periodLabel, generatedStamp, _textRule()];
+
+/// Teks ekspor PDF Laporan Produk Terlaris: peringkat persis
+/// seperti di layar (urut & angka dari [aggregateProductSales]).
+String buildBestsellersText({
+  required String title,
+  required String periodLabel,
+  required String generatedStamp,
+  required List<ProductSalesEntry> entries,
+  required String Function(int qty) soldQtyLabel,
+  required String totalLine,
+  required String emptyLabel,
+}) {
+  final lines = _textHeader(
+    title: title,
+    periodLabel: periodLabel,
+    generatedStamp: generatedStamp,
+  );
+  if (entries.isEmpty) {
+    lines.add(emptyLabel);
+    return lines.join('\n');
+  }
+  for (var i = 0; i < entries.length; i++) {
+    final e = entries[i];
+    lines.add(_textAmountRow('${i + 1}. ${e.label}', 'Rp${_fmt(e.netRp)}'));
+    lines.add(
+      '   ${[if (e.code.isNotEmpty) e.code, soldQtyLabel(e.qty)].join(' • ')}',
+    );
+  }
+  lines.add(_textRule());
+  lines.add(totalLine);
+  return lines.join('\n');
+}
+
+/// Teks ekspor PDF Laporan Penjualan Produk: daftar lengkap
+/// persis seperti di layar (urut abjad dari pemanggil).
+String buildProductSalesText({
+  required String title,
+  required String periodLabel,
+  required String generatedStamp,
+  required List<ProductSalesEntry> entries,
+  required String Function(int qty) soldQtyLabel,
+  required String grossLabel,
+  required String discountLabel,
+  required String totalLine,
+  required String emptyLabel,
+}) {
+  final lines = _textHeader(
+    title: title,
+    periodLabel: periodLabel,
+    generatedStamp: generatedStamp,
+  );
+  if (entries.isEmpty) {
+    lines.add(emptyLabel);
+    return lines.join('\n');
+  }
+  for (final e in entries) {
+    lines.add(_textAmountRow(e.label, 'Rp${_fmt(e.netRp)}'));
+    lines.add(
+      '   ${[
+        if (e.code.isNotEmpty) e.code,
+        soldQtyLabel(e.qty),
+        '$grossLabel Rp${_fmt(e.grossRp)}',
+        if (e.discountRp > 0) '$discountLabel Rp${_fmt(e.discountRp)}',
+      ].join(' • ')}',
+    );
+  }
+  lines.add(_textRule());
+  lines.add(totalLine);
+  return lines.join('\n');
+}
+
+/// Teks ekspor PDF Laporan Pembayaran: per tanggal + rincian
+/// metodenya; baris shift hanya bila [includeBreakdown] —
+/// ekspor mengikuti saklar yang sedang aktif di layar, jadi
+/// yang diterima pembaca sama dengan yang dilihat owner.
+String buildPaymentReportText({
+  required String title,
+  required String periodLabel,
+  required String generatedStamp,
+  required List<DayPaymentEntry> days,
+  required bool includeBreakdown,
+  required String Function(int count) invoicesLabel,
+  required String stillOpenLabel,
+  required String Function(int points, int discountRp) pointsUsedLabel,
+  required String totalLine,
+  required String emptyLabel,
+  required String locale,
+}) {
+  final lines = _textHeader(
+    title: title,
+    periodLabel: periodLabel,
+    generatedStamp: generatedStamp,
+  );
+  if (days.isEmpty) {
+    lines.add(emptyLabel);
+    return lines.join('\n');
+  }
+  for (final day in days) {
+    lines.add(
+      _textAmountRow(
+        formatDayPeriod(day: day.day, locale: locale),
+        'Rp${_fmt(day.totalRp)}',
+      ),
+    );
+    if (day.methodTotals.isNotEmpty) {
+      lines.add(
+        '  ${day.methodTotals.map((m) => '${m.method} Rp${_fmt(m.totalRp)}').join(' • ')}',
+      );
+    }
+    if (day.pointsRedeemed > 0) {
+      lines.add('  ${pointsUsedLabel(day.pointsRedeemed, day.pointsDiscountRp)}');
+    }
+    if (includeBreakdown) {
+      for (final entry in day.shifts) {
+        final shift = entry.shift;
+        final hours = shift.closedAt != null
+            ? '${_hhmm(shift.openedAt)} - ${_hhmm(shift.closedAt!)}'
+            : '${_hhmm(shift.openedAt)} - $stillOpenLabel';
+        lines.add(_textAmountRow('  $hours', 'Rp${_fmt(entry.totalRp)}'));
+        lines.add(
+          '    ${[
+            if (shift.operatorName.isNotEmpty) shift.operatorName,
+            invoicesLabel(entry.invoiceCount),
+          ].join(' • ')}',
+        );
+        for (final m in entry.methodTotals) {
+          lines.add(_textAmountRow('    ${m.method}', 'Rp${_fmt(m.totalRp)}'));
+        }
+        if (entry.pointsRedeemed > 0) {
+          lines.add(
+            '    ${pointsUsedLabel(entry.pointsRedeemed, entry.pointsDiscountRp)}',
+          );
+        }
+      }
+    }
+    lines.add('');
+  }
+  lines.add(_textRule());
+  lines.add(totalLine);
+  return lines.join('\n');
+}
+
 /// Jumlah shift yang jendelanya bersinggungan dengan [from, to)
 /// — untuk catatan jujur mode laporan per tanggal ("Meliputi N
 /// shift") tanpa mengarang nomor shift.
@@ -568,11 +1108,14 @@ String _weekday(DateTime t, String locale) =>
 String _month(DateTime t, String locale) =>
     (locale == 'en' ? _monthsEn : _monthsId)[t.month - 1];
 
-String _hhmm(DateTime t) =>
-    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+/// Jam laporan sampai detik (permintaan NUX 4 Nov): `22:24:35`.
+String _hhmmss(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:'
+    '${t.minute.toString().padLeft(2, '0')}:'
+    '${t.second.toString().padLeft(2, '0')}';
 
 /// Baris periode mode shift, meniru contoh:
-/// `Wed,26 Mar 22:24-...(Still Open)`; shift tertutup menampilkan
+/// `Wed,26 Mar 22:24:35-...(Still Open)`; shift tertutup menampilkan
 /// jam tutup (tanggal ikut bila beda hari). Dipersingkat bertahap
 /// bila melewati 32 kolom.
 String formatShiftPeriod({
@@ -583,9 +1126,9 @@ String formatShiftPeriod({
 }) {
   final start =
       '${_weekday(openedAt, locale)},${openedAt.day} '
-      '${_month(openedAt, locale)} ${_hhmm(openedAt)}';
+      '${_month(openedAt, locale)} ${_hhmmss(openedAt)}';
   final startShort =
-      '${openedAt.day} ${_month(openedAt, locale)} ${_hhmm(openedAt)}';
+      '${openedAt.day} ${_month(openedAt, locale)} ${_hhmmss(openedAt)}';
   if (closedAt == null) {
     for (final candidate in [
       '$start-...($stillOpenWord)',
@@ -602,8 +1145,8 @@ String formatShiftPeriod({
       closedAt.month == openedAt.month &&
       closedAt.day == openedAt.day;
   final end = sameDay
-      ? _hhmm(closedAt)
-      : '${closedAt.day} ${_month(closedAt, locale)} ${_hhmm(closedAt)}';
+      ? _hhmmss(closedAt)
+      : '${closedAt.day} ${_month(closedAt, locale)} ${_hhmmss(closedAt)}';
   final full = '$start-$end';
   if (full.length <= reportWidth) return full;
   final short = '$startShort-$end';
@@ -615,11 +1158,33 @@ String formatShiftPeriod({
 String formatDayPeriod({required DateTime day, required String locale}) =>
     '${_weekday(day, locale)}, ${day.day} ${_month(day, locale)} ${day.year}';
 
-/// Cap waktu footer laporan, meniru contoh: `03 Nov'26 07:55`.
+/// Cap waktu footer laporan, meniru contoh: `03 Nov'26 07:55:12`
+/// (sampai detik, sama seperti baris periode).
 String formatGeneratedStamp(DateTime t, String locale) {
   final yy = (t.year % 100).toString().padLeft(2, '0');
   return '${t.day.toString().padLeft(2, '0')} ${_month(t, locale)}\'$yy '
-      '${_hhmm(t)}';
+      '${_hhmmss(t)}';
+}
+
+/// Varian ringkas tanpa tahun (`03 Nov 07:55:12`) — dipakai baris
+/// footer bila label + cap lengkap melewati 32 kolom; detik tidak
+/// pernah dikorbankan, tahun yang disingkat.
+String formatGeneratedStampCompact(DateTime t, String locale) =>
+    '${t.day.toString().padLeft(2, '0')} ${_month(t, locale)} '
+    '${_hhmmss(t)}';
+
+/// Baris footer dokumen: label + cap waktu; jatuh ke cap ringkas
+/// (tanpa tahun) bila bentuk lengkapnya melewati lebar kertas.
+String _generatedFooter(
+  ShiftReportLabels labels,
+  DateTime generatedAt,
+  String locale,
+) {
+  final full =
+      '${labels.generatedOn}:${formatGeneratedStamp(generatedAt, locale)}';
+  if (full.length <= reportWidth) return full;
+  return '${labels.generatedOn}:'
+      '${formatGeneratedStampCompact(generatedAt, locale)}';
 }
 
 // ---------------------------------------------------------------------
@@ -721,8 +1286,10 @@ ShiftReportDocuments buildShiftReportDocuments({
   required List<MenuSalesGroup> details,
   required DateTime generatedAt,
   required String locale,
+  int? openingFloatRp,
+  ({int count, int totalRp})? heldInfo,
 }) {
-  final footer = '${labels.generatedOn}:${formatGeneratedStamp(generatedAt, locale)}';
+  final footer = _generatedFooter(labels, generatedAt, locale);
 
   // ---------------- Dokumen 1: ringkasan ----------------
   final s = <String>[];
@@ -749,13 +1316,45 @@ ShiftReportDocuments buildShiftReportDocuments({
   }
   s.add(_shortRule);
   s.add(_row('*${labels.totalOrder}', _fmt(summary.totalRp)));
+  s.add(_row('*${labels.incomeLabel}', _fmt(summary.incomeRp)));
   s.add(_hr);
-  s.add(_tender(labels.cashLabel, _fmt(summary.cashTotalRp)));
-  s.add(_tender(labels.qrisLabel, _fmt(summary.qrisTotalRp)));
+  // Tender per metode dari total per metode agregasi: tunai
+  // dulu, lalu QRIS, lalu metode master lain sesuai abjad.
+  final methodKeys = summary.methodTotalsRp.keys.toList()
+    ..sort((a, b) {
+      int rank(String k) => k == payMethodCash ? 0 : (k == 'QRIS' ? 1 : 2);
+      final r = rank(a).compareTo(rank(b));
+      return r != 0 ? r : a.toLowerCase().compareTo(b.toLowerCase());
+    });
+  for (final key in methodKeys) {
+    final label = key == payMethodCash
+        ? labels.cashLabel
+        : key == 'QRIS'
+            ? labels.qrisLabel
+            : key;
+    s.add(_tender(label, _fmt(summary.methodTotalsRp[key]!)));
+  }
+  if (openingFloatRp != null) {
+    s.add(_tender(labels.openingFloatLabel, _fmt(openingFloatRp)));
+    s.add(
+      _tender(
+        labels.cashPositionLabel,
+        _fmt(openingFloatRp + summary.cashSalesRp),
+      ),
+    );
+  }
   s.add(
     _tender(labels.invoicesLabel, '${summary.invoiceCount} ${labels.invUnit}'),
   );
   s.add(_tender('**VOID', '${summary.voids.count} ${labels.invUnit}'));
+  if (heldInfo != null) {
+    s.add(
+      _tender(
+        '**${labels.heldInfoLabel}',
+        '${heldInfo.count} ${labels.invUnit}',
+      ),
+    );
+  }
   if (summary.pointsIssued > 0 ||
       summary.pointsRedeemed > 0 ||
       summary.pointsPending > 0) {
@@ -787,6 +1386,16 @@ ShiftReportDocuments buildShiftReportDocuments({
     s.add(_row(labels.voidDiscount, '-${_fmt(v.discountRp)}'));
     s.add(_shortRule);
     s.add(_row(labels.voidTotalOrder, _fmt(v.totalRp)));
+  }
+  // Blok Order Ditahan — pasangan info VOID (permintaan NUX
+  // 5 Nov 2026): pesanan yang ditahan di dalam jendela dan
+  // masih tertahan saat laporan dibuat.
+  if (heldInfo != null && heldInfo.count > 0) {
+    s.add(_hr);
+    s.add(
+      _row('**${labels.heldInfoLabel}', '(${heldInfo.count} ${labels.invUnit})'),
+    );
+    s.add(_row(labels.heldTotalLabel, _fmt(heldInfo.totalRp)));
   }
   s.add(_eq);
   s.add(footer);

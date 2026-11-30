@@ -125,4 +125,59 @@ void main() {
       );
     });
   });
+
+  group('receiveIsOfflineContext', () {
+    test('boot normal tanpa sesi jembatan: bukan konteks offline', () {
+      expect(
+        receiveIsOfflineContext(
+            bootedOffline: false, bridgeSessionActive: false),
+        isFalse,
+      );
+    });
+
+    test('boot offline saja: konteks offline', () {
+      expect(
+        receiveIsOfflineContext(
+            bootedOffline: true, bridgeSessionActive: false),
+        isTrue,
+      );
+    });
+
+    test('sesi jembatan aktif saja: konteks offline', () {
+      expect(
+        receiveIsOfflineContext(
+            bootedOffline: false, bridgeSessionActive: true),
+        isTrue,
+      );
+    });
+
+    test('keduanya: konteks offline', () {
+      expect(
+        receiveIsOfflineContext(
+            bootedOffline: true, bridgeSessionActive: true),
+        isTrue,
+      );
+    });
+  });
+
+  group('staticCodeIsActive', () {
+    test('kapasitas terima nol: kode nonaktif', () {
+      expect(
+        staticCodeIsActive(usableInboundCapacityMsat: BigInt.zero),
+        isFalse,
+      );
+    });
+
+    test('kapasitas terima positif sekecil apa pun: kode aktif', () {
+      expect(
+        staticCodeIsActive(usableInboundCapacityMsat: BigInt.one),
+        isTrue,
+      );
+      expect(
+        staticCodeIsActive(
+            usableInboundCapacityMsat: BigInt.from(20000000000)),
+        isTrue,
+      );
+    });
+  });
 }

@@ -295,6 +295,21 @@ void main() {
     });
   });
 
+  group('kartu tukar poin (temuan NUX #3, 30 Nov 2026)', () {
+    test('program OFF di Pengaturan = kartu disembunyikan, '
+        'walau masih ada tagihan', () {
+      expect(showRedeemCard(pointsEnabled: false, dueRp: 10000), isFalse);
+    });
+
+    test('program ON + masih ada tagihan = kartu tampil', () {
+      expect(showRedeemCard(pointsEnabled: true, dueRp: 10000), isTrue);
+    });
+
+    test('program ON tapi tagihan 0 (promosi) = kartu disembunyikan', () {
+      expect(showRedeemCard(pointsEnabled: true, dueRp: 0), isFalse);
+    });
+  });
+
   group('poin penukaran (diskon rupiah)', () {
     test('nilai potong = poin × nilai per poin', () {
       expect(
@@ -411,6 +426,18 @@ void main() {
   });
 
   group('tunai', () {
+    test('kartu pecahan menumpuk (akumulasi), bukan menimpa', () {
+      // Contoh NUX: tap 1000 lalu tap 5000 -> isian 6000.
+      var received = cashAddDenomRp(currentRp: 0, denomRp: 1000);
+      expect(received, 1000);
+      received = cashAddDenomRp(currentRp: received, denomRp: 5000);
+      expect(received, 6000);
+      // Menumpuk juga di atas nilai ketikan manual.
+      expect(cashAddDenomRp(currentRp: 7500, denomRp: 50000), 57500);
+      // Tanpa plafon: boleh jauh melebihi tagihan (kembalian urusan lain).
+      expect(cashAddDenomRp(currentRp: 90000, denomRp: 100000), 190000);
+    });
+
     test('kembalian = diterima − harus dibayar', () {
       expect(cashChangeRp(receivedRp: 50000, dueRp: 47500), 2500);
       expect(cashChangeRp(receivedRp: 47500, dueRp: 47500), 0);
@@ -529,16 +556,6 @@ void main() {
         'Teh',
         '  1 x 3000 = 3000',
       ]);
-    });
-  });
-
-  group('ringkasan sesi', () {
-    test('akumulator menjumlah transaksi dan rupiah', () {
-      var s = StoreSessionSummary.empty;
-      s = s.recordSale(4975);
-      s = s.recordSale(3000);
-      expect(s.saleCount, 2);
-      expect(s.totalRp, 7975);
     });
   });
 

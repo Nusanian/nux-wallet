@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config.dart';
 import 'lsp_service.dart';
 
 /// Validasi bentuk string offer Bolt12.
@@ -50,29 +51,143 @@ StaticOfferStep decideStaticOfferStep({
 /// kegagalan tulis ditelan — offer bisa dibuat ulang kapan pun,
 /// jadi simpanan ini murni penstabil kode bayar antar sesi, bukan
 /// sumber kebenaran dana.
+///
+/// Deskripsi adalah BAGIAN dari offer (tertulis di dalamnya),
+/// jadi simpanan mencatat deskripsi yang dipakai saat offer
+/// dibuat: offer hanya dipakai ulang bila deskripsinya masih
+/// sama dengan yang diminta pemanggil. User boleh memasang
+/// label kustom ([customDescriptionKey]); menggantinya membuat
+/// offer lama gugur dan offer baru dibuat dengan label baru
+/// (permintaan NUX 4 Nov 2026: QR Bolt12 bisa di-custom, tidak
+/// diset = bawaan).
+///
+/// Offer terikat JARINGAN (R2 audit kesiapan mainnet): offer
+/// mengandung identitas node + chain hash jaringannya, jadi
+/// offer testnet tidak boleh tersaji sebagai kode bayar statis
+/// mainnet bila APK mainnet dipasang di atas instalasi testnet
+/// (paket sama, SharedPreferences sama, seed/node baru).
+/// Kunci simpanan dibedakan per jaringan: testnet memakai kunci
+/// polos, mainnet memakai akhiran `_mainnet` — konvensi yang
+/// sama dengan berkas seed (`lsp_seed.bin` vs
+/// `lsp_seed_mainnet.bin`). Simpanan testnet yang sudah ada
+/// tetap berlaku tanpa migrasi (belum ada build mainnet yang
+/// pernah dibagikan ke user, jadi kunci polos hanya pernah
+/// ditulis build testnet), sementara build mainnet membaca slot
+/// kosong dan membuat offer baru untuk nodenya. Label kustom
+/// mengikuti ikatan yang sama: label testnet tidak terbawa ke
+/// offer mainnet.
+///
+/// Sengaja BUKAN ikatan node ID (pola OnchainAddressStore):
+/// jalur simpanan [Bolt12OfferService.ensureOffer] dirancang
+/// tidak menyentuh node sama sekali — offer tersimpan tetap
+/// tampil saat node sedang mati — sementara `ownNodeId()`
+/// melempar bila node belum berjalan, jadi memverifikasi node ID
+/// akan merusak jaminan itu. Jaringan adalah konstanta
+/// waktu-build, sehingga pemeriksaan ini total tanpa menyentuh
+/// node. Yang tidak dicakup: pemulihan dompet dari frasa lain
+/// DI jaringan yang sama (node ID berganti, jaringan tetap)
+/// masih menyajikan offer lama — pembayaran ke sana gagal aman
+/// (tidak ada dana berpindah) dan user bisa membuat ulang lewat
+/// editor label.
 class Bolt12OfferStore {
+  /// Kunci dasar (testnet). Kunci mainnet = kunci dasar +
+  /// [mainnetKeySuffix]; lihat [_key].
   static const String storageKey = 'bolt12_static_offer';
 
-  /// Muat offer tersimpan; null bila belum ada atau bentuknya
-  /// tidak sah lagi (mis. simpanan dari versi lama) — pemanggil
-  /// akan membuat ulang dalam kasus itu.
+  /// Deskripsi yang dipakai saat offer tersimpan dibuat.
+  static const String offerDescriptionKey = 'bolt12_offer_for_description';
+
+  /// Label kustom pilihan user; absen/kosong = label bawaan.
+  static const String customDescriptionKey = 'bolt12_offer_custom_label';
+
+  /// Akhiran kunci simpanan untuk jaringan mainnet.
+  static const String mainnetKeySuffix = '_mainnet';
+
+  final bool _isTestnet;
+
+  /// [isTestnet] hanya untuk tes — produksi selalu memakai
+  /// [AppConfig.isTestnet].
+  Bolt12OfferStore({bool? isTestnet})
+    : _isTestnet = isTestnet ?? AppConfig.isTestnet;
+
+  /// Kunci simpanan [base] untuk jaringan build ini.
+  String _key(String base) => _isTestnet ? base : '$base$mainnetKeySuffix';
+
+  /// Muat offer tersimpan jaringan ini; null bila belum ada,
+  /// bentuknya tidak sah lagi (mis. simpanan dari versi lama),
+  /// atau simpanan milik jaringan lain — pemanggil akan membuat
+  /// ulang dalam kasus itu.
   Future<String?> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(storageKey);
+      final raw = prefs.getString(_key(storageKey));
       return isValidStaticOffer(raw) ? raw!.trim() : null;
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> save(String offer) async {
+  /// Deskripsi yang dipakai saat offer tersimpan dibuat; null
+  /// bila tidak tercatat (simpanan era sebelum pencatatan —
+  /// diperlakukan sebagai cocok: offer warisan itu lahir dari
+  /// label bawaan, dan perubahan label selalu lewat editor
+  /// yang menghapus offer tersimpan secara eksplisit).
+  Future<String?> loadOfferDescription() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(storageKey, offer.trim());
+      return prefs.getString(_key(offerDescriptionKey));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> save(String offer, {required String forDescription}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key(storageKey), offer.trim());
+      await prefs.setString(_key(offerDescriptionKey), forDescription);
     } catch (_) {
       // Abaikan — offer sesi ini tetap tampil; pembuatan ulang di
       // sesi berikut hanya mengganti kode, bukan dana.
+    }
+  }
+
+  /// Hapus offer tersimpan (label berubah): offer berikutnya
+  /// dibuat ulang dengan deskripsi yang berlaku.
+  Future<void> clearOffer() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_key(storageKey));
+      await prefs.remove(_key(offerDescriptionKey));
+    } catch (_) {
+      // Abaikan — ketidaksesuaian deskripsi tetap memicu
+      // pembuatan ulang pada ensureOffer berikutnya.
+    }
+  }
+
+  /// Label kustom user jaringan ini; null bila tidak dipasang.
+  Future<String?> loadCustomDescription() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key(customDescriptionKey))?.trim();
+      return raw == null || raw.isEmpty ? null : raw;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Pasang label kustom (null/teks kosong = kembali bawaan).
+  Future<void> saveCustomDescription(String? description) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final trimmed = description?.trim() ?? '';
+      if (trimmed.isEmpty) {
+        await prefs.remove(_key(customDescriptionKey));
+      } else {
+        await prefs.setString(_key(customDescriptionKey), trimmed);
+      }
+    } catch (_) {
+      // Abaikan — label sesi berikut jatuh ke simpanan lama.
     }
   }
 }
@@ -109,8 +224,30 @@ class Bolt12OfferService {
   Bolt12OfferService(this._lspService, {Bolt12OfferStore? store})
     : _store = store ?? Bolt12OfferStore();
 
-  Future<StaticOfferResult> ensureOffer({required String description}) async {
-    final stored = await _store.load();
+  Future<StaticOfferResult> ensureOffer({
+    required String defaultDescription,
+  }) async {
+    // Deskripsi berlaku diputuskan DI SINI dari label kustom
+    // tersimpan — bukan dipercayakan ke perhitungan pemanggil.
+    // Pemanggil (layar Terima) bisa saja berjalan sebelum label
+    // kustom selesai dimuat ke state-nya, dan satu panggilan yang
+    // lolos dengan deskripsi bawaan akan membuang offer berlabel
+    // kustom lalu menimpanya dengan offer bawaan, padahal label
+    // tersimpannya sendiri utuh (temuan lapangan NUX 10 Nov
+    // 2026). Pemanggil hanya menyerahkan teks bawaan bahasa
+    // aplikasi; label kustom selalu dibaca segar dari simpanan.
+    final description =
+        await _store.loadCustomDescription() ?? defaultDescription;
+    var stored = await _store.load();
+    // Offer tersimpan hanya sah untuk deskripsi yang sama:
+    // label berubah (kustom dipasang/diubah/dihapus) → offer
+    // lama gugur, dibuat ulang dengan deskripsi berlaku.
+    // Deskripsi tak tercatat (simpanan warisan) dianggap
+    // cocok — lihat loadOfferDescription.
+    if (stored != null) {
+      final recorded = await _store.loadOfferDescription();
+      if (recorded != null && recorded != description) stored = null;
+    }
     var peers = 0;
     if (stored == null) {
       try {
@@ -137,7 +274,7 @@ class Bolt12OfferService {
             return const StaticOfferResult(StaticOfferOutcome.failed);
           }
           final trimmed = offer.trim();
-          await _store.save(trimmed);
+          await _store.save(trimmed, forDescription: description);
           return StaticOfferResult(StaticOfferOutcome.ready, trimmed);
         } catch (_) {
           return const StaticOfferResult(StaticOfferOutcome.failed);

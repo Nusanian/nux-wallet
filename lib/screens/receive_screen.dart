@@ -9,7 +9,10 @@ import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../services/bolt12_service.dart';
 import '../services/lsp_service.dart';
+import '../services/offline_bridge.dart';
+import '../services/payment_notes.dart';
 import '../services/saved_invoices.dart';
+import '../utils/amount_input.dart';
 import '../utils/animated_checkmark.dart';
 import '../utils/coin_alert.dart';
 import '../utils/bolt11_info.dart';
@@ -43,7 +46,13 @@ import '../utils/receive_watch.dart';
 class ReceiveScreen extends StatefulWidget {
   final LspService lspService;
 
-  const ReceiveScreen({super.key, required this.lspService});
+  /// Jembatan offline milik aplikasi (dipasang pemiliknya):
+  /// niat sesinya adalah salah satu penanda konteks Terima
+  /// offline — lihat [_ReceiveScreenState._konteksOffline].
+  /// Boleh kosong (uji widget), berarti tidak ada sesi.
+  final OfflineBridgeService? bridge;
+
+  const ReceiveScreen({super.key, required this.lspService, this.bridge});
 
   @override
   State<ReceiveScreen> createState() => _ReceiveScreenState();
@@ -51,6 +60,11 @@ class ReceiveScreen extends StatefulWidget {
 
 class _ReceiveScreenState extends State<ReceiveScreen> {
   final _amountController = TextEditingController();
+
+  /// Kolom Catatan (opsional): teksnya menjadi deskripsi invoice
+  /// (tag 'd' BOLT11) — dibaca pembayar sebelum membayar dan
+  /// disimpan sebagai judul catatan pembayaran ini di riwayat.
+  final _noteController = TextEditingController();
   String? _invoice;
   bool _loading = false;
   String? _error;
@@ -66,11 +80,6 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   bool _received = false;
   BigInt? _receivedMsat;
 
-  /// Timer jeda tampil panel sukses: sesudah
-  /// [receiveCelebrationDuration] layar mereset panel dan
-  /// pengawas dipersenjatai untuk penerimaan berikutnya.
-  Timer? _celebrationTimer;
-
   /// Penggulir body: penerimaan mengantar layar ke atas supaya
   /// panel sukses terlihat tanpa scroll manual dari user.
   final _scrollController = ScrollController();
@@ -81,6 +90,20 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// walau user sedang tergulir jauh ke bawah (mis. di panel
   /// Kode Bayar Statis) saat pembayaran masuk.
   final _celebrationKey = GlobalKey();
+
+  /// Kunci blok QR invoice Bolt11 & blok QR Kode Bayar Statis:
+  /// sasaran gulir sesudah invoice/offer selesai dibuat, supaya
+  /// QR yang baru lahir langsung terlihat tanpa scroll manual
+  /// (temuan NUX 4 Nov 2026: gulir momen pembuatan belum ada —
+  /// yang ada hanya gulir perayaan penerimaan).
+  final _invoiceKey = GlobalKey();
+  final _staticKey = GlobalKey();
+
+  /// Label/deskripsi offer statis pilihan user (kosong/null =
+  /// teks bawaan bahasa aplikasi). Tersimpan di
+  /// [Bolt12OfferStore]; menggantinya membuat offer dibuat
+  /// ulang karena deskripsi adalah bagian dari offer.
+  String? _customOfferDescription;
 
   /// True bila [_invoice] berasal dari simpanan lokal (invoice
   /// pending terakhir dipulihkan saat layar dibuka), bukan baru
@@ -95,6 +118,23 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String? _staticOffer;
   String? _staticError;
 
+  /// Hasil ukur gerbang Kode Bayar Statis (lihat
+  /// [staticCodeIsActive]): true = ada kapasitas terima usable
+  /// sehingga kode bisa dibayar dan panel aktif; false = belum
+  /// ada ruang terima sehingga panel dinonaktifkan; null =
+  /// belum terukur (panel berperilaku seperti sebelumnya).
+  bool? _staticActive;
+
+  /// Konteks Terima offline sesi ini (dinilai segar setiap
+  /// kali dibaca — niat sesi jembatan bisa berubah selama
+  /// aplikasi terbuka): invoice dipaksa Bolt11 biasa dan Kode
+  /// Bayar Statis disembunyikan. Lihat [receiveIsOfflineContext]
+  /// untuk alasan lengkapnya.
+  bool get _konteksOffline => receiveIsOfflineContext(
+        bootedOffline: widget.lspService.isOfflineMode,
+        bridgeSessionActive: widget.bridge?.sessionActive ?? false,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -106,7 +146,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     // Sesudah frame pertama: context.l10n belum boleh dibaca di
     // initState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _prefetchStaticOffer();
+      if (!mounted) return;
+      _prefetchStaticOffer();
+      _probeStaticGate();
     });
   }
 
@@ -116,11 +158,63 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// peer" dan kegagalan ditelan diam-diam di sini — usaha yang
   /// sesungguhnya (dengan pesan ke user) terjadi saat panel dibuka,
   /// dan saat itu node mungkin sudah tersambung.
+  /// Deskripsi offer yang berlaku: label kustom user bila
+  /// dipasang, selain itu teks bawaan bahasa aplikasi.
+  ///
+  /// Ini cermin TAMPILAN (baris label di panel). Deskripsi yang
+  /// benar-benar dipakai untuk offer diputuskan Bolt12OfferService
+  /// langsung dari simpanan label — state ini bisa tertinggal
+  /// (mis. panel dibuka sebelum muatan label selesai) dan tidak
+  /// boleh menjadi wewenang atas offer yang berlaku.
+  String get _offerDescription =>
+      _customOfferDescription ?? context.l10n.staticOfferDescription;
+
   Future<void> _prefetchStaticOffer() async {
+    // Konteks offline: panel Kode Bayar Statis disembunyikan,
+    // jadi offer tidak disiapkan — pembuatannya juga menuntut
+    // peer LSP yang memang tidak terjangkau dalam konteks ini.
+    if (_konteksOffline) return;
+    // Label kustom dimuat ke state untuk cermin tampilan;
+    // offer-nya sendiri diputuskan service dari simpanan.
+    _customOfferDescription =
+        await Bolt12OfferStore().loadCustomDescription();
+    if (!mounted) return;
     final result = await _bolt12Service.ensureOffer(
-        description: context.l10n.staticOfferDescription);
+        defaultDescription: context.l10n.staticOfferDescription);
     if (result.outcome == StaticOfferOutcome.ready && mounted) {
       setState(() => _staticOffer = result.offer);
+    }
+  }
+
+  /// Ukur gerbang Kode Bayar Statis dari kapasitas terima saat
+  /// ini (lihat [staticCodeIsActive]). Dipanggil saat layar
+  /// dibuka, saat panel dibuka, dan sesudah pembayaran diterima
+  /// di layar ini — pembayaran pertama yang melahirkan channel
+  /// mengubah hasil ukurnya, dan panel harus menyala tanpa user
+  /// keluar-masuk layar.
+  ///
+  /// Kegagalan baca TIDAK mengunci panel: kesalahan sesaat node
+  /// tidak boleh mematikan kode yang sebenarnya bisa dibayar.
+  /// Hasil ukur dibiarkan apa adanya (null = belum terukur =
+  /// perilaku lama), dan kegagalan nyata pembuatan offer tetap
+  /// tampil lewat jalurnya sendiri.
+  Future<void> _probeStaticGate() async {
+    if (_konteksOffline) return;
+    try {
+      final cap = await widget.lspService.usableInboundCapacityMsat();
+      if (!mounted) return;
+      setState(() => _staticActive =
+          staticCodeIsActive(usableInboundCapacityMsat: cap));
+      // Panel sedang terbuka dan gerbang baru saja menyala:
+      // siapkan offer-nya sekarang juga.
+      if (_staticOpen &&
+          _staticActive == true &&
+          _staticOffer == null &&
+          !_staticLoading) {
+        _loadStaticOffer();
+      }
+    } catch (_) {
+      // Abaikan — lihat penjelasan di atas.
     }
   }
 
@@ -139,19 +233,36 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// dashboard (temuan lapangan NUX 3 Nov 2026).
   void _toggleStaticCode() {
     setState(() => _staticOpen = !_staticOpen);
-    if (_staticOpen && _staticOffer == null && !_staticLoading) {
+    if (_staticOpen) _probeStaticGate();
+    if (_staticOpen &&
+        _staticActive != false &&
+        _staticOffer == null &&
+        !_staticLoading) {
       _loadStaticOffer();
+    } else if (_staticOpen &&
+        _staticActive != false &&
+        _staticOffer != null) {
+      // Panel dibuka dengan offer sudah siap: gulir ke QR-nya.
+      _scrollToKey(_staticKey);
     }
     _syncWatcher();
   }
 
   Future<void> _loadStaticOffer() async {
+    final defaultDescription = context.l10n.staticOfferDescription;
+    // Segarkan cermin label dari simpanan supaya baris label di
+    // panel sama dengan yang service pakai untuk offer — jalur
+    // buka panel ini bisa berjalan sebelum prefetch sempat
+    // memuat label ke state.
+    _customOfferDescription =
+        await Bolt12OfferStore().loadCustomDescription();
+    if (!mounted) return;
     setState(() {
       _staticLoading = true;
       _staticError = null;
     });
     final result = await _bolt12Service.ensureOffer(
-        description: context.l10n.staticOfferDescription);
+        defaultDescription: defaultDescription);
     if (!mounted) return;
     setState(() {
       _staticLoading = false;
@@ -165,6 +276,77 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           _staticError = context.l10n.staticCodeFailed;
       }
     });
+    // Offer baru tampil: gulir ke QR-nya (permintaan NUX —
+    // sesudah Create Static layar mengantar ke kodenya).
+    if (result.outcome == StaticOfferOutcome.ready) {
+      _scrollToKey(_staticKey);
+    }
+  }
+
+  /// Ubah label (deskripsi) offer statis: dialog teks; simpan
+  /// memasang label kustom (kosong = kembali ke bawaan),
+  /// membuang offer tersimpan, lalu offer dibuat ulang dengan
+  /// label baru — kode bayar yang beredar berganti, jadi
+  /// bagikan ulang kode barunya sesudah mengganti label.
+  Future<void> _editOfferLabel() async {
+    final controller = TextEditingController(
+      text: _customOfferDescription ?? '',
+    );
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.palette.card,
+        title: Text(ctx.l10n.staticCodeLabelTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: controller,
+              autofocus: true,
+              maxLength: 100,
+              decoration: InputDecoration(
+                hintText: ctx.l10n.staticOfferDescription,
+                filled: true,
+                fillColor: ctx.palette.cardAlt,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              ctx.l10n.staticCodeLabelHint,
+              style: TextStyle(fontSize: 12, color: ctx.palette.muted),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(ctx.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(ctx.l10n.storeSettingsSave),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (saved == null || !mounted) return;
+    final trimmed = saved.trim();
+    final store = Bolt12OfferStore();
+    await store.saveCustomDescription(trimmed.isEmpty ? null : trimmed);
+    await store.clearOffer();
+    if (!mounted) return;
+    setState(() {
+      _customOfferDescription = trimmed.isEmpty ? null : trimmed;
+      _staticOffer = null;
+      _staticError = null;
+    });
+    _loadStaticOffer();
   }
 
   /// Pulihkan invoice pending terakhir yang belum kedaluwarsa dari
@@ -217,8 +399,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   void dispose() {
     _disposed = true;
     _stopWatching();
-    _celebrationTimer?.cancel();
     _amountController.dispose();
+    _noteController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -238,7 +420,6 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     }
 
     _stopWatching();
-    _celebrationTimer?.cancel();
     setState(() {
       _loading = true;
       _error = null;
@@ -248,22 +429,36 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _restored = false;
     });
 
-    final description = context.l10n.receiveInvoiceDesc(
-        formatAmountWithUnit(amountMsat, unit, locale: locale));
+    // Catatan user (bila diisi) menjadi deskripsi invoice;
+    // kosong → teks bawaan "Terima {amount}" seperti sebelumnya.
+    final note = _noteController.text.trim();
+    final description = resolveInvoiceDescription(
+        note: note,
+        fallback: context.l10n.receiveInvoiceDesc(
+            formatAmountWithUnit(amountMsat, unit, locale: locale)));
 
     // Pilih jalur dari kapasitas terima yang sudah ada. Gagal
     // membaca kapasitas (node sesaat tidak siap) tidak boleh
     // menggagalkan pembuatan invoice: pilihannya jatuh ke JIT —
     // perilaku lama yang sudah terbukti.
+    //
+    // Konteks offline dikecualikan dari pemilihan itu: jalurnya
+    // selalu invoice biasa. JIT mustahil lahir (LSP tidak
+    // terjangkau), dan kapasitas channel LSP tidak bisa dipakai
+    // pembayar di sebelah — yang berlaku hanya channel langsung.
     var route = ReceiveInvoiceRoute.jit;
-    try {
-      final inbound = await widget.lspService.usableInboundCapacityMsat();
-      route = chooseReceiveInvoiceRoute(
-        amountMsat: amountMsat,
-        usableInboundCapacityMsat: inbound,
-      );
-    } catch (_) {
-      route = ReceiveInvoiceRoute.jit;
+    if (_konteksOffline) {
+      route = ReceiveInvoiceRoute.regular;
+    } else {
+      try {
+        final inbound = await widget.lspService.usableInboundCapacityMsat();
+        route = chooseReceiveInvoiceRoute(
+          amountMsat: amountMsat,
+          usableInboundCapacityMsat: inbound,
+        );
+      } catch (_) {
+        route = ReceiveInvoiceRoute.jit;
+      }
     }
 
     try {
@@ -277,6 +472,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
               description: description,
             );
       setState(() => _invoice = invoice);
+      // Invoice baru lahir: sembunyikan keyboard supaya blok QR
+      // terlihat penuh tanpa tertutup keyboard, lalu gulir ke
+      // blok QR-nya supaya user langsung melihat kode yang harus
+      // dibagikan.
+      FocusScope.of(context).unfocus();
+      _scrollToKey(_invoiceKey);
       // Simpan invoice di HP (string + hash + kedaluwarsa) supaya
       // tetap bisa dilihat/disalin kembali dari Riwayat atau saat
       // aplikasi dibuka lagi, selama belum kedaluwarsa. Catatan
@@ -291,6 +492,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           createdAt: DateTime.now(),
           expiresAt: info.expiresAt.toLocal(),
         ));
+        // Catatan user ditautkan ke hash invoice ini: catatan
+        // pembayaran node tidak membawa deskripsi, jadi tanpa
+        // simpanan ini riwayat penerimaan tidak bisa berjudul
+        // catatannya sendiri.
+        if (note.isNotEmpty) {
+          await PaymentNoteStore().save(info.paymentHashHex, note);
+        }
       }
       _syncWatcher();
     } catch (e) {
@@ -395,12 +603,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// Bolt12 — cabang ini buta-jenis; untuk offer [_invoice] memang
   /// null sehingga pembersihan simpanan terlewati dengan aman).
   ///
-  /// Panel sukses tampil dengan nominal penerimaan INI, layar
-  /// digulir ke atas supaya panel terlihat, dan timer perayaan
-  /// (di)mulai: penerimaan lain yang tiba selama jendela tampil
-  /// menggantikan nominal panel dan memulai ulang jedanya, jadi
-  /// tidak ada penerimaan yang hilang diam-diam. Pengawas TIDAK
-  /// dimatikan di sini — ia terus membaca selama layar aktif.
+  /// Panel sukses tampil dengan nominal penerimaan INI dan layar
+  /// digulir sampai panel terlihat. Panel TIDAK menutup sendiri:
+  /// user menutupnya dengan tombol Selesai (keputusan NUX
+  /// 4 Nov 2026 — perayaan yang menutup otomatis bisa hilang
+  /// sebelum sempat dibaca). Penerimaan lain yang tiba selama
+  /// panel tampil menggantikan nominal panel, jadi tidak ada
+  /// penerimaan yang hilang diam-diam. Pengawas TIDAK dimatikan
+  /// di sini — ia terus membaca selama layar aktif.
   void _handleReceived(Event_PaymentReceived e, int gen) {
     // Rayakan di sini juga (bunyi + getar), bersamaan dengan
     // tanda centang: pengawas event layar ini adalah pemicu
@@ -431,14 +641,16 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _invoice = null;
       _restored = false;
       _amountController.clear();
+      _noteController.clear();
     });
     _scrollToCelebration();
-    _celebrationTimer?.cancel();
-    _celebrationTimer = Timer(receiveCelebrationDuration, _finishCelebration);
+    // Pembayaran ini bisa saja yang melahirkan channel pertama:
+    // ukur ulang gerbang Kode Bayar Statis.
+    _probeStaticGate();
     _syncWatcher();
   }
 
-  /// Jeda tampil panel sukses selesai: reset panel supaya layar
+  /// Tombol Selesai pada panel sukses: reset panel supaya layar
   /// siap menerima pembayaran berikutnya tanpa user keluar
   /// halaman, lalu selaraskan pengawas — ia tetap berjalan selama
   /// layar aktif (offer memang untuk dibayar berulang, dan
@@ -458,18 +670,24 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// ensureVisible mengantar tepat ke blok perayaan (fokusnya
   /// perayaan itu sendiri). Blok belum terpasang (sangat jarang)
   /// → jatuh ke gulir ke atas seperti perilaku lama.
-  void _scrollToCelebration() {
+  void _scrollToCelebration() => _scrollToKey(_celebrationKey,
+      fallbackToTop: true);
+
+  /// Gulir halus sampai blok berkunci [key] terlihat — dipakai
+  /// perayaan (sesudah pembayaran tiba) dan blok QR invoice /
+  /// offer statis (sesudah keduanya selesai dibuat).
+  void _scrollToKey(GlobalKey key, {bool fallbackToTop = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final celebrationContext = _celebrationKey.currentContext;
-      if (celebrationContext != null) {
+      final targetContext = key.currentContext;
+      if (targetContext != null) {
         Scrollable.ensureVisible(
-          celebrationContext,
+          targetContext,
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOut,
           alignment: 0.1,
         );
-      } else {
+      } else if (fallbackToTop) {
         _scrollToTop();
       }
     });
@@ -532,7 +750,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             TextField(
               controller: _amountController,
               inputFormatters: [
-                _ThousandsSeparatorFormatter(
+                AmountInputFormatter(
                   thousandsSep:
                       context.l10n.localeName == 'en' ? ',' : '.',
                   decimalSep: context.l10n.localeName == 'en' ? '.' : ',',
@@ -577,6 +795,28 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   ),
                 );
               },
+            ),
+            const SizedBox(height: 16),
+            // Kolom catatan (opsional): menjadi deskripsi invoice.
+            Text(context.l10n.receiveNoteLabel,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _noteController,
+              maxLength: 140,
+              textInputAction: TextInputAction.done,
+              style: const TextStyle(fontSize: 15),
+              decoration: InputDecoration(
+                hintText: context.l10n.receiveNoteHint,
+                hintStyle: TextStyle(color: context.palette.hint),
+                counterText: '',
+                filled: true,
+                fillColor: context.palette.cardAlt,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             // Create button
@@ -641,6 +881,25 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                           TextStyle(fontSize: 12, color: context.palette.muted),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 14),
+                    // Penutup manual (keputusan NUX 4 Nov 2026):
+                    // perayaan tidak lagi hilang sendiri oleh
+                    // timer — user yang menyelesaikannya.
+                    ElevatedButton(
+                      onPressed: _finishCelebration,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(context.l10n.done),
+                    ),
                   ],
                 ),
               ),
@@ -660,6 +919,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Container(
+                key: _invoiceKey,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -671,7 +931,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                     version: QrVersions.auto,
                     size: 220,
                     backgroundColor: Colors.white,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
+                    // Level H (bukan M): tengah QR tertutup logo
+                    // ELNUX, koreksi kesalahan tertinggi menjaga
+                    // QR tetap terpindai.
+                    errorCorrectionLevel: QrErrorCorrectLevel.H,
+                    embeddedImage: const AssetImage('assets/app_icon.png'),
+                    embeddedImageStyle: const QrEmbeddedImageStyle(
+                      size: Size(46, 46),
+                    ),
                   ),
                 ),
               ),
@@ -718,6 +985,51 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             // Kode Bayar Statis (offer Bolt12) — fondasi Mode
             // Toko: satu kode untuk semua pembayaran masuk,
             // pembayar yang menentukan jumlahnya.
+            //
+            // Seluruh bagian ini disembunyikan dalam konteks
+            // offline: invoice dari offer merutekan jalur buta
+            // masuknya lewat LSP, jadi kode ini tidak bisa
+            // dibayar oleh perangkat di sebelah — menampilkannya
+            // hanya menawarkan jalan yang pasti gagal. Yang
+            // berlaku offline adalah invoice Bolt11 di atas.
+            //
+            // Dalam konteks online panelnya tetap tampil, tetapi
+            // dinonaktifkan selama belum ada kapasitas terima
+            // usable (lihat [staticCodeIsActive]): kode yang
+            // belum bisa dibayar tidak ditawarkan sebagai QR,
+            // melainkan sebagai penjelasan dan jalan
+            // mengaktifkannya (terima lewat invoice dulu).
+            if (_konteksOffline) ...[
+              // Catatan pengganti (G5.2): bagian Kode Bayar Statis
+              // disembunyikan offline karena kodenya tidak bisa
+              // dibayar tanpa internet — tetapi celah kosong membuat
+              // pengguna mengira kodenya terhapus/rusak. Catatan
+              // ini menjelaskan alasannya dan mengarahkan ke
+              // invoice di atas (formulir pembuatannya selalu ada
+              // di atas; QR-nya tampil di sana sesudah dibuat).
+              const SizedBox(height: 28),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.qr_code_2_rounded,
+                    size: 16,
+                    color: context.palette.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      context.l10n.staticCodeOfflineNote,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: context.palette.muted,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
             const SizedBox(height: 28),
             OutlinedButton.icon(
               onPressed: _toggleStaticCode,
@@ -726,9 +1038,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   style: TextStyle(
                       fontSize: 15, fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF34D399),
+                foregroundColor: _staticActive == false
+                    ? context.palette.muted
+                    : const Color(0xFF34D399),
                 side: BorderSide(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+                    color: _staticActive == false
+                        ? context.palette.border
+                        : const Color(0xFF10B981).withValues(alpha: 0.5)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -745,8 +1061,31 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                         strokeWidth: 2, color: Color(0xFF34D399)),
                   ),
                 )
+              else if (_staticActive == false) ...[
+                // Panel dinonaktifkan: belum ada kapasitas terima
+                // usable, jadi kode ini belum bisa dibayar —
+                // tampilkan alasannya dalam bahasa polos, bukan
+                // QR yang pasti gagal di sisi pembayar.
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    children: [
+                      Icon(Icons.qr_code_2_rounded,
+                          size: 40, color: context.palette.muted),
+                      const SizedBox(height: 10),
+                      Text(
+                        context.l10n.staticCodeInactive,
+                        style: TextStyle(
+                            fontSize: 13, color: context.palette.muted),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ]
               else if (_staticOffer != null) ...[
                 Container(
+                  key: _staticKey,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -758,7 +1097,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       version: QrVersions.auto,
                       size: 220,
                       backgroundColor: Colors.white,
-                      errorCorrectionLevel: QrErrorCorrectLevel.M,
+                      errorCorrectionLevel: QrErrorCorrectLevel.H,
+                      embeddedImage:
+                          const AssetImage('assets/app_icon.png'),
+                      embeddedImageStyle: const QrEmbeddedImageStyle(
+                        size: Size(46, 46),
+                      ),
                     ),
                   ),
                 ),
@@ -803,6 +1147,19 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       fontSize: 12, color: context.palette.muted),
                   textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 6),
+                // Label offer yang berlaku + jalan mengubahnya
+                // (custom user; kosong = bawaan).
+                Text(
+                  '${context.l10n.staticCodeLabelTitle}: $_offerDescription',
+                  style: TextStyle(
+                      fontSize: 12, color: context.palette.muted),
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: _staticLoading ? null : _editOfferLabel,
+                  child: Text(context.l10n.staticCodeLabelEdit),
+                ),
               ] else if (_staticError != null) ...[
                 Text(_staticError!,
                     style: const TextStyle(
@@ -815,6 +1172,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                 ),
               ],
             ],
+            ],
           ],
         ),
       ),
@@ -822,62 +1180,3 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   }
 }
 
-/// Pemformat kolom nominal Terima: terapkan pemisah ribuan
-/// secara langsung saat user mengetik, supaya tampilan selalu
-/// rapi — bukan hanya saat nilai diisi program (mis. pulihan
-/// invoice pending yang terisi "1.000", lalu rusak formatnya
-/// begitu user mengedit). Pemisah mengikuti locale aplikasi
-/// (id: '.' ribuan & ',' desimal; en sebaliknya) — pasangan
-/// pemisah yang sama dengan parser terpusat
-/// [parseAmountInputToMsat]. Format hanya tampilan: nilai angka
-/// murninya dipulihkan saat parsing di
-/// _ReceiveScreenState._createInvoice. Pecahan TIDAK dipotong di
-/// sini: batas presisi satuan ditegakkan parser saat pembuatan
-/// invoice, jadi pemformat tidak pernah diam-diam mengubah angka
-/// yang diketik user.
-class _ThousandsSeparatorFormatter extends TextInputFormatter {
-  final String thousandsSep;
-  final String decimalSep;
-
-  const _ThousandsSeparatorFormatter({
-    this.thousandsSep = '.',
-    this.decimalSep = ',',
-  });
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final raw = newValue.text;
-    if (raw.isEmpty) return newValue;
-
-    // Pisah bagian bulat dan pecahan pada pemisah desimal
-    // pertama; selain digit dibuang (termasuk pemisah ribuan
-    // lama).
-    final comma = raw.indexOf(decimalSep);
-    var intDigits = (comma >= 0 ? raw.substring(0, comma) : raw)
-        .replaceAll(RegExp(r'[^0-9]'), '');
-    final fracDigits = comma >= 0
-        ? raw.substring(comma + 1).replaceAll(RegExp(r'[^0-9]'), '')
-        : null;
-
-    // Buang nol di depan yang berlebih: "05" -> "5", "00" -> "0".
-    intDigits = intDigits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-
-    // Kelompokkan ribuan dengan pemisah locale.
-    final buf = StringBuffer();
-    for (var i = 0; i < intDigits.length; i++) {
-      if (i > 0 && (intDigits.length - i) % 3 == 0) buf.write(thousandsSep);
-      buf.write(intDigits[i]);
-    }
-    var text = buf.toString();
-    if (fracDigits != null) text = '$text$decimalSep$fracDigits';
-
-    // Kursor selalu di akhir teks hasil format.
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
-}

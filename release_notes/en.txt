@@ -1,0 +1,4 @@
+ELNUX mainnet — first release:
+- Everything since build 87: Tokow (renamed Store Mode, license gate, tax free for all tiers), Channel Rental in Explore, production Offline Mode, privacy consent gate, and the NUX/IDR rate direct from CoinPaprika
+- The update channel now goes through GitHub releases
+- The app package is now org.nusacoin.elnux — fresh install; restore your wallet from your phrase if you previously used the testnet build

@@ -26,9 +26,69 @@ import java.io.FileInputStream
 //   menampilkan penyebabnya — jadi kegagalan tidak hilang diam-diam.
 class MainActivity : FlutterActivity() {
     private val saluranOta = "nux_wallet/ota"
+    private val saluranJembatan = "nux_wallet/jembatan"
+
+    // Mesin Flutter TIDAK dihancurkan bersama activity: jembatan
+    // offline dan node berjalan di mesin ini, dan keduanya harus
+    // tetap hidup saat tampilan aplikasi ditutup (layanan latar
+    // depan JembatanLatarService menjaga prosesnya). Menutup
+    // tampilan kini hanya menutup tampilan; proses — dan di
+    // dalamnya node — hidup sampai sistem merebutnya kembali atau
+    // sesi diakhiri. Ini sejalan dengan sikap aplikasi yang memang
+    // menjaga layar menyala agar dompet siap menerima pembayaran.
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+
+    // Babak KEDUA pola mesin-cache: activity selalu menempel ke
+    // mesin yang dibuat ElnuxApplication saat proses lahir dan
+    // disimpan di FlutterEngineCache dengan ID yang sama (lihat
+    // ElnuxApplication). Baris ini TIDAK boleh ada tanpa babak
+    // pertamanya: ID yang tidak ditemukan di cache membuat
+    // kerangka melempar IllegalStateException di onCreate —
+    // aplikasi gugur sebelum Dart hidup (kejadian build 101).
+    override fun getCachedEngineId(): String = ElnuxApplication.ID_MESIN
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Saluran layanan latar jembatan offline (tahap produksi B):
+        // sisi Dart memulai/menghentikan JembatanLatarService
+        // mengikuti niat sesi (lihat lib/services/offline_bridge.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, saluranJembatan)
+            .setMethodCallHandler { panggilan, hasil ->
+                when (panggilan.method) {
+                    "mulaiLayanan" -> {
+                        JembatanLatarService.mulai(this)
+                        hasil.success(true)
+                    }
+                    "berhentiLayanan" -> {
+                        JembatanLatarService.berhenti(this)
+                        hasil.success(true)
+                    }
+                    // Notifikasi sekali-pakai "jalur sudah siap"
+                    // (PR C): judul + isi sudah dilokalisasi di
+                    // sisi Dart (lihat PathReadyWatcher).
+                    "notifJalurSiap" -> {
+                        val judul = panggilan.argument<String>("judul")
+                        val isi = panggilan.argument<String>("isi")
+                        if (judul.isNullOrEmpty() || isi.isNullOrEmpty()) {
+                            hasil.error(
+                                "ARGUMEN",
+                                "Judul/isi notifikasi jalur siap kosong",
+                                null,
+                            )
+                        } else {
+                            JembatanLatarService.notifJalurSiap(this, judul, isi)
+                            hasil.success(true)
+                        }
+                    }
+                    else -> hasil.notImplemented()
+                }
+            }
+        // Saluran Bluetooth Classic milik sendiri untuk layar
+        // Pengaturan Printer (status adapter, penemuan, bonding) —
+        // pengganti paket flutter_blue_classic (GPL-3.0); lihat
+        // BluetoothKlasik.kt dan lib/services/bluetooth_klasik.dart.
+        BluetoothKlasik(applicationContext, this)
+            .pasang(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, saluranOta)
             .setMethodCallHandler { panggilan, hasil ->
                 when (panggilan.method) {

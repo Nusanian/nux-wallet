@@ -1,8 +1,9 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../utils/store_mode_logic.dart';
+import 'store_database.dart';
 
 /// Satu produk di katalog lokal Mode Toko.
 ///
@@ -131,6 +132,68 @@ CatalogItem? findCatalogItemByCode(List<CatalogItem> items, String code) {
   return null;
 }
 
+/// Awalan kode bawaan produk (keputusan NUX 8 Nov 2026): produk
+/// yang dibuat tanpa barcode sendiri tetap WAJIB punya kode,
+/// karena kode adalah kunci input pesanan lewat pindai — produk
+/// tanpa kode tidak akan pernah bisa dipindai masuk pesanan.
+const String catalogDefaultCodePrefix = 'PRD-';
+
+/// Usulan kode bawaan berikutnya untuk produk baru: `PRD-001`,
+/// `PRD-002`, ... — satu lebih besar dari nomor PRD terbesar
+/// yang sudah ada (pola tak peka huruf besar/kecil; kode di luar
+/// pola, mis. barcode asli, tidak ikut dihitung), dan melompat
+/// bila kandidatnya ternyata sudah dipakai. Deterministik dari
+/// isi katalog, jadi dialog tambah cukup memanggil ini sekali.
+String suggestCatalogCode(List<CatalogItem> items) {
+  final pattern = RegExp(
+    '^${catalogDefaultCodePrefix}(\\d+)\$',
+    caseSensitive: false,
+  );
+  var maxNumber = 0;
+  for (final item in items) {
+    final match = pattern.firstMatch(item.code.trim());
+    if (match == null) continue;
+    final number = int.tryParse(match.group(1)!) ?? 0;
+    if (number > maxNumber) maxNumber = number;
+  }
+  var next = maxNumber + 1;
+  while (true) {
+    final candidate =
+        '$catalogDefaultCodePrefix${next.toString().padLeft(3, '0')}';
+    if (findCatalogItemByCode(items, candidate) == null) return candidate;
+    next++;
+  }
+}
+
+/// Alasan kode produk ditolak saat simpan (lihat
+/// [catalogCodeError]).
+enum CatalogCodeError {
+  /// Kode kosong — kode wajib terisi (kunci input pesanan).
+  empty,
+
+  /// Kode sudah dipakai produk lain — pindai akan selalu
+  /// menemukan produk pertama, jadi duplikat membuat produk
+  /// kedua tidak terjangkau lewat pindai.
+  duplicate,
+}
+
+/// Periksa kode yang akan disimpan: null bila sah. [ownIndex]
+/// adalah posisi item yang sedang diubah di daftar (kodenya
+/// sendiri tidak dihitung duplikat); null saat tambah baru.
+CatalogCodeError? catalogCodeError(
+  List<CatalogItem> items,
+  String code, {
+  int? ownIndex,
+}) {
+  final trimmed = code.trim();
+  if (trimmed.isEmpty) return CatalogCodeError.empty;
+  for (var i = 0; i < items.length; i++) {
+    if (i == ownIndex) continue;
+    if (items[i].code == trimmed) return CatalogCodeError.duplicate;
+  }
+  return null;
+}
+
 /// Daftar kategori yang sudah ada di katalog — bahan saran
 /// isian field Kategori di lembar Kelola, supaya kasir tidak
 /// mengetik ulang dan ejaan kategori seragam antar produk
@@ -150,6 +213,21 @@ List<String> catalogCategories(List<CatalogItem> items) {
   return categories;
 }
 
+/// Saring katalog menurut kategori untuk saringan kasir:
+/// [category] null/kosong → semua item; selain itu hanya item
+/// yang kategorinya sama (trim, tak peka huruf — konsisten
+/// dengan [catalogCategories]).
+List<CatalogItem> filterCatalogByCategory(
+  List<CatalogItem> items,
+  String? category,
+) {
+  final wanted = category?.trim().toLowerCase() ?? '';
+  if (wanted.isEmpty) return items;
+  return items
+      .where((item) => item.category.trim().toLowerCase() == wanted)
+      .toList();
+}
+
 /// Saring katalog untuk kolom cari kasir: item lolos bila NAMA
 /// atau KODE-nya mengandung [query] (sesudah trim, tak peka huruf
 /// besar/kecil, cocok sebagian — bukan harus persis seperti
@@ -166,19 +244,68 @@ List<CatalogItem> filterCatalogItems(List<CatalogItem> items, String query) {
   ];
 }
 
-/// Penyimpanan katalog Mode Toko di SharedPreferences.
+/// Tulis seluruh katalog sebagai baris tabel catalog_items
+/// lewat [executor] — urutan daftar dipertahankan lewat urutan
+/// tulis (rowid). Dipakai store katalog & impor satu-kali.
+Future<void> insertCatalogRows(
+  DatabaseExecutor executor,
+  List<CatalogItem> items,
+) async {
+  await executor.delete('catalog_items');
+  for (final item in items) {
+    await executor.insert('catalog_items', {
+      'code': item.code,
+      'name': item.name,
+      'price_rp': item.priceRp,
+      'category': item.category,
+      'discount_kind': item.defaultDiscount?.kind.name,
+      'discount_value': item.defaultDiscount?.value,
+    });
+  }
+}
+
+/// Penyimpanan katalog Mode Toko di SQLite (store_pos.db,
+/// tabel catalog_items) — sejak migrasi 4 Nov 2026
+/// menggantikan SharedPreferences.
 ///
-/// Pola sama seperti Bolt12OfferStore/SavedInvoiceStore: kegagalan
-/// baca dianggap "katalog kosong" (fail-open) dan kegagalan tulis
-/// ditelan — katalog adalah data kasir yang bisa dibangun ulang,
-/// bukan sumber kebenaran dana.
+/// Kegagalan baca dianggap "katalog kosong" (fail-open) dan
+/// kegagalan tulis ditelan — katalog adalah data kasir yang
+/// bisa dibangun ulang, bukan sumber kebenaran dana.
 class StoreCatalogStore {
+  /// Kunci SharedPreferences era lama (sumber impor satu-kali).
   static const String storageKey = 'store_catalog_items_v2';
+
+  StoreCatalogStore({StoreDatabase? database})
+    : _database = database ?? StoreDatabase.instance;
+
+  final StoreDatabase _database;
 
   Future<List<CatalogItem>> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return decodeCatalog(prefs.getString(storageKey));
+      final db = await _database.database;
+      final rows = await db.query('catalog_items', orderBy: 'rowid ASC');
+      return [
+        for (final row in rows)
+          CatalogItem(
+            code: row['code'] as String,
+            name: row['name'] as String,
+            priceRp: (row['price_rp'] as num).toInt(),
+            category: row['category'] is String
+                ? row['category'] as String
+                : '',
+            defaultDiscount: switch (row['discount_kind']) {
+              'percent' when row['discount_value'] is num =>
+                Discount.percent(
+                  (row['discount_value'] as num).toInt() > 100
+                      ? 100
+                      : (row['discount_value'] as num).toInt(),
+                ),
+              'fixed' when row['discount_value'] is num =>
+                Discount.fixed((row['discount_value'] as num).toInt()),
+              _ => null,
+            },
+          ),
+      ];
     } catch (_) {
       return const [];
     }
@@ -186,8 +313,10 @@ class StoreCatalogStore {
 
   Future<void> save(List<CatalogItem> items) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(storageKey, encodeCatalog(items));
+      final db = await _database.database;
+      await db.transaction((txn) async {
+        await insertCatalogRows(txn, items);
+      });
     } catch (_) {
       // Abaikan — katalog sesi ini tetap tampil.
     }

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'store_database.dart';
 
 /// Pengaturan Toko Mode Toko v2: identitas toko untuk struk dan
 /// parameter program poin nusan milik toko ini.
@@ -40,14 +40,55 @@ class StoreSettings {
   /// di bawah nama toko; '' = tanpa baris alamat.
   final String storeAddress;
 
+  /// Baris ketiga kop struk (kota toko), tampil di tengah tepat
+  /// di bawah alamat; '' = tanpa baris kota. Kop struk utuh
+  /// disiapkan tiga baris: nama + alamat + kota (permintaan
+  /// NUX 4 Nov 2026).
+  final String storeCity;
+
   /// Tampilkan nomor token (antrean harian) pada struk? Bawaan
   /// tampil — mengikuti contoh struk yang dipakai kasir.
   final bool showTokenNumber;
 
   /// Teks penutup struk toko (footer ucapan); '' = teks bawaan
-  /// bahasa aplikasi ("Terima kasih & silakan berkunjung
-  /// kembali" / "Thank You & Visit Again").
+  /// bahasa aplikasi, dua baris ("Terima Kasih" / "Silakan
+  /// berkunjung kembali"; EN "Thank You" / "Please Visit
+  /// Again") — baris baru eksplisit supaya printer 58mm tidak
+  /// membungkus ulang dan memotong kata di tengah.
   final String receiptFooterText;
+
+  /// Ambang diskon manual (persen dari basisnya) yang masih
+  /// boleh diterapkan kasir sendiri; di atas ini dialog PIN
+  /// admin wajib tampil sebelum diskon diterapkan (Fase A,
+  /// keputusan NUX 4 Nov 2026). Bawaan 50%.
+  final int adminDiscountThresholdPercent;
+
+  /// Master metode bayar NON-TUNAI toko (permintaan NUX
+  /// 5 Nov 2026): nama-nama yang ditawarkan dropdown halaman
+  /// pembayaran sesudah Tunai. Bawaan QRIS/DANA/OVO; owner
+  /// bebas menambah/menghapus dari Pengaturan Toko. Tunai
+  /// tidak termasuk daftar ini — ia selalu tersedia.
+  final List<String> paymentMethods;
+
+  /// Token bot Telegram (dari BotFather) + id chat tujuan
+  /// untuk fitur Kirim Laporan via Telegram: laporan shift
+  /// terkirim otomatis saat shift ditutup, langsung dari
+  /// aplikasi lewat Bot API (tanpa server perantara).
+  /// Keduanya kosong = fitur mati. Hanya admin yang bisa
+  /// mengubahnya (layar Pengaturan memang bergerbang PIN).
+  final String telegramBotToken;
+  final String telegramChatId;
+
+  /// Pajak penjualan (GRATIS untuk semua tier — keputusan NUX
+  /// 30 Nov 2026, bukan bagian gerbang lisensi Tokow): bila
+  /// [taxEnabled] aktif, tiap nota dikenai pajak sebesar
+  /// [taxRatePercent] persen dari sisa sesudah semua diskon;
+  /// kasir tetap bisa mematikannya untuk satu nota di halaman
+  /// pembayaran (on/off per nota). Bawaan mati dengan tarif
+  /// 11% (PPN Indonesia) — toko yang tidak memungut pajak
+  /// tidak perlu menyentuh apa pun.
+  final bool taxEnabled;
+  final int taxRatePercent;
 
   const StoreSettings({
     this.storeName = '',
@@ -57,9 +98,23 @@ class StoreSettings {
     this.redeemRateRp = 1,
     this.maxRedeemPercent,
     this.storeAddress = '',
+    this.storeCity = '',
     this.showTokenNumber = true,
     this.receiptFooterText = '',
+    this.adminDiscountThresholdPercent = 50,
+    this.paymentMethods = defaultPaymentMethods,
+    this.telegramBotToken = '',
+    this.telegramChatId = '',
+    this.taxEnabled = false,
+    this.taxRatePercent = 11,
   });
+
+  /// Metode bayar non-tunai bawaan toko baru.
+  static const List<String> defaultPaymentMethods = ['QRIS', 'DANA', 'OVO'];
+
+  /// Fitur Telegram siap pakai bila kedua isian terisi.
+  bool get telegramConfigured =>
+      telegramBotToken.trim().isNotEmpty && telegramChatId.trim().isNotEmpty;
 
   static const defaults = StoreSettings();
 
@@ -72,8 +127,15 @@ class StoreSettings {
     int? maxRedeemPercent,
     bool clearMaxRedeemPercent = false,
     String? storeAddress,
+    String? storeCity,
     bool? showTokenNumber,
     String? receiptFooterText,
+    int? adminDiscountThresholdPercent,
+    List<String>? paymentMethods,
+    String? telegramBotToken,
+    String? telegramChatId,
+    bool? taxEnabled,
+    int? taxRatePercent,
   }) => StoreSettings(
     storeName: storeName ?? this.storeName,
     pointsEnabled: pointsEnabled ?? this.pointsEnabled,
@@ -84,8 +146,16 @@ class StoreSettings {
         ? null
         : (maxRedeemPercent ?? this.maxRedeemPercent),
     storeAddress: storeAddress ?? this.storeAddress,
+    storeCity: storeCity ?? this.storeCity,
     showTokenNumber: showTokenNumber ?? this.showTokenNumber,
     receiptFooterText: receiptFooterText ?? this.receiptFooterText,
+    adminDiscountThresholdPercent:
+        adminDiscountThresholdPercent ?? this.adminDiscountThresholdPercent,
+    paymentMethods: paymentMethods ?? this.paymentMethods,
+    telegramBotToken: telegramBotToken ?? this.telegramBotToken,
+    telegramChatId: telegramChatId ?? this.telegramChatId,
+    taxEnabled: taxEnabled ?? this.taxEnabled,
+    taxRatePercent: taxRatePercent ?? this.taxRatePercent,
   );
 
   Map<String, Object?> toJson() => {
@@ -96,8 +166,15 @@ class StoreSettings {
     'redeemRateRp': redeemRateRp,
     'maxRedeemPercent': maxRedeemPercent,
     'storeAddress': storeAddress,
+    'storeCity': storeCity,
     'showTokenNumber': showTokenNumber,
     'receiptFooterText': receiptFooterText,
+    'adminDiscountThresholdPercent': adminDiscountThresholdPercent,
+    'paymentMethods': paymentMethods,
+    if (telegramBotToken.isNotEmpty) 'telegramBotToken': telegramBotToken,
+    if (telegramChatId.isNotEmpty) 'telegramChatId': telegramChatId,
+    'taxEnabled': taxEnabled,
+    'taxRatePercent': taxRatePercent,
   };
 
   /// Baca pengaturan dari JSON; field yang hilang/tak sah jatuh
@@ -115,8 +192,15 @@ class StoreSettings {
     final rate = raw['redeemRateRp'];
     final maxPct = raw['maxRedeemPercent'];
     final address = raw['storeAddress'];
+    final city = raw['storeCity'];
     final showToken = raw['showTokenNumber'];
     final footer = raw['receiptFooterText'];
+    final adminPct = raw['adminDiscountThresholdPercent'];
+    final methods = raw['paymentMethods'];
+    final tgToken = raw['telegramBotToken'];
+    final tgChat = raw['telegramChatId'];
+    final taxOn = raw['taxEnabled'];
+    final taxRate = raw['taxRatePercent'];
     return StoreSettings(
       storeName: name is String ? name.trim() : '',
       pointsEnabled: enabled is bool ? enabled : true,
@@ -131,8 +215,31 @@ class StoreSettings {
       // Field struk baru: simpanan lama tanpa field ini jatuh ke
       // bawaannya (alamat kosong, token tampil, footer bawaan).
       storeAddress: address is String ? address.trim() : '',
+      storeCity: city is String ? city.trim() : '',
       showTokenNumber: showToken is bool ? showToken : true,
       receiptFooterText: footer is String ? footer.trim() : '',
+      // Ambang diskon admin Fase A: sah pada 0–100 (0 = semua
+      // diskon manual wajib PIN admin; 100 = praktis bebas).
+      adminDiscountThresholdPercent:
+          adminPct is num && adminPct >= 0 && adminPct <= 100
+              ? adminPct.toInt()
+              : 50,
+      // Master metode bayar: daftar nama tak kosong, duplikat
+      // (peka huruf besar/kecil) dibuang; bukan daftar → bawaan.
+      paymentMethods: methods is List
+          ? normalizePaymentMethods([
+              for (final m in methods)
+                if (m is String) m,
+            ])
+          : defaultPaymentMethods,
+      telegramBotToken: tgToken is String ? tgToken.trim() : '',
+      telegramChatId: tgChat is String ? tgChat.trim() : '',
+      // Pajak: simpanan lama tanpa field ini jatuh ke bawaan
+      // (mati, tarif 11%); tarif hanya sah pada 0–100.
+      taxEnabled: taxOn is bool ? taxOn : false,
+      taxRatePercent: taxRate is num && taxRate >= 0 && taxRate <= 100
+          ? taxRate.toInt()
+          : 11,
     );
   }
 
@@ -146,8 +253,16 @@ class StoreSettings {
       other.redeemRateRp == redeemRateRp &&
       other.maxRedeemPercent == maxRedeemPercent &&
       other.storeAddress == storeAddress &&
+      other.storeCity == storeCity &&
       other.showTokenNumber == showTokenNumber &&
-      other.receiptFooterText == receiptFooterText;
+      other.receiptFooterText == receiptFooterText &&
+      other.adminDiscountThresholdPercent ==
+          adminDiscountThresholdPercent &&
+      other.telegramBotToken == telegramBotToken &&
+      other.telegramChatId == telegramChatId &&
+      other.taxEnabled == taxEnabled &&
+      other.taxRatePercent == taxRatePercent &&
+      _stringListEquals(other.paymentMethods, paymentMethods);
 
   @override
   int get hashCode => Object.hash(
@@ -158,9 +273,41 @@ class StoreSettings {
     redeemRateRp,
     maxRedeemPercent,
     storeAddress,
+    storeCity,
     showTokenNumber,
     receiptFooterText,
+    adminDiscountThresholdPercent,
+    telegramBotToken,
+    telegramChatId,
+    taxEnabled,
+    taxRatePercent,
+    Object.hashAll(paymentMethods),
   );
+}
+
+/// Normalisasi master metode bayar: trim, buang kosong &
+/// duplikat (tak peka huruf besar/kecil), maksimal 20 nama.
+/// Daftar kosong SAH (toko hanya menerima tunai + tidak ada
+/// dropdown non-tunai) — keputusan owner, bukan kerusakan.
+List<String> normalizePaymentMethods(List<String> raw) {
+  final seen = <String>{};
+  final out = <String>[];
+  for (final name in raw) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) continue;
+    if (!seen.add(trimmed.toLowerCase())) continue;
+    out.add(trimmed);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
+bool _stringListEquals(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 String encodeStoreSettings(StoreSettings settings) =>
@@ -179,14 +326,22 @@ StoreSettings decodeStoreSettings(String? raw) {
   return StoreSettings.fromJson(parsed);
 }
 
-/// Penyimpanan pengaturan toko di SharedPreferences.
+/// Penyimpanan pengaturan toko di SQLite (store_pos.db, tabel
+/// store_kv — pengaturan adalah snapshot JSON murni, jadi
+/// bentuk simpanannya tidak berubah dari era
+/// SharedPreferences; hanya mesinnya yang pindah).
 class StoreSettingsStore {
   static const String storageKey = 'store_settings_v1';
 
+  StoreSettingsStore({StoreDatabase? database})
+    : _database = database ?? StoreDatabase.instance;
+
+  final StoreDatabase _database;
+
   Future<StoreSettings> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return decodeStoreSettings(prefs.getString(storageKey));
+      final db = await _database.database;
+      return decodeStoreSettings(await storeKvGet(db, storageKey));
     } catch (_) {
       return StoreSettings.defaults;
     }
@@ -194,8 +349,8 @@ class StoreSettingsStore {
 
   Future<void> save(StoreSettings settings) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(storageKey, encodeStoreSettings(settings));
+      final db = await _database.database;
+      await storeKvSet(db, storageKey, encodeStoreSettings(settings));
     } catch (_) {
       // Abaikan — pengaturan sesi ini tetap berlaku di layar.
     }

@@ -62,6 +62,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get bootFailedRetry => 'Coba lagi';
 
   @override
+  String get bootOfflineButton => 'Lanjutkan tanpa internet';
+
+  @override
+  String get bootTakingLong => 'Lama tersambung?';
+
+  @override
+  String get bootSkippingToOffline => 'Menyiapkan mode offline…';
+
+  @override
+  String get offlineSessionChip =>
+      'Tanpa internet — hanya jalur yang sudah siap yang bisa dipakai';
+
+  @override
   String get bootGenericError => 'Terjadi kendala saat memulai dompet.';
 
   @override
@@ -72,6 +85,10 @@ class AppLocalizationsId extends AppLocalizations {
   String seedCorrupt(int length, String path) {
     return 'File seed korup (panjang $length, harus 64). Hapus $path untuk generate ulang (DANA LAMA HILANG).';
   }
+
+  @override
+  String get seedSecureCorrupt =>
+      'Seed di penyimpanan aman korup. Pulihkan dompet dari frasa backup 12 kata.';
 
   @override
   String get exitTitle => 'Keluar dari ELNUX?';
@@ -88,6 +105,77 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get totalBalance => 'Total Saldo';
+
+  @override
+  String get balanceViaLsp => 'Via LSP';
+
+  @override
+  String get balanceDirectChannel => 'Channel langsung';
+
+  @override
+  String get balanceOnchain => 'On-chain';
+
+  @override
+  String get balanceSpendable => 'Siap pakai';
+
+  @override
+  String get balanceTimelock => 'Menunggu timelock';
+
+  @override
+  String balanceTimelockUnlocks(int height) {
+    return 'terbuka ~blok $height';
+  }
+
+  @override
+  String get balanceLspShort => 'LSP';
+
+  @override
+  String get balanceSelf => 'Self';
+
+  @override
+  String get balanceDirectShort => 'Langsung';
+
+  @override
+  String get onchainTitle => 'Dompet On-chain';
+
+  @override
+  String get onchainSubtitle => 'Saldo dan alamat deposit on-chain';
+
+  @override
+  String get onchainTotal => 'Total';
+
+  @override
+  String get onchainAddress => 'Alamat deposit';
+
+  @override
+  String get onchainAddressHint =>
+      'Kirim NUX ke alamat ini untuk mengisi dompet on-chain. Alamat tetap sama sampai kamu minta yang baru.';
+
+  @override
+  String get onchainCopied => 'Alamat disalin';
+
+  @override
+  String get onchainLoadFailed => 'Gagal memuat dompet on-chain';
+
+  @override
+  String get onchainNewAddress => 'Alamat baru';
+
+  @override
+  String get onchainPendingTitle => 'Menunggu konfirmasi';
+
+  @override
+  String onchainDepositConfirmations(int done, int required) {
+    return 'Konfirmasi $done/$required';
+  }
+
+  @override
+  String onchainDepositWaitingFirst(int required) {
+    return '0/$required — menunggu blok pertama';
+  }
+
+  @override
+  String get onchainDepositConfirmationsUnknown =>
+      'Konfirmasi belum dapat dimuat';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';
@@ -112,12 +200,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get receive => 'Terima';
 
   @override
-  String get buy => 'Beli';
-
-  @override
-  String get swap => 'Tukar';
-
-  @override
   String get activity => 'Aktivitas';
 
   @override
@@ -127,10 +209,282 @@ class AppLocalizationsId extends AppLocalizations {
   String get noActivity => 'Belum ada aktivitas';
 
   @override
-  String get market => 'Pasar';
+  String get market => 'Jelajah';
 
   @override
-  String get marketSoon => 'Info pasar NUX — segera hadir.';
+  String get jelajahSource => 'Harga pasar — CoinPaprika';
+
+  @override
+  String jelajahUpdated(String time) {
+    return 'Diperbarui $time';
+  }
+
+  @override
+  String get jelajahChange24h => 'Perubahan 24 jam';
+
+  @override
+  String get jelajahBlockHeight => 'Tinggi blok';
+
+  @override
+  String get jelajahDirectory => 'Direktori Toko';
+
+  @override
+  String get jelajahSearchHint => 'Cari toko atau barang…';
+
+  @override
+  String get jelajahAllCities => 'Semua kota';
+
+  @override
+  String get jelajahPointsProgram => 'Program Poin Tokow';
+
+  @override
+  String get jelajahCopyOffer => 'Salin Offer';
+
+  @override
+  String get jelajahOfferCopied => 'Offer tersalin';
+
+  @override
+  String get jelajahEmpty =>
+      'Belum ada toko terdaftar. Pemilik toko dapat mendaftarkan tokonya lewat kanal komunitas Nusacoin.';
+
+  @override
+  String get jelajahNoResults => 'Tidak ada toko yang cocok dengan pencarian.';
+
+  @override
+  String get jelajahDisclaimer =>
+      'Informasi pasar dari sumber publik. Bukan nasihat keuangan.';
+
+  @override
+  String jelajahDirectoryUpdated(String time) {
+    return 'Direktori diperbarui $time';
+  }
+
+  @override
+  String get rentalTitle => 'Sewa Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.';
+
+  @override
+  String get rentalCapacity => 'Kapasitas';
+
+  @override
+  String get rentalDuration => 'Durasi';
+
+  @override
+  String get rentalFee => 'Biaya';
+
+  @override
+  String rentalDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get rentalTierKecil => 'Kecil';
+
+  @override
+  String get rentalTierSedang => 'Sedang';
+
+  @override
+  String get rentalTierBesar => 'Besar';
+
+  @override
+  String get rentalTierRaksasa => 'Raksasa';
+
+  @override
+  String get rentalTierPaus => 'Paus';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Kolosal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legenda';
+
+  @override
+  String get rentalRentButton => 'Sewa';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Sewa — bayar $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Tetap di aplikasi sampai channel siap';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.';
+
+  @override
+  String get rentalPayTitle => 'Bayar biaya sewa';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'Biaya $fee dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Bayar dari Saldo ELNUX';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Invoice biaya';
+
+  @override
+  String get rentalPayExpiry =>
+      'Bayar dalam 15 menit, atau order batal otomatis.';
+
+  @override
+  String get rentalPaying => 'Mengirim pembayaran…';
+
+  @override
+  String get rentalPayFailed =>
+      'Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.';
+
+  @override
+  String get rentalCopyInvoice => 'Salin Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice disalin';
+
+  @override
+  String get rentalWaitPayment =>
+      'Pembayaran dikirim — menunggu mesin mengonfirmasi…';
+
+  @override
+  String get rentalPaid => 'Pembayaran diterima — mesin membuka channel…';
+
+  @override
+  String get rentalOpening => 'Channel sedang dibuka…';
+
+  @override
+  String get rentalActive => 'Channel sewa aktif';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'Bisa terima sampai sekitar $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return 'Sisa $days hari $hours jam';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return 'Sisa $hours jam $minutes mnt';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return 'Sisa $minutes mnt';
+  }
+
+  @override
+  String get rentalExpired => 'Masa sewa habis';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Sewa $label';
+  }
+
+  @override
+  String get rentalClosing => 'Masa sewa habis — channel sedang ditutup…';
+
+  @override
+  String get rentalDone => 'Sewa selesai — channel sudah ditutup.';
+
+  @override
+  String get rentalFailed =>
+      'Order dibatalkan — biaya tidak dibayar tepat waktu.';
+
+  @override
+  String get rentalNewOrder => 'Buat Order Baru';
+
+  @override
+  String get rentalDoneButton => 'Selesai';
+
+  @override
+  String get rentalLoadFailed =>
+      'Tidak bisa memuat paket — periksa internet lalu coba lagi.';
+
+  @override
+  String get rentalRetry => 'Coba Lagi';
+
+  @override
+  String get rentalTrackTitle =>
+      'Order lama tidak tampil? Lacak dengan ID order.';
+
+  @override
+  String get rentalTrackHint => 'ID order, mis. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Lacak';
+
+  @override
+  String get rentalTrackFound =>
+      'Order ditemukan — ditambahkan ke daftar sewa.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order tidak ditemukan — periksa lagi ID ordernya.';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Terlalu banyak order aktif untuk dompet ini (maks 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.';
+
+  @override
+  String get rentalCtrlError =>
+      'Mesin sewa sedang bermasalah — coba lagi sebentar lagi.';
+
+  @override
+  String get rentalOrderFailed => 'Gagal membuat order sewa.';
+
+  @override
+  String get rentalNodeNotReady => 'Dompet belum berjalan — buka dompet dulu.';
+
+  @override
+  String get rentalPollFailed =>
+      'Tidak bisa memuat status terbaru — mencoba lagi…';
+
+  @override
+  String get profileNodeId => 'ID Node Dompet';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Dipakai untuk sewa channel & sambung manual antar-HP.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Dompet belum berjalan — ID node muncul sesudah dompet jalan.';
 
   @override
   String get home => 'Beranda';
@@ -177,6 +531,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get txPaymentHash => 'Hash Pembayaran';
+
+  @override
+  String get txNote => 'Catatan';
 
   @override
   String get txSucceeded => 'Berhasil';
@@ -277,6 +634,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get receiveNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get receiveNoteHint => 'cth. SPP November';
+
+  @override
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
 
   @override
@@ -325,6 +688,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Kode ini bisa dipakai berulang kali tanpa kedaluwarsa — bagikan sekali, pembayar menentukan jumlahnya setiap kali membayar.';
 
   @override
+  String get staticCodeInactive =>
+      'Kode statis belum aktif. Terima satu pembayaran lewat invoice terlebih dahulu — sesudah jalur pertama terbentuk, kode ini aktif dengan sendirinya.';
+
+  @override
   String get staticCodeCopied => 'Kode bayar disalin';
 
   @override
@@ -333,6 +700,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get staticCodeFailed => 'Gagal membuat kode bayar. Coba lagi.';
+
+  @override
+  String get staticCodeOfflineNote =>
+      'Kode Bayar Statis tidak bisa dipakai tanpa internet — terima lewat invoice di atas.';
 
   @override
   String get staticOfferDescription => 'Kode bayar ELNUX';
@@ -388,6 +759,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String sendableLineDirect(String amount) {
+    return 'Bisa dikirim via jalur langsung: $amount';
+  }
+
+  @override
   String get sendInsufficientBalance =>
       'Saldo tidak cukup untuk membayar invoice ini.';
 
@@ -399,6 +775,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sendZeroSendableHint =>
       'Terima kiriman terlebih dahulu supaya saldomu melewati cadangan — sesudah itu kamu bisa mengirim lagi.';
+
+  @override
+  String sendOfflinePeerLimit(String amount) {
+    return 'Jumlah ini melebihi yang bisa dikirim ke perangkat yang tertaut. Batasnya sekarang $amount.';
+  }
+
+  @override
+  String sendOfflinePeerLimitReserve(String balance, String reserve) {
+    return 'Dari $balance di jalur ini, $reserve disisakan sebagai cadangan pengaman — tetap milikmu, kembali bila jalur ditutup.';
+  }
+
+  @override
+  String get sendOfflineRouteFailed =>
+      'Jalur ke perangkat yang tertaut tidak bisa membawa jumlah ini. Coba jumlah yang lebih kecil.';
 
   @override
   String get backToHome => 'Kembali ke Beranda';
@@ -683,11 +1073,99 @@ class AppLocalizationsId extends AppLocalizations {
   String get communityOpenFailed => 'Tidak dapat membuka tautan.';
 
   @override
-  String get storeMode => 'Mode Toko';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
       'Kasir toko — penjualan rupiah & program poin nusan';
+
+  @override
+  String get storeLicenseTitle => 'Tokow — Sekali Bayar';
+
+  @override
+  String get storeLicensePrice => 'Rp300.000 sekali bayar, seumur hidup';
+
+  @override
+  String get storeLicensePackageTitle => 'Yang didapat';
+
+  @override
+  String get storeLicensePackage1 => 'Update lifetime';
+
+  @override
+  String get storeLicensePackage2 => 'Free request fitur bila memungkinkan';
+
+  @override
+  String get storeLicensePackage3 => 'Konsultasi gratis penerapan di toko';
+
+  @override
+  String get storeLicenseNodeTitle => 'ID Dompet (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Salin';
+
+  @override
+  String get storeLicenseNodeCopied => 'ID dompet disalin';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.';
+
+  @override
+  String get storeLicenseCodeLabel => 'Kode lisensi';
+
+  @override
+  String get storeLicenseCodeHint => 'Tempel kode dari TIM di sini';
+
+  @override
+  String get storeLicenseActivate => 'Aktifkan';
+
+  @override
+  String get storeLicenseValid => 'Lisensi aktif — Tokow terbuka.';
+
+  @override
+  String get storeLicenseOpenStore => 'Buka Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Format kode salah — periksa lagi tempelanmu.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.';
+
+  @override
+  String get storeLicenseHowTitle => 'Cara beli';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.';
+
+  @override
+  String get storeLicenseFreeReports =>
+      'Laporan ini hanya untuk Tokow berbayar.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Buka Kunci Tokow';
 
   @override
   String get storeIdleHint =>
@@ -706,7 +1184,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeFreeTitleLabel => 'Nama Item (opsional)';
 
   @override
-  String get storeSearchHint => 'Cari nama atau kode produk…';
+  String get storeSearchHint => 'Cari produk…';
 
   @override
   String get storeSearchNoResults =>
@@ -730,7 +1208,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeLineNoteTitle => 'Catatan Item';
 
   @override
-  String get storeNoteWord => 'Catatan';
+  String get storeNoteWord => 'Cat.';
 
   @override
   String get storeClearNote => 'Hapus Catatan';
@@ -739,7 +1217,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeSaveNote => 'Simpan';
 
   @override
-  String get storeHoldOrder => 'Tahan Pesanan';
+  String get storeHoldOrder => 'Tahan';
 
   @override
   String get storeHeldSaved =>
@@ -767,6 +1245,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeHeldResumed => 'Pesanan ditahan dilanjutkan.';
+
+  @override
+  String get storeExitHoldTitle => 'Pesanan Belum Selesai';
+
+  @override
+  String get storeExitHoldBody =>
+      'Pesanan yang sedang disusun belum selesai. Bila keluar sekarang, pesanan ini ditahan otomatis dan bisa dilanjutkan kapan saja dari daftar Ditahan.';
+
+  @override
+  String get storeExitStay => 'Tetap di Sini';
+
+  @override
+  String get storeExitHoldLeave => 'Tahan & Keluar';
+
+  @override
+  String get storeExitHoldFailed =>
+      'Pesanan gagal ditahan — tetap di layar ini supaya pesanan tidak hilang.';
+
+  @override
+  String get storeDraftRestored =>
+      'Draf pesanan terakhir dipulihkan — lanjutkan dari tempat terakhir.';
 
   @override
   String get storeDeleteHeldTitle => 'Hapus Pesanan Ditahan?';
@@ -861,6 +1360,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Katalog masih kosong — tambahkan produk pertama lewat tombol Kelola.';
 
   @override
+  String get storeCategoryAll => 'Semua';
+
+  @override
   String get storeCodeNotRegistered => 'Kode ini belum terdaftar di katalog.';
 
   @override
@@ -868,6 +1370,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeProductCode => 'Kode Produk';
+
+  @override
+  String get storeProductCodeHint =>
+      'Terisi otomatis — boleh diganti dengan barcode produk.';
+
+  @override
+  String get storeProductCodeLocked =>
+      'Kode tidak bisa diubah setelah produk dibuat.';
+
+  @override
+  String get storeProductCodeDuplicate =>
+      'Kode produk ini sudah dipakai produk lain.';
 
   @override
   String get storeProductName => 'Nama Produk';
@@ -909,7 +1423,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.';
+      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.';
 
   @override
   String get storeShiftOpen => 'Buka Shift';
@@ -965,6 +1479,272 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeSalesReport => 'Laporan Penjualan';
+
+  @override
+  String get storeReportsTitle => 'Daftar Laporan';
+
+  @override
+  String get storeExportPdf => 'Ekspor PDF';
+
+  @override
+  String get storeReportPaymentsTitle => 'Laporan Pembayaran';
+
+  @override
+  String get storeReportPaymentsSubtitle =>
+      'Penerimaan per tanggal, dirinci per shift.';
+
+  @override
+  String get storePaymentReportBreakdown => 'Rincian per Shift';
+
+  @override
+  String storeReportPointsUsed(int points, String amount) {
+    return 'Poin terpakai: $points poin (−$amount)';
+  }
+
+  @override
+  String storePaymentReportInvoices(int count) {
+    return '$count nota';
+  }
+
+  @override
+  String storePaymentReportTotalLine(int count, String amount) {
+    return 'Total $count nota • Rp$amount';
+  }
+
+  @override
+  String get storeReportProductSalesTitle => 'Laporan Penjualan Produk';
+
+  @override
+  String get storeReportProductSalesSubtitle =>
+      'Semua penjualan per produk pada periode terpilih.';
+
+  @override
+  String get storeProductSalesGross => 'Bruto';
+
+  @override
+  String get storeReportBestsellersTitle => 'Produk Terlaris';
+
+  @override
+  String get storeReportBestsellersSubtitle =>
+      'Urutan produk dari yang paling banyak terjual.';
+
+  @override
+  String get storeBestsellersEmpty => 'Belum ada penjualan pada periode ini.';
+
+  @override
+  String get storePeriod7Days => '7 Hari Terakhir';
+
+  @override
+  String get storePeriod30Days => '30 Hari Terakhir';
+
+  @override
+  String get storePeriodAll => 'Semua';
+
+  @override
+  String get storePeriodCustom => 'Pilih Tanggal';
+
+  @override
+  String storeBestsellersSoldQty(int qty) {
+    return 'Terjual $qty';
+  }
+
+  @override
+  String storeBestsellersTotalLine(int qty, String amount) {
+    return 'Total terjual $qty • Rp$amount';
+  }
+
+  @override
+  String get storeSalesHistory => 'Riwayat Penjualan';
+
+  @override
+  String get storeSalesHistoryEmpty => 'Belum ada penjualan yang tercatat.';
+
+  @override
+  String get storeSaleDetailTitle => 'Detail Penjualan';
+
+  @override
+  String get storeSalePaymentLabel => 'Pembayaran';
+
+  @override
+  String get storeSaleReceiptUnavailable =>
+      'Struk tidak tersedia untuk record ini.';
+
+  @override
+  String get storeReprintReceipt => 'Cetak Ulang';
+
+  @override
+  String get storePreviewShareReceipt => 'Pratinjau & Bagikan';
+
+  @override
+  String get storeOperatorLoginTitle => 'Login Operator';
+
+  @override
+  String get storeOperatorSetupTitle => 'Buat Akun Owner';
+
+  @override
+  String get storeOperatorSetupBody =>
+      'Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.';
+
+  @override
+  String get storeOperatorNameLabel => 'Nama Operator';
+
+  @override
+  String get storeOperatorPinLabel => 'PIN (6 digit)';
+
+  @override
+  String get storeOperatorPinConfirmLabel => 'Ulangi PIN';
+
+  @override
+  String get storeOperatorPinMismatch => 'PIN tidak sama.';
+
+  @override
+  String get storeOperatorPinInvalid => 'PIN harus 6 digit angka.';
+
+  @override
+  String get storeOperatorNameRequired => 'Nama operator wajib diisi.';
+
+  @override
+  String get storeOperatorLoginButton => 'Masuk';
+
+  @override
+  String get storeOperatorWrongPin => 'PIN salah.';
+
+  @override
+  String get storeOperatorSwitch => 'Ganti Operator';
+
+  @override
+  String get storeOperatorRoleOwner => 'Owner';
+
+  @override
+  String get storeOperatorRoleCashier => 'Kasir';
+
+  @override
+  String get storeAdminPinTitle => 'PIN Admin';
+
+  @override
+  String get storeAdminPinBody =>
+      'Aksi ini butuh persetujuan owner. Minta owner memasukkan PIN-nya.';
+
+  @override
+  String get storeAdminApproved => 'Persetujuan admin diterima.';
+
+  @override
+  String get storeVoidSaleButton => 'VOID Penjualan';
+
+  @override
+  String get storeVoidSaleTitle => 'VOID Penjualan Lunas?';
+
+  @override
+  String get storeVoidSaleBody =>
+      'Penjualan ditandai VOID: hilang dari total laporan dan jurnal poin dibalikkan. Record asal tetap tersimpan bertanda VOID. Tindakan ini tidak bisa dibatalkan.';
+
+  @override
+  String get storeVoidReasonLabel => 'Alasan VOID (wajib)';
+
+  @override
+  String get storeVoidDone => 'Penjualan ditandai VOID.';
+
+  @override
+  String get storeOperatorsTitle => 'Kelola Operator';
+
+  @override
+  String get storeOperatorLastOwner =>
+      'Tidak bisa menonaktifkan owner aktif terakhir.';
+
+  @override
+  String get storeOperatorAdd => 'Tambah Operator';
+
+  @override
+  String get storeOperatorRoleLabel => 'Peran';
+
+  @override
+  String get storeOperatorDeactivate => 'Nonaktifkan';
+
+  @override
+  String get storeOperatorActivate => 'Aktifkan';
+
+  @override
+  String get storeOperatorResetPin => 'Ganti PIN';
+
+  @override
+  String get storeOperatorInactiveBadge => 'Nonaktif';
+
+  @override
+  String get storeAuditTitle => 'Log Aktivitas';
+
+  @override
+  String get storeAuditEmpty => 'Belum ada aktivitas tercatat.';
+
+  @override
+  String get storeSettingsAdminSection => 'Operator & Keamanan';
+
+  @override
+  String get storeSettingsDiscountThresholdLabel => 'Ambang diskon kasir (%)';
+
+  @override
+  String get storeSettingsDiscountThresholdHint =>
+      'Diskon manual di atas ambang ini wajib disetujui PIN admin.';
+
+  @override
+  String get storeCustomerTitle => 'Pelanggan';
+
+  @override
+  String get storeCustomerChoose => 'Pilih Pelanggan';
+
+  @override
+  String get storeCustomerAdd => 'Tambah Pelanggan';
+
+  @override
+  String get storeCustomerNameLabel => 'Nama Pelanggan (opsional)';
+
+  @override
+  String get storeCustomerOfferLabel => 'Kode Bayar Statis (Bolt12)';
+
+  @override
+  String get storeCustomerScan => 'Pindai';
+
+  @override
+  String get storeCustomerInvalidOffer =>
+      'Kode bayar tidak sah — harus offer Bolt12 (lno1…).';
+
+  @override
+  String get storeCustomerEmpty => 'Belum ada pelanggan tersimpan.';
+
+  @override
+  String get storeCustomerEdit => 'Ubah';
+
+  @override
+  String get storeCustomerDelete => 'Hapus';
+
+  @override
+  String get storeCustomerManage => 'Kelola Pelanggan';
+
+  @override
+  String get storeAuditLogin => 'Login';
+
+  @override
+  String get storeAuditLogout => 'Keluar';
+
+  @override
+  String get storeAuditOperatorCreated => 'Operator dibuat';
+
+  @override
+  String get storeAuditOperatorUpdated => 'Operator diubah';
+
+  @override
+  String get storeAuditPinChanged => 'PIN diganti';
+
+  @override
+  String get storeAuditShiftOpen => 'Buka shift';
+
+  @override
+  String get storeAuditShiftClose => 'Tutup shift';
+
+  @override
+  String get storeAuditAdminOverride => 'Override admin';
+
+  @override
+  String get storeAuditSaleVoid => 'VOID penjualan';
 
   @override
   String get storeReportCurrentShift => 'Shift Berjalan';
@@ -1053,7 +1833,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeNoDiscount => 'Tanpa Diskon';
 
   @override
-  String get storeCheckout => 'Selesaikan Pembayaran';
+  String get storeCheckout => 'Selesai';
 
   @override
   String get storePayTitle => 'Penyelesaian Pembayaran';
@@ -1112,18 +1892,44 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeVoidRecorded => 'Pesanan dibatalkan — tercatat sebagai VOID.';
 
   @override
-  String get storeCancelBlockedRedeem =>
-      'Penukaran poin sudah terverifikasi — pesanan tidak bisa dibatalkan; selesaikan pembayarannya.';
-
-  @override
   String get storeRedeemTitle => 'Tukar Poin Nusan';
 
   @override
   String get storeRedeemHint =>
-      'Pelanggan menukar poin nusan sebagai potongan belanja. Masukkan jumlah poin, buat kode penukaran, dan minta pelanggan membayarnya dari aplikasi ELNUX miliknya. Potongan berlaku sesudah pembayaran poin terverifikasi.';
+      'Penukaran dibaca dari catatan penerbitan poin toko ini — pelanggan tidak membayar apa pun. Minta pelanggan menunjukkan offer Bolt12 dari aplikasi ELNUX miliknya, pindai, lalu terapkan potongan sampai sebesar poin yang tercatat untuknya.';
+
+  @override
+  String get storeRedeemScanOffer => 'Pindai Offer Pelanggan';
+
+  @override
+  String storeRedeemBalance(int balance) {
+    return 'Poin tercatat untuk pelanggan ini: $balance poin.';
+  }
+
+  @override
+  String get storeRedeemNoBalance =>
+      'Belum ada poin tercatat untuk offer ini di toko ini — penukaran belum bisa dilakukan.';
+
+  @override
+  String get storeRedeemNeedOffer =>
+      'Penukaran memakai offer Bolt12 pelanggan. Kode ini bukan offer — minta pelanggan membuka offer-nya di ELNUX lalu pindai ulang.';
 
   @override
   String get storeRedeemPointsLabel => 'Jumlah Poin';
+
+  @override
+  String get storeRedeemApply => 'Terapkan Potongan';
+
+  @override
+  String storeRedeemApplied(int points, String amount) {
+    return 'Penukaran tercatat: $points poin = potongan Rp$amount.';
+  }
+
+  @override
+  String get storeRedeemUndo => 'Urungkan Penukaran';
+
+  @override
+  String get storeRedeemScanAgain => 'Pindai Ulang';
 
   @override
   String storeRedeemMaxNote(int max) {
@@ -1134,42 +1940,6 @@ class AppLocalizationsId extends AppLocalizations {
   String storeRedeemClamped(int max) {
     return 'Jumlah poin melebihi batas — dipakai $max poin.';
   }
-
-  @override
-  String get storeRedeemCreate => 'Buat Kode Tukar';
-
-  @override
-  String get storeRedeemWaiting => 'Menunggu pembayaran poin dari pelanggan…';
-
-  @override
-  String get storeRedeemCopied => 'Kode penukaran disalin';
-
-  @override
-  String storeRedeemVerified(int points, String amount) {
-    return 'Penukaran terverifikasi: $points poin = potongan Rp$amount.';
-  }
-
-  @override
-  String get storeRedeemFailed =>
-      'Penukaran poin gagal atau kedaluwarsa — tidak ada potongan. Pesanan tetap bisa dibayar rupiah.';
-
-  @override
-  String get storeRedeemCancel => 'Batalkan Penukaran';
-
-  @override
-  String get storeRedeemCancelWarn =>
-      'Kode penukaran ini dibatalkan. Bila pelanggan terlanjur membayar sesudah ini, poinnya tetap masuk ke dompet toko tetapi potongan tidak berlaku — selesaikan belanja ini dalam rupiah penuh.';
-
-  @override
-  String get storeRedeemLeaveBody =>
-      'Penukaran poin masih berjalan. Meninggalkan halaman ini membatalkan penukaran — pesanan kembali ke kasir tanpa potongan poin.';
-
-  @override
-  String get storeRedeemDesc => 'Penukaran poin nusan';
-
-  @override
-  String get storeRedeemMinChannel =>
-      'Jumlah poin ini di bawah minimum pembuatan jalur terima baru (1.000 poin). Naikkan jumlah poin, atau lewati penukaran kali ini.';
 
   @override
   String get storeRedeemInvalidPoints =>
@@ -1208,6 +1978,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storeIssueStillPending =>
       'Pembayaran poin masih berjalan — statusnya tetap tertunda; cek lagi dari daftar Poin Tertunda.';
+
+  @override
+  String get storeIssueInvoiceNote =>
+      'Poin terbit ke invoice sekali pakai — poin seperti ini tidak tercatat di jurnal toko. Agar bisa ditukar pada kunjungan berikutnya, terbitkan ke offer Bolt12 pelanggan.';
 
   @override
   String get storeDoneButton => 'Selesai';
@@ -1265,7 +2039,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String storeReceiptPointsRule(String rate) {
-    return '1 poin nusan = potongan Rp$rate (ketentuan toko)';
+    return '1 nusan = pot. Rp$rate';
   }
 
   @override
@@ -1278,10 +2052,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeReceiptDate => 'Tanggal';
 
   @override
-  String get storeReceiptBillNo => 'No. Bill';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'No. Token';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1293,16 +2067,128 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeReceiptOrderDiscount => 'Diskon Order';
 
   @override
-  String get storeReceiptGrandTotal => 'TOTAL BAYAR';
+  String get storeReceiptLineDiscount => 'Diskon Item';
+
+  @override
+  String get storeReceiptGrandTotal => 'Bayar';
+
+  @override
+  String get storeReceiptReprintBanner => '*** REPRINT ***';
+
+  @override
+  String get storeReceiptReprintLabel => 'Reprint';
+
+  @override
+  String get storeReceiptCashier => 'Kasir';
+
+  @override
+  String get storePayAmountLabel => 'Jumlah';
+
+  @override
+  String get storeAddPayMethod => 'Tambah Metode Bayar';
+
+  @override
+  String get storeNonCashOverNote =>
+      'Metode non-tunai tidak boleh melebihi sisa tagihan.';
+
+  @override
+  String get storeMethodSplit => 'Gabungan';
+
+  @override
+  String get storeFilterToday => 'Hari Ini';
+
+  @override
+  String get storeFilterYesterday => 'Kemarin';
+
+  @override
+  String get storeFilterCurrentShift => 'Sesi Ini';
+
+  @override
+  String get storeReportIncome => 'Income';
+
+  @override
+  String get storeReportOpeningFloat => 'Modal';
+
+  @override
+  String get storeReportCashPosition => 'Posisi Tunai';
+
+  @override
+  String get storeReportHeldInfo => 'Order Ditahan';
+
+  @override
+  String get storeReportHeldTotal => 'Total Order Ditahan';
+
+  @override
+  String get storeOpeningFloatTitle => 'Modal Awal Shift';
+
+  @override
+  String get storeOpeningFloatHint =>
+      'Uang tunai di laci saat shift dibuka (untuk kembalian). Boleh Rp0 — hanya pembayaran tunai yang menambah posisi laci; metode non-tunai tidak memengaruhinya.';
+
+  @override
+  String get storeOpeningFloatLabel => 'Modal di Laci';
+
+  @override
+  String get storePayMethodsTitle => 'Metode Bayar Non-Tunai';
+
+  @override
+  String get storePayMethodsHint =>
+      'Metode yang ditawarkan pada dropdown halaman pembayaran (Tunai selalu tersedia). Ketuk × untuk menghapus.';
+
+  @override
+  String get storePayMethodNameLabel => 'Nama Metode Baru';
+
+  @override
+  String get storePayMethodAdd => 'Tambah';
+
+  @override
+  String get storeTelegramTitle => 'Kirim Laporan via Telegram';
+
+  @override
+  String get storeTelegramHint =>
+      'Laporan shift terkirim otomatis ke Telegram saat shift ditutup — langsung dari aplikasi, tanpa server perantara. Buat bot lewat @BotFather, isi token botnya dan ID chat tujuan di bawah.';
+
+  @override
+  String get storeTelegramTokenLabel => 'Token Bot Telegram';
+
+  @override
+  String get storeTelegramTokenHint => '123456789:AA…';
+
+  @override
+  String get storeTelegramChatLabel => 'ID Chat Tujuan';
+
+  @override
+  String get storeTelegramChatHint => 'cth. -1001234567890';
+
+  @override
+  String get storeTelegramChatHelper =>
+      'ID numerik chat atau grup tujuan laporan.';
+
+  @override
+  String get storeTelegramSent => 'Laporan shift terkirim ke Telegram.';
+
+  @override
+  String get storeTelegramFailed =>
+      'Laporan Telegram gagal terkirim — periksa koneksi & pengaturannya.';
+
+  @override
+  String get staticCodeLabelTitle => 'Label Kode Bayar';
+
+  @override
+  String get staticCodeLabelEdit => 'Ubah Label';
+
+  @override
+  String get staticCodeLabelHint =>
+      'Label ini tertulis di dalam kode bayar dan dilihat pembayar. Mengganti label membuat kode bayar BARU — bagikan ulang kode yang baru. Kosongkan untuk kembali ke label bawaan.';
 
   @override
   String storeReceiptPointsDiscountLabel(String points) {
-    return 'Diskon poin nusan ($points poin)';
+    return 'Pot. ($points nusan)';
   }
 
   @override
   String get storeReceiptFooterDefault =>
-      'Terima kasih & silakan berkunjung kembali';
+      'Terima Kasih\nSilakan berkunjung kembali';
 
   @override
   String get storeShareReceipt => 'Bagikan Struk';
@@ -1314,27 +2200,53 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeShareReceiptFailed => 'Tidak dapat membuat gambar struk.';
 
   @override
-  String get storeCustomerNameLabel => 'Nama Pelanggan (opsional)';
-
-  @override
   String get storeSettingsAddress => 'Alamat Toko (baris kop struk)';
 
   @override
-  String get storeSettingsShowToken => 'Tampilkan Nomor Token di Struk';
+  String get storeSettingsCity => 'Kota Toko (baris kop struk)';
+
+  @override
+  String get storeSettingsShowToken => 'Tampilkan Nomor Tag di Struk';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Nomor antrean harian pada struk; mulai dari 1 setiap hari.';
+      'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.';
+
+  @override
+  String get storeSettingsTaxTitle => 'Pajak Penjualan';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Pajak Aktif (bawaan tiap nota)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tarif Pajak';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
 
   @override
   String get storeSettingsFooterText => 'Teks Penutup Struk';
 
   @override
-  String get storeSettingsFooterTextHint =>
+  String get storeSettingsFooterTextHint => 'cth. Sampai jumpa lagi!';
+
+  @override
+  String get storeSettingsFooterTextHelper =>
       'Kosongkan untuk teks bawaan bahasa aplikasi.';
 
   @override
-  String get storeSettingsTitle => 'Pengaturan Toko';
+  String get storeSettingsTitle => 'Pengaturan';
 
   @override
   String get storeSettingsStoreName => 'Nama Toko';
@@ -1420,7 +2332,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketentuan ini mengikuti pedoman program poin toko. Simpan struk belanja sebagai bukti perolehan dan penukaran poin.';
 
   @override
-  String get storeMigrationTitle => 'Mode Toko Diperbarui';
+  String get storeMigrationTitle => 'Tokow Diperbarui';
 
   @override
   String get storeMigrationShiftClosed =>
@@ -1455,4 +2367,631 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeReportPointsRedeemed => 'Poin Ditukar';
+
+  @override
+  String get offlineSpike => 'Uji Offline Lightning';
+
+  @override
+  String get offlineSpikeSubtitle =>
+      'Sambung dua HP lewat Bluetooth (eksperimental)';
+
+  @override
+  String get offlineModeTitle => 'Mode Offline';
+
+  @override
+  String get offlineModeOff =>
+      'Bayar tanpa internet dengan perangkat di dekatmu';
+
+  @override
+  String get offlineModeSearching => 'Mencari perangkat di dekat…';
+
+  @override
+  String get offlineModeConnect => 'Sambungkan';
+
+  @override
+  String get offlineModeConnected => 'Terhubung';
+
+  @override
+  String offlineModeConnectedTo(String name) {
+    return 'Terhubung ke $name';
+  }
+
+  @override
+  String get offlineModeMyCode => 'Kode perangkat saya';
+
+  @override
+  String get offlineModeNoPath => 'Jalur pembayaran belum ada';
+
+  @override
+  String get offlineModeReady => 'Jalur siap — bisa bayar tanpa internet';
+
+  @override
+  String offlineModeCanSendUpTo(String amount) {
+    return 'Bisa kirim sampai $amount';
+  }
+
+  @override
+  String get offlineModeEndSession => 'Akhiri Sesi';
+
+  @override
+  String get offlineModeStartFailed => 'Mode Offline gagal dimulai. Coba lagi.';
+
+  @override
+  String get offlineModeConnectFailed =>
+      'Tidak bisa tersambung ke perangkat ini. Dekatkan kedua HP, lalu coba lagi.';
+
+  @override
+  String get offlineModeStartFailedPermission =>
+      'Izinkan Bluetooth dan Lokasi untuk ELNUX';
+
+  @override
+  String get offlineModeStartFailedLocation =>
+      'Nyalakan Lokasi untuk memakai Mode Offline';
+
+  @override
+  String get offlineModeStartFailedBluetooth =>
+      'Nyalakan Bluetooth untuk memakai Mode Offline';
+
+  @override
+  String get offlineModeStartFailedUnknown =>
+      'Mode Offline gagal dimulai. Pastikan Bluetooth dan Lokasi menyala, lalu coba lagi.';
+
+  @override
+  String get offlineModeMakePath => 'Buat Jalur Pembayaran';
+
+  @override
+  String get offlineModePreparing => 'Jalur sedang disiapkan…';
+
+  @override
+  String offlineModePreparingConfirmations(int done, int required) {
+    return 'Konfirmasi $done/$required';
+  }
+
+  @override
+  String offlineModePreparingOfRequired(int required) {
+    return 'dari $required konfirmasi dibutuhkan';
+  }
+
+  @override
+  String offlineModePreparingValue(String amount) {
+    return 'Nilai jalur: $amount';
+  }
+
+  @override
+  String offlineModePreparingFee(String amount) {
+    return 'Biaya jaringan: $amount';
+  }
+
+  @override
+  String get offlineModeWaitingFirst => 'Menunggu konfirmasi pertama…';
+
+  @override
+  String get offlineModeWaitingConfirmations => 'Menunggu konfirmasi…';
+
+  @override
+  String get offlineModeWaitingFirstNote =>
+      'Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.';
+
+  @override
+  String offlineModeReadyUnlinked(String name) {
+    return 'Jalur siap — sambungkan lagi ke $name untuk membayar';
+  }
+
+  @override
+  String get offlineModePathNeedsInternet =>
+      'Jalur baru butuh internet sekali saat disiapkan — pembayaran lewat jalur yang sudah siap tetap bisa';
+
+  @override
+  String get offlineModeAmountTitle => 'Buat Jalur Pembayaran';
+
+  @override
+  String get offlineModeAmountDefaultNote => 'Nominal bawaan';
+
+  @override
+  String get offlineModeAmountOther => 'Nominal lain';
+
+  @override
+  String offlineModeAmountHint(String example) {
+    return 'cth. $example';
+  }
+
+  @override
+  String offlineModeAmountHelper(String amount) {
+    return 'Minimal $amount, bernilai nusan bulat.';
+  }
+
+  @override
+  String offlineModeOnchainBalance(String amount) {
+    return 'Saldo on-chain-mu: $amount';
+  }
+
+  @override
+  String offlineModeAmountTooSmall(String amount) {
+    return 'Minimal $amount untuk satu jalur.';
+  }
+
+  @override
+  String offlineModeAmountInvalid(String unit) {
+    return 'Tulis jumlah $unit yang sah.';
+  }
+
+  @override
+  String get offlineModeAmountContinue => 'Lanjut';
+
+  @override
+  String offlineModeConfirmTitle(String name) {
+    return 'Buat jalur ke $name?';
+  }
+
+  @override
+  String get offlineModeConfirmAmount => 'Jumlah jalur';
+
+  @override
+  String get offlineModeConfirmFeeEstimate => 'Biaya jaringan (perkiraan)';
+
+  @override
+  String get offlineModeConfirmFeeUnknown => 'dihitung saat pengiriman';
+
+  @override
+  String get offlineModeConfirmFeeWord => 'biaya jaringan';
+
+  @override
+  String get offlineModeConfirmTotal => 'Total dari dompet on-chain';
+
+  @override
+  String offlineModeConfirmDirection(String amount) {
+    return '$amount dari dompet on-chain-mu pindah ke jalur ini — kamulah yang bisa mengirim lewat jalur ini.';
+  }
+
+  @override
+  String get offlineModeConfirmWait =>
+      'Jalur siap dipakai setelah 6 konfirmasi jaringan. Kamu akan diberi tahu saat sudah siap.';
+
+  @override
+  String get offlineModeConfirmCreate => 'Buat Jalur';
+
+  @override
+  String get offlineModeNoBalanceTitle => 'Saldo on-chain belum cukup';
+
+  @override
+  String offlineModeNoBalanceBody(String amount, String balance) {
+    return 'Membuat jalur $amount butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang $balance. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuat jalur.';
+  }
+
+  @override
+  String get offlineModeNoBalanceDeposit => 'Isi Dompet On-chain';
+
+  @override
+  String get offlineModeNoBalanceLater => 'Nanti saja';
+
+  @override
+  String get offlineModeOpenFailedPeer =>
+      'Perangkat terputus saat membuat jalur. Dekatkan kedua HP, sambungkan lagi, lalu coba lagi.';
+
+  @override
+  String get offlineModeOpenFailedGeneric => 'Membuat jalur gagal. Coba lagi.';
+
+  @override
+  String get offlineModeOpenFailedNotReady =>
+      'Dompet belum siap. Coba lagi sebentar.';
+
+  @override
+  String offlineModePathReadyTitle(String name) {
+    return 'Jalur ke $name sudah siap';
+  }
+
+  @override
+  String get offlineModePathReadyBody =>
+      'Kamu bisa membayar tanpa internet sekarang.';
+
+  @override
+  String get offlineModeNotifyPermissionNote =>
+      'Nyalakan izin notifikasi supaya kamu diberi tahu saat jalur siap.';
+
+  @override
+  String get offlineIntro =>
+      'Uji tahap 2: dua node ELNUX tersambung sebagai peer lewat jembatan Bluetooth, membuka channel langsung, lalu membayar Lightning saat kedua HP offline. Buka channel-nya saat kedua HP berdampingan dan pendana (HP yang membuka) sedang online; pembayaran offline memakai channel yang sudah siap. Nyalakan Bluetooth dan layanan Lokasi di kedua HP sebelum mulai.';
+
+  @override
+  String get offlineOwnNodeId => 'ID Node HP Ini';
+
+  @override
+  String get offlineNodeNotRunning => 'Node belum berjalan';
+
+  @override
+  String get offlineCopy => 'Salin';
+
+  @override
+  String get offlineCopied => 'ID node tersalin';
+
+  @override
+  String get offlineChooseRole => 'Peran HP Ini';
+
+  @override
+  String get offlineRoleHost => 'Host (menunggu tamu)';
+
+  @override
+  String get offlineRoleGuest => 'Tamu (mencari host)';
+
+  @override
+  String get offlineRoleCombined => 'Mode Gabung (uji, tanpa peran)';
+
+  @override
+  String get offlineStop => 'Berhenti';
+
+  @override
+  String get offlineDiscoveredHosts => 'Host Ditemukan';
+
+  @override
+  String get offlineDiscoveredDevices => 'Perangkat Ditemukan';
+
+  @override
+  String get offlineHelloPeer => 'ID node peer (dari HELLO)';
+
+  @override
+  String get offlineConnect => 'Sambung';
+
+  @override
+  String get offlineHostNodeIdLabel => 'ID Node Host';
+
+  @override
+  String get offlineHostNodeIdHint => 'Tempel ID node dari HP host';
+
+  @override
+  String get offlineConnectNode => 'Sambungkan Node Lightning';
+
+  @override
+  String get offlineScan => 'Pindai QR';
+
+  @override
+  String get offlinePeersTitle => 'Peer Lightning';
+
+  @override
+  String get offlinePeerConnected => 'Terhubung';
+
+  @override
+  String get offlinePeerDisconnected => 'Putus';
+
+  @override
+  String get offlineNoPeers => 'Belum ada peer.';
+
+  @override
+  String get offlineChannelTitle => 'Channel Langsung';
+
+  @override
+  String get offlineTargetPeer => 'Peer tujuan';
+
+  @override
+  String get offlineNoTargetPeer => 'belum dikenal';
+
+  @override
+  String get offlineOnchainAddress =>
+      'Alamat on-chain node (untuk dana channel)';
+
+  @override
+  String get offlineOnchainBalance => 'Saldo on-chain siap pakai';
+
+  @override
+  String get offlineChannelAmount => 'Jumlah channel (nusan)';
+
+  @override
+  String get offlineOpenChannel => 'Buka Channel';
+
+  @override
+  String get offlineOpenChannelToLsp => 'Buka Channel ke LSP';
+
+  @override
+  String get offlineOpenBlockedOfflineSession =>
+      'Sesi ini dimulai tanpa internet, jadi node tidak punya akses ke rantai dan siaran pendanaan channel baru tidak akan sampai ke jaringan. Mulai ulang aplikasi dengan internet untuk membuka channel.';
+
+  @override
+  String get offlineChannelPending => 'Menunggu konfirmasi';
+
+  @override
+  String get offlineConfirmations => 'Konfirmasi';
+
+  @override
+  String get offlineChannelReady => 'Siap';
+
+  @override
+  String get offlineChannelReadyPeerDown => 'Siap (peer tidak tersambung)';
+
+  @override
+  String get offlineNoDirectChannels => 'Belum ada channel langsung.';
+
+  @override
+  String get offlineChannelValue => 'Nilai';
+
+  @override
+  String get offlineOutbound => 'Keluar';
+
+  @override
+  String get offlineInbound => 'Masuk';
+
+  @override
+  String get offlinePayTestTitle => 'Pembayaran Uji';
+
+  @override
+  String get offlineInvoiceAmount => 'Jumlah invoice (nusan)';
+
+  @override
+  String get offlineCreateInvoice => 'Buat Invoice';
+
+  @override
+  String get offlineInvoiceToPay => 'Invoice yang akan dibayar';
+
+  @override
+  String get offlinePayNow => 'Bayar';
+
+  @override
+  String get offlineLogTitle => 'Catatan Uji';
+
+  @override
+  String get offlineStatusIdle => 'Belum mulai';
+
+  @override
+  String get offlineStatusAdvertising => 'Mengiklankan sebagai host…';
+
+  @override
+  String get offlineStatusDiscovering => 'Mencari host…';
+
+  @override
+  String get offlineStatusConnecting => 'Menyambungkan jembatan…';
+
+  @override
+  String get offlineStatusLinked => 'Jembatan terhubung';
+
+  @override
+  String get offlineStatusError => 'Kesalahan';
+
+  @override
+  String get channelsTitle => 'Kelola Channel';
+
+  @override
+  String get channelsSubtitle => 'Lihat dan tutup channel Lightning kamu';
+
+  @override
+  String get channelsEmpty => 'Belum ada channel';
+
+  @override
+  String get channelsEmptyHint =>
+      'Channel pertama lahir otomatis saat kamu menerima pembayaran lewat LSP.';
+
+  @override
+  String get channelsLoadFailed => 'Gagal memuat channel';
+
+  @override
+  String get channelCapacity => 'Kapasitas';
+
+  @override
+  String get channelYourBalance => 'Saldo kamu';
+
+  @override
+  String get channelStatusReady => 'Siap';
+
+  @override
+  String get channelStatusPeerDown => 'Siap (peer tidak tersambung)';
+
+  @override
+  String get channelStatusPending => 'Menunggu konfirmasi';
+
+  @override
+  String get channelStatusClosing => 'Menutup…';
+
+  @override
+  String get channelOpenToLsp => 'Buka Channel ke LSP';
+
+  @override
+  String get channelFundingTxid => 'Tx pendanaan';
+
+  @override
+  String get channelLspJit => 'Via LSP — JIT';
+
+  @override
+  String get channelLspSelfFunded => 'Via LSP — Self-Funded';
+
+  @override
+  String get channelDirect => 'Channel Langsung';
+
+  @override
+  String get kelolaLspAmountTitle => 'Buka Channel ke LSP';
+
+  @override
+  String get kelolaLspAmountDefaultNote => 'Nominal bawaan';
+
+  @override
+  String get kelolaLspAmountOther => 'Nominal lain';
+
+  @override
+  String kelolaLspAmountHint(String example) {
+    return 'cth. $example';
+  }
+
+  @override
+  String kelolaLspAmountHelper(String amount) {
+    return 'Minimal $amount, bernilai nusan bulat.';
+  }
+
+  @override
+  String kelolaLspOnchainBalance(String amount) {
+    return 'Saldo on-chain-mu: $amount';
+  }
+
+  @override
+  String kelolaLspAmountTooSmall(String amount) {
+    return 'Minimal $amount untuk satu channel.';
+  }
+
+  @override
+  String kelolaLspAmountInvalid(String unit) {
+    return 'Tulis jumlah $unit yang sah.';
+  }
+
+  @override
+  String get kelolaLspAmountContinue => 'Lanjut';
+
+  @override
+  String get kelolaLspConfirmTitle => 'Buka channel ke LSP?';
+
+  @override
+  String get kelolaLspConfirmAmount => 'Jumlah channel';
+
+  @override
+  String get kelolaLspConfirmFeeEstimate => 'Biaya jaringan (perkiraan)';
+
+  @override
+  String get kelolaLspConfirmFeeUnknown => 'dihitung saat pengiriman';
+
+  @override
+  String get kelolaLspConfirmFeeWord => 'biaya jaringan';
+
+  @override
+  String get kelolaLspConfirmTotal => 'Total dari dompet on-chain';
+
+  @override
+  String kelolaLspConfirmDirection(String amount) {
+    return '$amount dari dompet on-chain-mu pindah ke channel ini — kamu bisa mengirim ke siapa pun lewat LSP.';
+  }
+
+  @override
+  String get kelolaLspConfirmWait =>
+      'Channel siap dipakai setelah 6 konfirmasi jaringan.';
+
+  @override
+  String get kelolaLspConfirmCreate => 'Buka Channel';
+
+  @override
+  String get kelolaLspNoBalanceTitle => 'Saldo on-chain belum cukup';
+
+  @override
+  String kelolaLspNoBalanceBody(String amount, String balance) {
+    return 'Membuka channel $amount butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang $balance. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuka channel.';
+  }
+
+  @override
+  String get kelolaLspNoBalanceDeposit => 'Isi Dompet On-chain';
+
+  @override
+  String get kelolaLspNoBalanceLater => 'Nanti saja';
+
+  @override
+  String get kelolaLspPreparing => 'Channel ke LSP sedang disiapkan…';
+
+  @override
+  String kelolaLspPreparingConfirmations(int done, int required) {
+    return 'Konfirmasi $done/$required';
+  }
+
+  @override
+  String kelolaLspPreparingOfRequired(int required) {
+    return 'dari $required konfirmasi dibutuhkan';
+  }
+
+  @override
+  String kelolaLspPreparingValue(String amount) {
+    return 'Nilai channel: $amount';
+  }
+
+  @override
+  String kelolaLspPreparingFee(String amount) {
+    return 'Biaya jaringan: $amount';
+  }
+
+  @override
+  String get kelolaLspWaitingFirst => 'Menunggu konfirmasi pertama…';
+
+  @override
+  String get kelolaLspWaitingConfirmations => 'Menunggu konfirmasi…';
+
+  @override
+  String get kelolaLspWaitingFirstNote =>
+      'Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.';
+
+  @override
+  String get kelolaLspOfflineDisabled =>
+      'Membuka channel butuh internet — sesi ini dimulai tanpa internet.';
+
+  @override
+  String get kelolaLspOpenFailedGeneric =>
+      'Buka channel ke LSP gagal. Coba lagi.';
+
+  @override
+  String get kelolaLspOpenFailedNotReady =>
+      'Dompet belum siap. Coba lagi sebentar.';
+
+  @override
+  String get closeChannelButton => 'Tutup Channel';
+
+  @override
+  String get closeChannelTitle => 'Tutup channel ini?';
+
+  @override
+  String closeChannelBody(String amount) {
+    return 'Saldo Lightning kamu di channel ini ($amount) akan kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi di jaringan, dikurangi biaya jaringan penutupan.';
+  }
+
+  @override
+  String get closeChannelLspWarning =>
+      'Channel ini adalah jalurmu ke LSP. Menutupnya menghentikan penerimaan lewat LSP — Kode Bayar Statis dan invoice yang melahirkan channel baru tidak akan bisa dibayar — sampai channel baru lahir lagi secara otomatis pada penerimaan berikutnya saat kamu online.';
+
+  @override
+  String get closeChannelDirectWarning =>
+      'Channel ini adalah jalur pembayaran offline-mu dengan perangkat di seberang. Menutupnya mengakhiri jalur itu; membukanya lagi harus melalui proses pembukaan dari awal (penambangan).';
+
+  @override
+  String get closeChannelStarted =>
+      'Penutupan kerja sama dimulai. Saldo akan masuk ke dompet on-chain setelah transaksi penutup terkonfirmasi.';
+
+  @override
+  String get closeForceTitle => 'Tutup kerja sama tidak berhasil';
+
+  @override
+  String get closeForceFallback =>
+      'Lawan channel tidak bisa diajak menutup bersama saat ini.';
+
+  @override
+  String get closeForceBody =>
+      'Tutup paksa menyiarkan keadaan terakhir channel secara sepihak: dana kamu terkunci jeda pengaman 144 blok sebelum tersapu ke dompet on-chain, dan biaya on-chain-nya lebih mahal. Pakai hanya bila memang terpaksa.';
+
+  @override
+  String closeForceUnlockEstimate(int height) {
+    return 'Perkiraan terbuka: sekitar blok $height.';
+  }
+
+  @override
+  String get closeForceDaysNote => 'Di jaringan saat ini, 144 blok ≈ 10 hari.';
+
+  @override
+  String get closeForceButton => 'Tutup Paksa';
+
+  @override
+  String get closeForceStarted =>
+      'Tutup paksa dimulai. Dana akan tersapu ke dompet on-chain sesudah jeda pengaman berakhir.';
+
+  @override
+  String get privacyPolicy => 'Kebijakan Privasi';
+
+  @override
+  String get privacyConsentCheck =>
+      'Saya telah membaca dan menyetujui Kebijakan Privasi';
+
+  @override
+  String get privacyConsentContinue => 'Lanjut';
+
+  @override
+  String get privacyScrollHint =>
+      'Gulir sampai ke bawah untuk mengaktifkan centangan';
+
+  @override
+  String get privacyLoadFailed =>
+      'Kebijakan privasi gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.';
+
+  @override
+  String get privacyRetry => 'Muat ulang';
+
+  @override
+  String get privacySkipForNow => 'Lewati untuk sekarang';
+
+  @override
+  String get channelOpenedLabel => 'Dibuka';
 }

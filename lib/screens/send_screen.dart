@@ -7,6 +7,9 @@ import '../unit_controller.dart';
 import '../theme.dart';
 import 'package:flutter/services.dart';
 import '../services/lsp_service.dart';
+import '../services/offline_bridge.dart';
+import '../services/payment_notes.dart';
+import '../utils/amount_input.dart';
 import '../utils/animated_checkmark.dart';
 import '../utils/bolt11_info.dart';
 import '../utils/bolt12_info.dart';
@@ -57,10 +60,22 @@ String normalizeInvoice(String raw) {
 /// dibiarkan gagal di node sesudah dicoba (keputusan NUX
 /// 31 Okt 2026, turunan temuan RouteNotFound: saldo 995 yang
 /// batas kirimnya 0 gagal berulang tanpa penjelasan).
+///
+/// Saat sesi jembatan offline aktif dan peer tertaut adalah
+/// satu-satunya peer yang tersambung, angka "bisa dikirim" dan
+/// pemeriksaan pra-bayar invoice Bolt11 dibatasi ke channel
+/// peer itu saja — channel LSP yang tidak terjangkau tidak lagi
+/// ikut menjanjikan saldo yang tidak bisa bergerak (temuan
+/// lapangan 13 Nov 2026). Offer Bolt12 memakai angka gabungan
+/// seperti sebelumnya.
 class SendScreen extends StatefulWidget {
   final LspService lspService;
 
-  const SendScreen({super.key, required this.lspService});
+  /// Jembatan offline (diterima sama seperti di ReceiveScreen);
+  /// sesi jembatannya yang aktif ikut menandai konteks langsung.
+  final OfflineBridgeService? bridge;
+
+  const SendScreen({super.key, required this.lspService, this.bridge});
 
   @override
   State<SendScreen> createState() => _SendScreenState();
@@ -96,6 +111,14 @@ class _SendScreenState extends State<SendScreen> {
   String? _error;
   bool _paid = false;
 
+  /// Penggulir badan + kunci panel sukses: sesudah pembayaran
+  /// berhasil, layar digulir sampai panel perayaan terlihat —
+  /// panel tinggal di bawah formulir, tanpa gulir ia sering
+  /// terlewat user (temuan NUX 4 Nov 2026). Panel ditutup
+  /// manual dengan tombol Selesai, sama seperti layar Terima.
+  final _scrollController = ScrollController();
+  final _successKey = GlobalKey();
+
   /// True selama perintah kirim sudah diterima node dan aplikasi
   /// sedang menunggu status final pembayaran.
   bool _waitingOutcome = false;
@@ -110,10 +133,27 @@ class _SendScreenState extends State<SendScreen> {
   /// dengan yang tampil di Beranda. Null selama belum terbaca.
   BigInt? _balanceMsat;
 
-  /// Kapasitas kirim (msat) dari channel yang usable — batas
-  /// kirim sesungguhnya sesudah cadangan pengaman dikeluarkan
-  /// node. Null selama belum terbaca.
+  /// Kapasitas kirim EFEKTIF (msat) yang tampil di baris "Bisa
+  /// dikirim": angka lingkup peer saat pembatasan offline aktif
+  /// ([_linkedSendableMsat] tidak null), angka gabungan bila
+  /// tidak. Null selama belum terbaca.
   BigInt? _sendableMsat;
+
+  /// Kapasitas kirim gabungan (msat) dari SEMUA channel usable —
+  /// angka yang dinilai pemeriksaan pra-bayar sebagai batas
+  /// cadangan, dan bahan keadaan nol-bisa-kirim. Disimpan
+  /// terpisah dari [_sendableMsat] supaya penilaian cadangan
+  /// tidak tertukar dengan angka lingkup peer.
+  BigInt? _meltedSendableMsat;
+
+  /// Kapasitas kirim (msat) hanya dari channel usable ke peer
+  /// yang tertaut dalam sesi jembatan offline — null bila
+  /// pembatasan tidak aktif (tidak ada sesi, tidak tertaut, peer
+  /// tertaut belum tersambung di node, atau ada peer lain yang
+  /// tersambung sehingga jalur LSP tetap bisa dipakai). Bila
+  /// tidak null, inilah batas yang dipakai pemeriksaan pra-bayar
+  /// invoice Bolt11 dan yang tampil di baris "Bisa dikirim".
+  BigInt? _linkedSendableMsat;
 
   /// True bila ada channel usable; tanpa itu kapasitas kirim
   /// tidak bisa dinilai (bisa jadi sebabnya koneksi, bukan
@@ -131,6 +171,40 @@ class _SendScreenState extends State<SendScreen> {
   /// layar disegarkan sesudahnya.
   BigInt? _reserveSendableMsat;
 
+  /// Kapasitas kirim lingkup peer (msat) pada saat sebuah
+  /// percobaan bayar tertahan batas peer; mengisi kotak
+  /// penjelasan batas peer. Null = kotak tidak tampil.
+  BigInt? _peerLimitSendableMsat;
+
+  /// Kapasitas kirim (msat) hanya dari channel usable ke peer
+  /// yang tertaut — TANPA syarat satu-satunya-peer: nilai
+  /// TAMPILAN baris "Bisa dikirim via jalur langsung" saat sesi
+  /// tertaut, apa pun konektivitas peer lain. Berbeda dari
+  /// [_linkedSendableMsat] (yang menjaga pemeriksaan pra-bayar
+  /// dan hanya aktif bila peer tertaut satu-satunya peer yang
+  /// tersambung): angka gabungan yang tampil saat online
+  /// menyesatkan pengguna awam — dibaca sebagai "yang bisa
+  /// dikirim ke orang di depan saya" (temuan lapangan 19 Nov
+  /// 2026: tampil 0,197 NUX padahal jalur langsung hanya
+  /// membawa 0,00012 NUX). Null bila tidak tertaut — tampilan
+  /// kembali ke baris gabungan seperti biasa. Offline angka ini
+  /// adalah plafon sejati; online ia lantai (node bisa merutekan
+  /// lebih via LSP) — label "via jalur langsung" jujur di kedua
+  /// keadaan.
+  BigInt? _linkedDisplaySendableMsat;
+
+  /// Saldo (msat) dan cadangan tertahan (msat) dari channel
+  /// usable ke peer yang tertaut — pasangan angka baris cadangan
+  /// di kotak batas peer. Dihitung ulang bersama
+  /// [_refreshSendable] (bukan ditangkap saat pemeriksaan
+  /// seperti [_peerLimitSendableMsat]): layar ini tidak punya
+  /// penyegaran berkala — satu-satunya penyegaran lain selain
+  /// initState adalah pemeriksaan itu sendiri, yang selalu
+  /// menangkap ulang / menggugurkan kotaknya — jadi angka hidup
+  /// ini tidak pernah lebih tua dari kotak yang menampilkannya.
+  BigInt _linkedPeerBalanceMsat = BigInt.zero;
+  BigInt _linkedPeerReserveMsat = BigInt.zero;
+
   @override
   void initState() {
     super.initState();
@@ -143,7 +217,32 @@ class _SendScreenState extends State<SendScreen> {
     _invoiceController.removeListener(_syncOfferInfo);
     _invoiceController.dispose();
     _offerAmountController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  /// Gulir halus sampai panel sukses terlihat (sesudah frame
+  /// panel ter-render). Panel tak terpasang → gulir ke bawah
+  /// sekali sebagai cadangan.
+  void _scrollToSuccess() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final targetContext = _successKey.currentContext;
+      if (targetContext != null) {
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOut,
+          alignment: 0.1,
+        );
+      } else if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOut,
+        );
+      }
+    });
   }
 
   /// Sinkronkan [_offerInfo] dengan isi kolom kode terbaru.
@@ -176,10 +275,28 @@ class _SendScreenState extends State<SendScreen> {
     try {
       final channels = await widget.lspService.listChannels();
       final balance = await widget.lspService.getLightningBalance();
+      final linkedSendable = await _linkedPeerSendable(channels);
       if (!mounted) return;
+      final melted = totalUsableOutboundCapacityMsat(channels);
+      // Angka tampilan lingkup peer + pasangan saldo/cadangan:
+      // dihitung kapan pun sesi tertaut, tanpa syarat
+      // satu-satunya-peer (lihat [_linkedDisplaySendableMsat]).
+      // ID peer diambil dari jembatan hanya saat tertaut —
+      // peerNodeId sendiri adalah ingatan yang bertahan walau
+      // sudah tidak tertaut.
+      final linkedId = _offlineLinked ? widget.bridge?.peerNodeId : null;
+      final linkedDisplay = linkedId == null
+          ? null
+          : usableOutboundCapacityToPeer(channels, linkedId);
+      final peerBalance = peerChannelBalanceAndReserve(channels, linkedId);
       setState(() {
         _balanceMsat = balance;
-        _sendableMsat = totalUsableOutboundCapacityMsat(channels);
+        _meltedSendableMsat = melted;
+        _linkedSendableMsat = linkedSendable;
+        _sendableMsat = linkedSendable ?? melted;
+        _linkedDisplaySendableMsat = linkedDisplay;
+        _linkedPeerBalanceMsat = peerBalance.balanceMsat;
+        _linkedPeerReserveMsat = peerBalance.reserveMsat;
         _hasUsableChannel = channels.any((c) => c.isUsable);
       });
     } catch (_) {
@@ -187,15 +304,86 @@ class _SendScreenState extends State<SendScreen> {
     }
   }
 
+  /// Kapasitas kirim lingkup peer untuk [channels]: jumlah
+  /// kapasitas keluar channel usable ke peer yang tertaut dalam
+  /// sesi jembatan offline — ATAU null bila pembatasan tidak
+  /// berlaku, dan pemanggil memakai angka gabungan seperti biasa.
+  ///
+  /// Pembatasan berlaku bila sesi jembatan aktif, perangkat
+  /// tertaut, DAN peer tertaut itu satu-satunya peer yang
+  /// tersambung ke node. Syarat terakhir inilah yang menjaga
+  /// perilaku online: selama peer LSP (atau peer lain) masih
+  /// tersambung, pembayaran bisa menempuh jalur itu, jadi angka
+  /// gabungan tetap benar. Saat offline hanya peer tertaut yang
+  /// tersambung, sehingga channel ke dialah satu-satunya jalur
+  /// yang bisa dipakai — angka gabungan yang ikut menghitung
+  /// channel LSP menjadi janji kosong (temuan lapangan 13 Nov
+  /// 2026: saldo kirim tampil besar, pembayaran gagal tanpa rute
+  /// karena channel langsung tinggal 679.000 nusan yang bisa
+  /// dikirim).
+  ///
+  /// Kegagalan membaca daftar peer mematikan pembatasan
+  /// (fail-open): node tetap penentu akhir seperti sebelumnya.
+  Future<BigInt?> _linkedPeerSendable(List<ChannelDetails> channels) async {
+    final bridge = widget.bridge;
+    final linkedId = bridge?.peerNodeId;
+    if (bridge == null ||
+        !bridge.sessionActive ||
+        !bridge.isLinked ||
+        linkedId == null) {
+      return null;
+    }
+    List<PeerDetails> peers;
+    try {
+      peers = await widget.lspService.listPeerDetails();
+    } catch (_) {
+      return null;
+    }
+    final peer = linkedId.toLowerCase();
+    var linkedConnected = false;
+    var othersConnected = false;
+    for (final p in peers) {
+      if (!p.isConnected) continue;
+      if (p.nodeId.hex.toLowerCase() == peer) {
+        linkedConnected = true;
+      } else {
+        othersConnected = true;
+      }
+    }
+    if (!linkedConnected || othersConnected) return null;
+    return usableOutboundCapacityToPeer(channels, linkedId);
+  }
+
+  /// Sesi jembatan offline sedang aktif DAN perangkat tertaut —
+  /// konteks tempat pesan kegagalan tanpa-rute berlaku dan tempat
+  /// pemeriksaan pra-bayar bisa dibatasi ke peer tertaut. Tanpa
+  /// tautan, tidak ada "perangkat ini" yang bisa disebut di
+  /// pesan mana pun.
+  bool get _offlineLinked =>
+      widget.bridge?.sessionActive == true && widget.bridge?.isLinked == true;
+
   /// Keadaan "saldo ada tetapi yang bisa dikirim nol karena
   /// cadangan" — satu-satunya keadaan yang selalu menampilkan
   /// penjelasan cadangan tanpa menunggu percobaan bayar.
+  /// Dinilai dari angka GABUNGAN: cadangan adalah soal saldo
+  /// menyeluruh, bukan soal peer.
   bool get _zeroSendable =>
       _hasUsableChannel &&
-      _sendableMsat != null &&
-      _sendableMsat == BigInt.zero &&
+      _meltedSendableMsat != null &&
+      _meltedSendableMsat == BigInt.zero &&
       _balanceMsat != null &&
       _balanceMsat! > BigInt.zero;
+
+  /// Keadaan "saldo kirim gabungan ada, tetapi yang bisa dikirim
+  /// ke perangkat tertaut nol": channel langsung sudah habis
+  /// terpakai (atau belum ada jalurnya) sementara channel lain
+  /// masih bersaldo — formulir jalan buntu tanpa penjelasan,
+  /// sama seperti keadaan nol-bisa-kirim karena cadangan.
+  bool get _zeroLinkedSendable =>
+      _linkedSendableMsat != null &&
+      _linkedSendableMsat == BigInt.zero &&
+      _meltedSendableMsat != null &&
+      _meltedSendableMsat! > BigInt.zero;
 
   /// Getar singkat saat dialog konfirmasi muncul — penanda fisik
   /// bahwa ketukan Bayar belum mengirim apa-apa, masih bisa dibatalkan.
@@ -247,8 +435,21 @@ class _SendScreenState extends State<SendScreen> {
     // sebelumnya; node tetap penentu akhirnya.
     final amountMsat = parseBolt11AmountMsat(invoice);
     if (amountMsat != null) {
-      if (!await _checkSendable(amountMsat)) return;
+      // Invoice Bolt11 dinilai dengan pembatasan lingkup peer
+      // bila berlaku (sesi offline, hanya peer tertaut yang
+      // tersambung): nominal yang muat di angka gabungan tetapi
+      // melewati kapasitas channel ke perangkat itu ditolak di
+      // sini, bukan dibiarkan gagal tanpa rute di node.
+      if (!await _checkSendable(amountMsat, scopeToLinkedPeer: true)) {
+        return;
+      }
     }
+    // Deskripsi/catatan invoice (tag 'd') — ditampilkan di dialog
+    // konfirmasi dan disimpan sebagai judul pembayaran ini di
+    // riwayat. Gagal baca (invoice tak terurai) = tanpa catatan,
+    // alur bayar tidak terganggu.
+    final bolt11Info = parseBolt11Info(invoice);
+    final invoiceDescription = bolt11Info?.description;
     await _vibrateConfirm();
     if (!mounted) return;
     final confirmed = await showDialog<bool>(
@@ -278,6 +479,11 @@ class _SendScreenState extends State<SendScreen> {
                 style: const TextStyle(fontSize: 12.5),
               ),
             ],
+            if (invoiceDescription != null) ...[
+              const SizedBox(height: 6),
+              Text(invoiceDescription,
+                  style: const TextStyle(fontSize: 13)),
+            ],
             const SizedBox(height: 12),
             Text(
               _invoicePreview(invoice),
@@ -302,48 +508,106 @@ class _SendScreenState extends State<SendScreen> {
       ),
     );
     if (confirmed == true && mounted) {
-      await _pay(() => widget.lspService.payInvoice(invoice));
+      await _pay(
+        () => widget.lspService.payInvoice(invoice),
+        // Konteks pesan tanpa-rute: sesi offline tertaut DAN
+        // invoice belum kedaluwarsa — invoice kedaluwarsa gagal
+        // karena waktunya, bukan karena rutenya, jadi pesannya
+        // tidak boleh menyalahkan jalur.
+        offlineRouteContext:
+            _offlineLinked &&
+            !(bolt11Info?.isExpiredAt(DateTime.now()) ?? false),
+        onSent: () async {
+          // Pembayaran sudah diterima node: tautkan deskripsi
+          // invoice ke hash-nya supaya riwayat berjudul catatan
+          // ini. Catatan pembayaran node tidak membawa deskripsi.
+          final hash = bolt11Info?.paymentHashHex;
+          if (hash != null && invoiceDescription != null) {
+            await PaymentNoteStore().save(hash, invoiceDescription);
+          }
+          if (hash != null && _directContext) {
+            await PaymentTagStore().saveDirect(hash);
+          }
+        },
+      );
     }
   }
+
+  /// Konteks langsung saat ini: node boot offline atau sesi
+  /// jembatan offline aktif. Pembayaran yang dikirim dari
+  /// konteks ini pasti berjalan lewat channel langsung (LSP
+  /// tidak terjangkau), jadi hash-nya dicatat bertag direct
+  /// untuk Riwayat (lihat PaymentTagStore) — node sendiri tidak
+  /// mencatat channel jalur pembayaran. Predikat konteksnya sama
+  /// dengan yang dipakai layar Terima.
+  bool get _directContext => receiveIsOfflineContext(
+        bootedOffline: widget.lspService.isOfflineMode,
+        bridgeSessionActive: widget.bridge?.sessionActive ?? false,
+      );
 
   /// Pemeriksaan pra-bayar bersama untuk invoice Bolt11 dan
   /// offer Bolt12: nilai [amountMsat] terhadap saldo & kapasitas
   /// kirim terbaru. Mengembalikan true bila pembayaran boleh
   /// lanjut ke dialog konfirmasi; false berarti layar sudah
-  /// menyatakan alasannya (saldo tidak cukup / tertahan cadangan)
-  /// atau layar sudah tidak aktif. Bila angka saldo/kapasitas
-  /// belum terbaca, pemeriksaan tidak bisa dinilai — pembayaran
-  /// dilanjutkan dan node menjadi penentu, seperti perilaku lama.
-  Future<bool> _checkSendable(BigInt amountMsat) async {
+  /// menyatakan alasannya (saldo tidak cukup / tertahan cadangan
+  /// / melewati batas peer) atau layar sudah tidak aktif. Bila
+  /// angka saldo/kapasitas belum terbaca, pemeriksaan tidak bisa
+  /// dinilai — pembayaran dilanjutkan dan node menjadi penentu,
+  /// seperti perilaku lama.
+  ///
+  /// [scopeToLinkedPeer] (hanya jalur Bolt11) mengaktifkan
+  /// penilaian tambahan terhadap kapasitas kirim lingkup peer
+  /// bila pembatasan offline berlaku: nominal yang muat di angka
+  /// gabungan tetapi melewati angka lingkup ditolak sebagai
+  /// batas peer, bukan dibiarkan gagal tanpa rute di node.
+  /// Offer Bolt12 memakai perilaku lama (angka gabungan) —
+  /// penerima offline sudah dipaksa Bolt11 oleh layar Terima,
+  /// jadi kasus bayar-ke-peer-tertaut praktis selalu Bolt11.
+  Future<bool> _checkSendable(
+    BigInt amountMsat, {
+    bool scopeToLinkedPeer = false,
+  }) async {
     await _refreshSendable();
     if (!mounted) return false;
     final balance = _balanceMsat;
-    final sendable = _sendableMsat;
+    final sendable = _meltedSendableMsat;
     if (balance == null || sendable == null) return true;
     final check = evaluateSend(
       amountMsat: amountMsat,
       balanceMsat: balance,
       usableOutboundMsat: sendable,
       hasUsableChannel: _hasUsableChannel,
+      scopedUsableOutboundMsat: scopeToLinkedPeer ? _linkedSendableMsat : null,
     );
     if (check == SendCheck.insufficientBalance) {
       setState(() {
         _error = context.l10n.sendInsufficientBalance;
         _reserveHeldMsat = null;
         _reserveSendableMsat = null;
+        _peerLimitSendableMsat = null;
       });
       return false;
     }
     if (check == SendCheck.reserveHeld) {
       // Bila kotak nol-bisa-kirim sudah tampil, penjelasan
       // yang sama sudah ada di layar — cukup jangan lanjut.
-      if (!_zeroSendable) {
-        setState(() {
+      setState(() {
+        _peerLimitSendableMsat = null;
+        if (!_zeroSendable) {
           _error = null;
           _reserveHeldMsat = balance - sendable;
           _reserveSendableMsat = sendable;
-        });
-      }
+        }
+      });
+      return false;
+    }
+    if (check == SendCheck.peerLimit) {
+      setState(() {
+        _error = null;
+        _reserveHeldMsat = null;
+        _reserveSendableMsat = null;
+        _peerLimitSendableMsat = _linkedSendableMsat;
+      });
       return false;
     }
     return true;
@@ -432,9 +696,37 @@ class _SendScreenState extends State<SendScreen> {
       ),
     );
     if (confirmed == true && mounted) {
-      await _pay(() => fixedAmount
-          ? widget.lspService.payOffer(offer)
-          : widget.lspService.payOfferUsingAmount(offer, amountMsat));
+      final description = info.description;
+      PaymentId? sentId;
+      await _pay(() async {
+        final id = await (fixedAmount
+            ? widget.lspService.payOffer(offer)
+            : widget.lspService.payOfferUsingAmount(offer, amountMsat));
+        sentId = id;
+        return id;
+      });
+      // Tautkan deskripsi offer sebagai catatan riwayat (judul
+      // baris di Riwayat pengirim), meniru jalur Bolt11. Bedanya:
+      // hash pembayaran offer tidak diketahui sebelum membayar —
+      // ia baru muncul di catatan node sesudah invoice penerbit
+      // diambil — jadi penautan dilakukan di sini, sesudah _pay
+      // menunggu hasil akhir. Gagal taut tidak masalah: riwayat
+      // jatuh ke judul baku, pembayaran tidak terpengaruh.
+      if (description != null && sentId != null) {
+        try {
+          final payments = await widget.lspService.listPayments();
+          final hashHex =
+              findBolt12PaymentHashHex(payments, paymentIdHex(sentId!));
+          if (hashHex != null) {
+            await PaymentNoteStore().save(hashHex, description);
+            if (_directContext) {
+              await PaymentTagStore().saveDirect(hashHex);
+            }
+          }
+        } catch (_) {
+          // Abaikan — catatan tambahan, bukan bagian pembayaran.
+        }
+      }
     }
   }
 
@@ -442,7 +734,21 @@ class _SendScreenState extends State<SendScreen> {
   /// offer Bolt12 — keduanya mengembalikan ID pembayaran node)
   /// lalu tunggu hasil akhirnya. Validasi bentuk & nominal sudah
   /// dikerjakan pemanggil sebelum konfirmasi.
-  Future<void> _pay(Future<PaymentId> Function() sendPayment) async {
+  ///
+  /// [onSent] (bila ada) dijalankan tepat sesudah perintah kirim
+  /// diterima node, sebelum hasil akhir ditunggu — tempat pemanggil
+  /// menautkan catatan pembayaran. Kegagalannya ditelan: catatan
+  /// tidak boleh menggagalkan pembayaran yang sudah berjalan.
+  ///
+  /// [offlineRouteContext] (hanya jalur Bolt11) menandai bahwa
+  /// kegagalan kirim boleh dijelaskan sebagai kegagalan
+  /// tanpa-rute ke perangkat tertaut: pemanggil sudah memastikan
+  /// sesi offline tertaut dan invoice belum kedaluwarsa.
+  Future<void> _pay(
+    Future<PaymentId> Function() sendPayment, {
+    Future<void> Function()? onSent,
+    bool offlineRouteContext = false,
+  }) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -451,10 +757,36 @@ class _SendScreenState extends State<SendScreen> {
       _waitingOutcome = false;
       _reserveHeldMsat = null;
       _reserveSendableMsat = null;
+      _peerLimitSendableMsat = null;
     });
 
     try {
-      final paymentId = await sendPayment();
+      PaymentId paymentId;
+      try {
+        paymentId = await sendPayment();
+      } catch (e) {
+        // Gagal kirim sinkron (node menolak perintah sebelum
+        // pembayaran tercatat — di lapangan selalu tanpa rute
+        // bila nominal melewati channel langsung). Error binding
+        // tidak membawa alasan (semua kegagalan kirim diringkas
+        // ke satu varian), jadi pesannya dipilih dari konteks
+        // yang sudah dipastikan pemanggil, bukan dari teks
+        // error. Di luar konteks itu, lempar lagi ke penanganan
+        // umum di bawah.
+        if (!mounted) return;
+        if (offlineRouteContext) {
+          setState(() => _error = context.l10n.sendOfflineRouteFailed);
+          return;
+        }
+        rethrow;
+      }
+      if (onSent != null) {
+        try {
+          await onSent();
+        } catch (_) {
+          // Abaikan — lihat dokumentasi [onSent].
+        }
+      }
       if (!mounted) return;
       // Perintah kirim diterima node — mulai tunggu hasil AKHIR.
       // Tanpa penungguan ini centang berhasil tampil prematur dan
@@ -468,8 +800,31 @@ class _SendScreenState extends State<SendScreen> {
         // Getar sukses — penanda fisik hasil akhir, sama seperti
         // peringatan koin masuk di sisi penerima.
         CoinAlert.vibrateSuccess();
-        setState(() => _paid = true);
+        // Reset formulir: pembayaran sukses, layar kembali seperti
+        // baru dibuka — kolom kode + kolom jumlah dikosongkan dan
+        // keadaan turunan direset (meniru tombol hapus manual).
+        // Pendengar _syncOfferInfo mengkaskade reset _offerInfo /
+        // _bolt11AmountMsat saat teks kolom menjadi kosong.
+        // Gagal / masih pending TIDAK mereset — nilainya
+        // dipertahankan supaya bisa coba ulang tanpa menempel
+        // ulang invoice.
+        _invoiceController.clear();
+        _offerAmountController.clear();
+        setState(() {
+          _paid = true;
+          _error = null;
+          _reserveHeldMsat = null;
+          _reserveSendableMsat = null;
+          _peerLimitSendableMsat = null;
+        });
+        _scrollToSuccess();
       } else if (outcome == PaymentStatus.failed) {
+        // Hasil akhir gagal sesudah perintah diterima: alasannya
+        // hanya hidup di antrean event node (Event.paymentFailed),
+        // dan layar ini tidak boleh merebut event yang dibutuhkan
+        // layar Terima — jadi pesannya tetap umum. Pesan
+        // tanpa-rute hanya untuk gagal sinkron di atas, yang
+        // alasannya dipastikan dari konteks.
         setState(() => _error = context.l10n.payFailedFinal);
       } else {
         // Lewat batas tunggu dan masih pending: nyatakan apa
@@ -544,6 +899,57 @@ class _SendScreenState extends State<SendScreen> {
     );
   }
 
+  /// Kotak penjelasan batas kirim ke perangkat tertaut (amber,
+  /// pola yang sama dengan kotak cadangan): nominal yang diminta
+  /// melewati kapasitas kirim channel ke perangkat itu.
+  /// Bila cadangan channel peer itu > 0, ditambah satu baris
+  /// yang menyebut ALASAN batasnya (cadangan pengaman) —
+  /// sebelumnya kotak hanya menyebut batasnya, sementara kotak
+  /// cadangan yang menjelaskan cadangan tidak pernah tercapai
+  /// dalam kasus ini (kapasitas gabungan menutupinya: urutan
+  /// evaluateSend mendahulukan cadangan gabungan — temuan
+  /// lapangan 19 Nov 2026).
+  Widget _peerLimitBox({
+    required BigInt sendableMsat,
+    BigInt? balanceMsat,
+    BigInt? reserveMsat,
+  }) {
+    final showReserve =
+        balanceMsat != null && reserveMsat != null && reserveMsat > BigInt.zero;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            context.l10n.sendOfflinePeerLimit(
+              context.formatWalletAmount(sendableMsat),
+            ),
+            style: TextStyle(fontSize: 13, color: context.palette.label),
+            textAlign: TextAlign.center,
+          ),
+          if (showReserve) ...[
+            const SizedBox(height: 8),
+            Text(
+              context.l10n.sendOfflinePeerLimitReserve(
+                context.formatWalletAmount(balanceMsat),
+                context.formatWalletAmount(reserveMsat),
+              ),
+              style: TextStyle(fontSize: 13, color: context.palette.label),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -553,6 +959,7 @@ class _SendScreenState extends State<SendScreen> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
+        controller: _scrollController,
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -582,7 +989,23 @@ class _SendScreenState extends State<SendScreen> {
             ),
             // Angka yang benar-benar bisa dikirim saat ini —
             // kapasitas keluar menurut node, bukan saldo penuh.
-            if (_sendableMsat != null) ...[
+            // Saat tertaut, angka utamanya adalah plafon ke peer
+            // itu ("via jalur langsung") — angka gabungan yang
+            // ikut menghitung channel LSP menyesatkan dalam
+            // konteks tatap muka. Saat tidak tertaut, baris
+            // gabungan seperti biasa.
+            if (_linkedDisplaySendableMsat != null) ...[
+              const SizedBox(height: 14),
+              Text(
+                context.l10n.sendableLineDirect(
+                  context.formatWalletAmount(_linkedDisplaySendableMsat!),
+                ),
+                style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.label),
+              ),
+            ] else if (_sendableMsat != null) ...[
               const SizedBox(height: 14),
               Text(
                 context.l10n
@@ -611,13 +1034,24 @@ class _SendScreenState extends State<SendScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _invoiceController,
+              // Readonly (keputusan NUX 10 Nov 2026): invoice adalah
+              // data ber-checksum — mengetik/mengeditnya manual hanya
+              // bisa merusak, tidak pernah memperbaiki. Dua jalur
+              // masuk yang sah (tombol Tempel & Pindai di bawah)
+              // mengisi field ini secara program sehingga tidak
+              // terpengaruh; keyboard pun tidak lagi muncul saat
+              // field disentuh. Pengganti edit manual adalah tombol
+              // hapus (x) di ujung field (suffixIcon di bawah).
+              readOnly: true,
               onChanged: (_) {
-                // Kotak cadangan menunjuk invoice sebelumnya —
-                // invoice berubah, kotaknya gugur.
-                if (_reserveHeldMsat != null) {
+                // Kotak cadangan / batas peer menunjuk invoice
+                // sebelumnya — invoice berubah, kotaknya gugur.
+                if (_reserveHeldMsat != null ||
+                    _peerLimitSendableMsat != null) {
                   setState(() {
                     _reserveHeldMsat = null;
                     _reserveSendableMsat = null;
+                    _peerLimitSendableMsat = null;
                   });
                 }
               },
@@ -640,6 +1074,31 @@ class _SendScreenState extends State<SendScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
+                ),
+                // Tombol hapus: hanya tampil bila field terisi.
+                // Mengosongkan field + mereset keadaan yang menunjuk
+                // invoice lama (pesan error & kotak cadangan) —
+                // meniru reset pada jalur Pindai.
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _invoiceController,
+                  builder: (context, value, _) {
+                    if (value.text.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return IconButton(
+                      icon: Icon(Icons.close_rounded,
+                          size: 19, color: context.palette.muted),
+                      onPressed: () {
+                        _invoiceController.clear();
+                        setState(() {
+                          _error = null;
+                          _reserveHeldMsat = null;
+                          _reserveSendableMsat = null;
+                          _peerLimitSendableMsat = null;
+                        });
+                      },
+                    );
+                  },
                 ),
               ),
             ),
@@ -688,6 +1147,7 @@ class _SendScreenState extends State<SendScreen> {
                           _error = null;
                           _reserveHeldMsat = null;
                           _reserveSendableMsat = null;
+                          _peerLimitSendableMsat = null;
                         });
                       }
                     },
@@ -761,6 +1221,26 @@ class _SendScreenState extends State<SendScreen> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _offerAmountController,
+                  // Pemformat nominal bersama (sama seperti kolom
+                  // nominal Terima): ribuan dikelompokkan on-the-fly
+                  // mengikuti locale, dan karakter asing — termasuk
+                  // '.' sebagai desimal pada locale id — dibuang
+                  // saat diketik, bukan baru ditolak di pagar akhir
+                  // (permintaan NUX 10 Nov 2026).
+                  inputFormatters: [
+                    AmountInputFormatter(
+                      thousandsSep:
+                          LocaleController.locale.value.languageCode ==
+                                  'en'
+                              ? ','
+                              : '.',
+                      decimalSep:
+                          LocaleController.locale.value.languageCode ==
+                                  'en'
+                              ? '.'
+                              : ',',
+                    ),
+                  ],
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   style: const TextStyle(
@@ -866,9 +1346,29 @@ class _SendScreenState extends State<SendScreen> {
                 sendableMsat: _reserveSendableMsat!,
               ),
             ],
+            // Batas kirim ke perangkat tertaut: kotak sesudah
+            // percobaan bayar yang tertahan, atau kotak tetap bila
+            // yang bisa dikirim ke perangkat itu nol sementara
+            // saldo kirim gabungan masih ada.
+            if (_peerLimitSendableMsat != null) ...[
+              const SizedBox(height: 20),
+              _peerLimitBox(
+                sendableMsat: _peerLimitSendableMsat!,
+                balanceMsat: _linkedPeerBalanceMsat,
+                reserveMsat: _linkedPeerReserveMsat,
+              ),
+            ] else if (_zeroLinkedSendable) ...[
+              const SizedBox(height: 20),
+              _peerLimitBox(
+                sendableMsat: BigInt.zero,
+                balanceMsat: _linkedPeerBalanceMsat,
+                reserveMsat: _linkedPeerReserveMsat,
+              ),
+            ],
             if (_paid) ...[
               const SizedBox(height: 20),
               Container(
+                key: _successKey,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: const Color(0xFF10B981).withValues(alpha: 0.15),
@@ -886,6 +1386,24 @@ class _SendScreenState extends State<SendScreen> {
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF34D399))),
+                    const SizedBox(height: 12),
+                    // Penutup manual, sama seperti perayaan
+                    // layar Terima (keputusan NUX 4 Nov 2026).
+                    ElevatedButton(
+                      onPressed: () => setState(() => _paid = false),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(context.l10n.done),
+                    ),
                   ],
                 ),
               ),

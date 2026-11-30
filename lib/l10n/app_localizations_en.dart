@@ -62,6 +62,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bootFailedRetry => 'Try again';
 
   @override
+  String get bootOfflineButton => 'Continue without internet';
+
+  @override
+  String get bootTakingLong => 'Taking a while to connect?';
+
+  @override
+  String get bootSkippingToOffline => 'Preparing offline mode…';
+
+  @override
+  String get offlineSessionChip =>
+      'No internet — only paths that are already ready can be used';
+
+  @override
   String get bootGenericError =>
       'Something went wrong while starting the wallet.';
 
@@ -73,6 +86,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String seedCorrupt(int length, String path) {
     return 'Seed file corrupted (length $length, must be 64). Delete $path to regenerate (OLD FUNDS WILL BE LOST).';
   }
+
+  @override
+  String get seedSecureCorrupt =>
+      'Seed in secure storage is corrupted. Restore the wallet from the 12-word backup phrase.';
 
   @override
   String get exitTitle => 'Exit ELNUX?';
@@ -89,6 +106,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalBalance => 'Total Balance';
+
+  @override
+  String get balanceViaLsp => 'Via LSP';
+
+  @override
+  String get balanceDirectChannel => 'Direct channels';
+
+  @override
+  String get balanceOnchain => 'On-chain';
+
+  @override
+  String get balanceSpendable => 'Spendable';
+
+  @override
+  String get balanceTimelock => 'Awaiting timelock';
+
+  @override
+  String balanceTimelockUnlocks(int height) {
+    return 'unlocks ~block $height';
+  }
+
+  @override
+  String get balanceLspShort => 'LSP';
+
+  @override
+  String get balanceSelf => 'Self';
+
+  @override
+  String get balanceDirectShort => 'Direct';
+
+  @override
+  String get onchainTitle => 'On-chain Wallet';
+
+  @override
+  String get onchainSubtitle => 'On-chain balance and deposit address';
+
+  @override
+  String get onchainTotal => 'Total';
+
+  @override
+  String get onchainAddress => 'Deposit address';
+
+  @override
+  String get onchainAddressHint =>
+      'Send NUX to this address to fund the on-chain wallet. The address stays the same until you ask for a new one.';
+
+  @override
+  String get onchainCopied => 'Address copied';
+
+  @override
+  String get onchainLoadFailed => 'Could not load the on-chain wallet';
+
+  @override
+  String get onchainNewAddress => 'New address';
+
+  @override
+  String get onchainPendingTitle => 'Waiting for confirmation';
+
+  @override
+  String onchainDepositConfirmations(int done, int required) {
+    return 'Confirmation $done/$required';
+  }
+
+  @override
+  String onchainDepositWaitingFirst(int required) {
+    return '0/$required — waiting for the first block';
+  }
+
+  @override
+  String get onchainDepositConfirmationsUnknown => 'Confirmations unavailable';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';
@@ -113,12 +200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receive => 'Receive';
 
   @override
-  String get buy => 'Buy';
-
-  @override
-  String get swap => 'Swap';
-
-  @override
   String get activity => 'Activity';
 
   @override
@@ -128,10 +209,281 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noActivity => 'No activity yet';
 
   @override
-  String get market => 'Market';
+  String get market => 'Explore';
 
   @override
-  String get marketSoon => 'NUX market info — coming soon.';
+  String get jelajahSource => 'Market price — CoinPaprika';
+
+  @override
+  String jelajahUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get jelajahChange24h => '24h change';
+
+  @override
+  String get jelajahBlockHeight => 'Block height';
+
+  @override
+  String get jelajahDirectory => 'Merchant Directory';
+
+  @override
+  String get jelajahSearchHint => 'Search merchants or goods…';
+
+  @override
+  String get jelajahAllCities => 'All cities';
+
+  @override
+  String get jelajahPointsProgram => 'Tokow Points Program';
+
+  @override
+  String get jelajahCopyOffer => 'Copy Offer';
+
+  @override
+  String get jelajahOfferCopied => 'Offer copied';
+
+  @override
+  String get jelajahEmpty =>
+      'No merchants are listed yet. Merchant owners can register their shop through the Nusacoin community channels.';
+
+  @override
+  String get jelajahNoResults => 'No merchants match your search.';
+
+  @override
+  String get jelajahDisclaimer =>
+      'Market information from public sources. Not financial advice.';
+
+  @override
+  String jelajahDirectoryUpdated(String time) {
+    return 'Directory updated $time';
+  }
+
+  @override
+  String get rentalTitle => 'Rent a Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.';
+
+  @override
+  String get rentalCapacity => 'Capacity';
+
+  @override
+  String get rentalDuration => 'Duration';
+
+  @override
+  String get rentalFee => 'Fee';
+
+  @override
+  String rentalDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get rentalTierKecil => 'Small';
+
+  @override
+  String get rentalTierSedang => 'Medium';
+
+  @override
+  String get rentalTierBesar => 'Large';
+
+  @override
+  String get rentalTierRaksasa => 'Giant';
+
+  @override
+  String get rentalTierPaus => 'Whale';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Colossal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legend';
+
+  @override
+  String get rentalRentButton => 'Rent';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Rent — pay $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'No on-chain confirmation wait — the channel is ready to use right after paying.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Stay in the app until the channel is ready';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Do not close ELNUX yet — the channel opens through this phone\'s connection. If the phone disconnects, the service waits until it reconnects.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Stay in the app until the channel is ready — do not close ELNUX yet.';
+
+  @override
+  String get rentalPayTitle => 'Pay the rental fee';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'The $fee fee is paid from your ELNUX balance (off-chain, through an existing channel).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Pay from ELNUX Balance';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Fee invoice';
+
+  @override
+  String get rentalPayExpiry =>
+      'Pay within 15 minutes, or the order cancels automatically.';
+
+  @override
+  String get rentalPaying => 'Sending payment…';
+
+  @override
+  String get rentalPayFailed =>
+      'Payment failed — check your balance and connection, then try again.';
+
+  @override
+  String get rentalCopyInvoice => 'Copy Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice copied';
+
+  @override
+  String get rentalWaitPayment =>
+      'Payment sent — waiting for the service to confirm…';
+
+  @override
+  String get rentalPaid =>
+      'Payment received — the service is opening the channel…';
+
+  @override
+  String get rentalOpening => 'Opening the channel…';
+
+  @override
+  String get rentalActive => 'Rental channel active';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'You can receive up to about $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return '$days days $hours hours left';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return '$hours hours $minutes min left';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String get rentalExpired => 'Rental period over';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Rental $label';
+  }
+
+  @override
+  String get rentalClosing => 'Rental period over — closing the channel…';
+
+  @override
+  String get rentalDone => 'Rental finished — the channel is closed.';
+
+  @override
+  String get rentalFailed => 'Order cancelled — the fee was not paid in time.';
+
+  @override
+  String get rentalNewOrder => 'Create a New Order';
+
+  @override
+  String get rentalDoneButton => 'Done';
+
+  @override
+  String get rentalLoadFailed =>
+      'Could not load packages — check your connection and try again.';
+
+  @override
+  String get rentalRetry => 'Try Again';
+
+  @override
+  String get rentalTrackTitle =>
+      'Older order not showing? Find it by order ID.';
+
+  @override
+  String get rentalTrackHint => 'Order ID, e.g. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Find';
+
+  @override
+  String get rentalTrackFound => 'Order found — added to your rentals.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order not found — check the order ID and try again.';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Too many active orders for this wallet (max 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Not enough treasury funds for this package — try a smaller one.';
+
+  @override
+  String get rentalCtrlError =>
+      'The rental service is having trouble — try again shortly.';
+
+  @override
+  String get rentalOrderFailed => 'Could not create the rental order.';
+
+  @override
+  String get rentalNodeNotReady =>
+      'Wallet is not running — open the wallet first.';
+
+  @override
+  String get rentalPollFailed => 'Could not load the latest status — retrying…';
+
+  @override
+  String get profileNodeId => 'Wallet Node ID';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Used for channel rentals and manual phone-to-phone connections.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Wallet is not running — the node ID appears once the wallet is running.';
 
   @override
   String get home => 'Home';
@@ -178,6 +530,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txPaymentHash => 'Payment Hash';
+
+  @override
+  String get txNote => 'Note';
 
   @override
   String get txSucceeded => 'Succeeded';
@@ -277,6 +632,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get receiveNoteLabel => 'Note (optional)';
+
+  @override
+  String get receiveNoteHint => 'e.g. November fees';
+
+  @override
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
 
   @override
@@ -325,6 +686,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This code can be used again and again with no expiry — share it once, and the payer chooses the amount each time they pay.';
 
   @override
+  String get staticCodeInactive =>
+      'Static code is not active yet. Receive one payment via an invoice first — once the first path is in place, this code activates on its own.';
+
+  @override
   String get staticCodeCopied => 'Payment code copied';
 
   @override
@@ -334,6 +699,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staticCodeFailed =>
       'Couldn\'t create your payment code. Try again.';
+
+  @override
+  String get staticCodeOfflineNote =>
+      'Static Payment Code can\'t be used without internet — receive with the invoice above.';
 
   @override
   String get staticOfferDescription => 'ELNUX payment code';
@@ -389,6 +758,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sendableLineDirect(String amount) {
+    return 'Available to send via the direct path: $amount';
+  }
+
+  @override
   String get sendInsufficientBalance =>
       'Your balance is not enough to pay this invoice.';
 
@@ -400,6 +774,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sendZeroSendableHint =>
       'Receive a payment first so your balance rises above the reserve — after that you can send again.';
+
+  @override
+  String sendOfflinePeerLimit(String amount) {
+    return 'This amount exceeds what can be sent to the linked device. The limit right now is $amount.';
+  }
+
+  @override
+  String sendOfflinePeerLimitReserve(String balance, String reserve) {
+    return 'Of $balance on this path, $reserve is kept aside as a channel safety reserve — still yours, returned in full when the path is closed.';
+  }
+
+  @override
+  String get sendOfflineRouteFailed =>
+      'The path to the linked device cannot carry this amount. Try a smaller amount.';
 
   @override
   String get backToHome => 'Back to Home';
@@ -683,11 +1071,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityOpenFailed => 'Couldn\'t open the link.';
 
   @override
-  String get storeMode => 'Store Mode';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
       'Store cashier — rupiah sales & nusan points program';
+
+  @override
+  String get storeLicenseTitle => 'Tokow — One-Time Payment';
+
+  @override
+  String get storeLicensePrice => 'Rp300,000 one-time, lifetime';
+
+  @override
+  String get storeLicensePackageTitle => 'What you get';
+
+  @override
+  String get storeLicensePackage1 => 'Lifetime updates';
+
+  @override
+  String get storeLicensePackage2 => 'Free feature requests when possible';
+
+  @override
+  String get storeLicensePackage3 => 'Free consultation for in-store setup';
+
+  @override
+  String get storeLicenseNodeTitle => 'Wallet ID (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Copy';
+
+  @override
+  String get storeLicenseNodeCopied => 'Wallet ID copied';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Wallet is not running yet — open ELNUX until the wallet is active, then come back here.';
+
+  @override
+  String get storeLicenseCodeLabel => 'License code';
+
+  @override
+  String get storeLicenseCodeHint => 'Paste the code from the team here';
+
+  @override
+  String get storeLicenseActivate => 'Activate';
+
+  @override
+  String get storeLicenseValid => 'License active — Tokow is open.';
+
+  @override
+  String get storeLicenseOpenStore => 'Open Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Wrong code format — check what you pasted.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'This code does not match this wallet — a code is bound to the buyer\'s wallet ID.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Licenses cannot be verified in this build yet — the operator key is not installed.';
+
+  @override
+  String get storeLicenseHowTitle => 'How to buy';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Copy the wallet ID above and send it to the team.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Google Play payment comes when ELNUX launches on the Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Free version: max 5 products — unlock to add more.';
+
+  @override
+  String get storeLicenseFreeReports => 'This report is for paid Tokow only.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Receipt settings are for paid Tokow only — defaults apply.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Free version: max 1 user — unlock to add operators.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Unlock Tokow';
 
   @override
   String get storeIdleHint =>
@@ -706,7 +1181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeFreeTitleLabel => 'Item Name (optional)';
 
   @override
-  String get storeSearchHint => 'Search by product name or code…';
+  String get storeSearchHint => 'Search products…';
 
   @override
   String get storeSearchNoResults => 'No products match your search.';
@@ -738,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSaveNote => 'Save';
 
   @override
-  String get storeHoldOrder => 'Hold Order';
+  String get storeHoldOrder => 'Hold';
 
   @override
   String get storeHeldSaved =>
@@ -766,6 +1241,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHeldResumed => 'Held order resumed.';
+
+  @override
+  String get storeExitHoldTitle => 'Order Not Finished';
+
+  @override
+  String get storeExitHoldBody =>
+      'The order you are putting together is not finished. If you leave now, it will be held automatically and can be resumed any time from the Held list.';
+
+  @override
+  String get storeExitStay => 'Stay Here';
+
+  @override
+  String get storeExitHoldLeave => 'Hold & Exit';
+
+  @override
+  String get storeExitHoldFailed =>
+      'Could not hold the order — staying on this screen so the order is not lost.';
+
+  @override
+  String get storeDraftRestored =>
+      'Your last order draft was restored — pick up right where you left off.';
 
   @override
   String get storeDeleteHeldTitle => 'Delete Held Order?';
@@ -860,6 +1356,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The catalog is still empty — add the first product via Manage.';
 
   @override
+  String get storeCategoryAll => 'All';
+
+  @override
   String get storeCodeNotRegistered =>
       'This code isn\'t registered in the catalog yet.';
 
@@ -868,6 +1367,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeProductCode => 'Product Code';
+
+  @override
+  String get storeProductCodeHint =>
+      'Filled in automatically — you may replace it with the product\'s barcode.';
+
+  @override
+  String get storeProductCodeLocked =>
+      'The code can\'t be changed once the product exists.';
+
+  @override
+  String get storeProductCodeDuplicate =>
+      'This product code is already used by another product.';
 
   @override
   String get storeProductName => 'Product Name';
@@ -909,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Open a shift first to build orders and take rupiah payments in Store Mode.';
+      'Open a shift first to build orders and take rupiah payments in Tokow.';
 
   @override
   String get storeShiftOpen => 'Open Shift';
@@ -965,6 +1476,273 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeSalesReport => 'Sales Report';
+
+  @override
+  String get storeReportsTitle => 'Reports';
+
+  @override
+  String get storeExportPdf => 'Export PDF';
+
+  @override
+  String get storeReportPaymentsTitle => 'Payment Report';
+
+  @override
+  String get storeReportPaymentsSubtitle =>
+      'Receipts by date, broken down by shift.';
+
+  @override
+  String get storePaymentReportBreakdown => 'Per-Shift Breakdown';
+
+  @override
+  String storeReportPointsUsed(int points, String amount) {
+    return 'Points used: $points points (−$amount)';
+  }
+
+  @override
+  String storePaymentReportInvoices(int count) {
+    return '$count invoices';
+  }
+
+  @override
+  String storePaymentReportTotalLine(int count, String amount) {
+    return 'Total $count invoices • Rp$amount';
+  }
+
+  @override
+  String get storeReportProductSalesTitle => 'Product Sales Report';
+
+  @override
+  String get storeReportProductSalesSubtitle =>
+      'All sales per product in the selected period.';
+
+  @override
+  String get storeProductSalesGross => 'Gross';
+
+  @override
+  String get storeReportBestsellersTitle => 'Best-Selling Products';
+
+  @override
+  String get storeReportBestsellersSubtitle =>
+      'Products ranked by how much they sold.';
+
+  @override
+  String get storeBestsellersEmpty => 'No sales in this period yet.';
+
+  @override
+  String get storePeriod7Days => 'Last 7 Days';
+
+  @override
+  String get storePeriod30Days => 'Last 30 Days';
+
+  @override
+  String get storePeriodAll => 'All Time';
+
+  @override
+  String get storePeriodCustom => 'Pick Dates';
+
+  @override
+  String storeBestsellersSoldQty(int qty) {
+    return 'Sold $qty';
+  }
+
+  @override
+  String storeBestsellersTotalLine(int qty, String amount) {
+    return 'Total sold $qty • Rp$amount';
+  }
+
+  @override
+  String get storeSalesHistory => 'Sales History';
+
+  @override
+  String get storeSalesHistoryEmpty => 'No sales recorded yet.';
+
+  @override
+  String get storeSaleDetailTitle => 'Sale Details';
+
+  @override
+  String get storeSalePaymentLabel => 'Payment';
+
+  @override
+  String get storeSaleReceiptUnavailable =>
+      'Receipt not available for this record.';
+
+  @override
+  String get storeReprintReceipt => 'Reprint Receipt';
+
+  @override
+  String get storePreviewShareReceipt => 'Preview & Share';
+
+  @override
+  String get storeOperatorLoginTitle => 'Operator Login';
+
+  @override
+  String get storeOperatorSetupTitle => 'Create Owner Account';
+
+  @override
+  String get storeOperatorSetupBody =>
+      'Tokow now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.';
+
+  @override
+  String get storeOperatorNameLabel => 'Operator Name';
+
+  @override
+  String get storeOperatorPinLabel => 'PIN (6 digits)';
+
+  @override
+  String get storeOperatorPinConfirmLabel => 'Repeat PIN';
+
+  @override
+  String get storeOperatorPinMismatch => 'PINs do not match.';
+
+  @override
+  String get storeOperatorPinInvalid => 'PIN must be 6 digits.';
+
+  @override
+  String get storeOperatorNameRequired => 'Operator name is required.';
+
+  @override
+  String get storeOperatorLoginButton => 'Log In';
+
+  @override
+  String get storeOperatorWrongPin => 'Wrong PIN.';
+
+  @override
+  String get storeOperatorSwitch => 'Switch Operator';
+
+  @override
+  String get storeOperatorRoleOwner => 'Owner';
+
+  @override
+  String get storeOperatorRoleCashier => 'Cashier';
+
+  @override
+  String get storeAdminPinTitle => 'Admin PIN';
+
+  @override
+  String get storeAdminPinBody =>
+      'This action needs owner approval. Ask the owner to enter their PIN.';
+
+  @override
+  String get storeAdminApproved => 'Admin approval accepted.';
+
+  @override
+  String get storeVoidSaleButton => 'Void Sale';
+
+  @override
+  String get storeVoidSaleTitle => 'Void Settled Sale?';
+
+  @override
+  String get storeVoidSaleBody =>
+      'The sale is marked VOID: it leaves report totals and its points journal entries are reversed. The original record stays, marked VOID. This cannot be undone.';
+
+  @override
+  String get storeVoidReasonLabel => 'Void reason (required)';
+
+  @override
+  String get storeVoidDone => 'Sale marked VOID.';
+
+  @override
+  String get storeOperatorsTitle => 'Manage Operators';
+
+  @override
+  String get storeOperatorLastOwner =>
+      'Cannot deactivate the last active owner.';
+
+  @override
+  String get storeOperatorAdd => 'Add Operator';
+
+  @override
+  String get storeOperatorRoleLabel => 'Role';
+
+  @override
+  String get storeOperatorDeactivate => 'Deactivate';
+
+  @override
+  String get storeOperatorActivate => 'Activate';
+
+  @override
+  String get storeOperatorResetPin => 'Change PIN';
+
+  @override
+  String get storeOperatorInactiveBadge => 'Inactive';
+
+  @override
+  String get storeAuditTitle => 'Activity Log';
+
+  @override
+  String get storeAuditEmpty => 'No activity recorded yet.';
+
+  @override
+  String get storeSettingsAdminSection => 'Operators & Security';
+
+  @override
+  String get storeSettingsDiscountThresholdLabel =>
+      'Cashier discount limit (%)';
+
+  @override
+  String get storeSettingsDiscountThresholdHint =>
+      'Manual discounts above this limit must be approved with an admin PIN.';
+
+  @override
+  String get storeCustomerTitle => 'Customers';
+
+  @override
+  String get storeCustomerChoose => 'Choose Customer';
+
+  @override
+  String get storeCustomerAdd => 'Add Customer';
+
+  @override
+  String get storeCustomerNameLabel => 'Customer Name (optional)';
+
+  @override
+  String get storeCustomerOfferLabel => 'Static Payment Code (Bolt12)';
+
+  @override
+  String get storeCustomerScan => 'Scan';
+
+  @override
+  String get storeCustomerInvalidOffer =>
+      'Invalid payment code — must be a Bolt12 offer (lno1…).';
+
+  @override
+  String get storeCustomerEmpty => 'No saved customers yet.';
+
+  @override
+  String get storeCustomerEdit => 'Edit';
+
+  @override
+  String get storeCustomerDelete => 'Delete';
+
+  @override
+  String get storeCustomerManage => 'Manage Customers';
+
+  @override
+  String get storeAuditLogin => 'Login';
+
+  @override
+  String get storeAuditLogout => 'Log out';
+
+  @override
+  String get storeAuditOperatorCreated => 'Operator created';
+
+  @override
+  String get storeAuditOperatorUpdated => 'Operator updated';
+
+  @override
+  String get storeAuditPinChanged => 'PIN changed';
+
+  @override
+  String get storeAuditShiftOpen => 'Shift opened';
+
+  @override
+  String get storeAuditShiftClose => 'Shift closed';
+
+  @override
+  String get storeAuditAdminOverride => 'Admin override';
+
+  @override
+  String get storeAuditSaleVoid => 'Sale voided';
 
   @override
   String get storeReportCurrentShift => 'Current Shift';
@@ -1052,7 +1830,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeNoDiscount => 'No Discount';
 
   @override
-  String get storeCheckout => 'Settle Payment';
+  String get storeCheckout => 'Finish';
 
   @override
   String get storePayTitle => 'Settle Payment';
@@ -1111,18 +1889,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeVoidRecorded => 'Order cancelled — recorded as VOID.';
 
   @override
-  String get storeCancelBlockedRedeem =>
-      'The points redemption is already verified — this order can no longer be cancelled; settle its payment.';
-
-  @override
   String get storeRedeemTitle => 'Redeem Nusan Points';
 
   @override
   String get storeRedeemHint =>
-      'The customer redeems nusan points as a discount on this order. Enter the points, create a redemption code, and ask the customer to pay it from their own ELNUX app. The discount applies only after the points payment is verified.';
+      'Redemption is read from this store\'s own points issuance records — the customer pays nothing. Ask the customer to show their Bolt12 offer in their ELNUX app, scan it, then apply a discount up to the points recorded for them.';
+
+  @override
+  String get storeRedeemScanOffer => 'Scan Customer Offer';
+
+  @override
+  String storeRedeemBalance(int balance) {
+    return 'Recorded points for this customer: $balance points.';
+  }
+
+  @override
+  String get storeRedeemNoBalance =>
+      'No points are recorded for this offer at this store yet — redemption isn\'t possible.';
+
+  @override
+  String get storeRedeemNeedOffer =>
+      'Redemption uses the customer\'s Bolt12 offer. That code isn\'t an offer — ask the customer to open their offer in ELNUX and scan again.';
 
   @override
   String get storeRedeemPointsLabel => 'Points';
+
+  @override
+  String get storeRedeemApply => 'Apply Discount';
+
+  @override
+  String storeRedeemApplied(int points, String amount) {
+    return 'Redemption recorded: $points points = Rp$amount discount.';
+  }
+
+  @override
+  String get storeRedeemUndo => 'Undo Redemption';
+
+  @override
+  String get storeRedeemScanAgain => 'Scan Again';
 
   @override
   String storeRedeemMaxNote(int max) {
@@ -1133,43 +1937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String storeRedeemClamped(int max) {
     return 'That exceeds the limit — using $max points.';
   }
-
-  @override
-  String get storeRedeemCreate => 'Create Redemption Code';
-
-  @override
-  String get storeRedeemWaiting =>
-      'Waiting for the customer\'s points payment…';
-
-  @override
-  String get storeRedeemCopied => 'Redemption code copied';
-
-  @override
-  String storeRedeemVerified(int points, String amount) {
-    return 'Redemption verified: $points points = Rp$amount discount.';
-  }
-
-  @override
-  String get storeRedeemFailed =>
-      'The points redemption failed or expired — no discount. The order can still be paid in rupiah.';
-
-  @override
-  String get storeRedeemCancel => 'Cancel Redemption';
-
-  @override
-  String get storeRedeemCancelWarn =>
-      'This redemption code will be cancelled. If the customer pays it afterwards anyway, the points still arrive in the store wallet but no discount applies — settle this order in full rupiah.';
-
-  @override
-  String get storeRedeemLeaveBody =>
-      'A points redemption is still in progress. Leaving this page cancels the redemption — the order returns to the cashier without a points discount.';
-
-  @override
-  String get storeRedeemDesc => 'Nusan points redemption';
-
-  @override
-  String get storeRedeemMinChannel =>
-      'This points amount is below the minimum for creating a new receiving path (1,000 points). Increase the points, or skip redemption this time.';
 
   @override
   String get storeRedeemInvalidPoints =>
@@ -1207,6 +1974,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeIssueStillPending =>
       'The points payment is still in flight — it stays pending; check again from the Pending Points list.';
+
+  @override
+  String get storeIssueInvoiceNote =>
+      'Points issued to a one-time invoice — they are not recorded in the store journal. To make points redeemable on the next visit, issue them to the customer\'s Bolt12 offer.';
 
   @override
   String get storeDoneButton => 'Done';
@@ -1264,7 +2035,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storeReceiptPointsRule(String rate) {
-    return '1 nusan point = Rp$rate discount (store policy)';
+    return '1 nusan = Disc. Rp$rate';
   }
 
   @override
@@ -1277,10 +2048,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptDate => 'Date';
 
   @override
-  String get storeReceiptBillNo => 'Bill No';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'Token No';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1292,15 +2063,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptOrderDiscount => 'Order Discount';
 
   @override
-  String get storeReceiptGrandTotal => 'GRAND TOTAL';
+  String get storeReceiptLineDiscount => 'Item Disc.';
+
+  @override
+  String get storeReceiptGrandTotal => 'Pay';
+
+  @override
+  String get storeReceiptReprintBanner => '*** REPRINT ***';
+
+  @override
+  String get storeReceiptReprintLabel => 'Reprint';
+
+  @override
+  String get storeReceiptCashier => 'Cashier';
+
+  @override
+  String get storePayAmountLabel => 'Amount';
+
+  @override
+  String get storeAddPayMethod => 'Add Payment Method';
+
+  @override
+  String get storeNonCashOverNote =>
+      'Non-cash methods cannot exceed the remaining total.';
+
+  @override
+  String get storeMethodSplit => 'Split';
+
+  @override
+  String get storeFilterToday => 'Today';
+
+  @override
+  String get storeFilterYesterday => 'Yesterday';
+
+  @override
+  String get storeFilterCurrentShift => 'Current Session';
+
+  @override
+  String get storeReportIncome => 'Income';
+
+  @override
+  String get storeReportOpeningFloat => 'Float';
+
+  @override
+  String get storeReportCashPosition => 'Cash Position';
+
+  @override
+  String get storeReportHeldInfo => 'Held Orders';
+
+  @override
+  String get storeReportHeldTotal => 'Held Total ORDER';
+
+  @override
+  String get storeOpeningFloatTitle => 'Shift Opening Float';
+
+  @override
+  String get storeOpeningFloatHint =>
+      'Cash in the drawer when the shift opens (for change). Rp0 is fine — only cash payments add to the drawer position; non-cash methods do not affect it.';
+
+  @override
+  String get storeOpeningFloatLabel => 'Drawer Float';
+
+  @override
+  String get storePayMethodsTitle => 'Non-Cash Payment Methods';
+
+  @override
+  String get storePayMethodsHint =>
+      'Methods offered in the payment page dropdown (Cash is always available). Tap × to remove.';
+
+  @override
+  String get storePayMethodNameLabel => 'New Method Name';
+
+  @override
+  String get storePayMethodAdd => 'Add';
+
+  @override
+  String get storeTelegramTitle => 'Send Report via Telegram';
+
+  @override
+  String get storeTelegramHint =>
+      'The shift report is sent to Telegram automatically when a shift is closed — straight from the app, no middleman server. Create a bot via @BotFather, then fill in its token and the destination chat ID below.';
+
+  @override
+  String get storeTelegramTokenLabel => 'Telegram Bot Token';
+
+  @override
+  String get storeTelegramTokenHint => '123456789:AA…';
+
+  @override
+  String get storeTelegramChatLabel => 'Destination Chat ID';
+
+  @override
+  String get storeTelegramChatHint => 'e.g. -1001234567890';
+
+  @override
+  String get storeTelegramChatHelper =>
+      'Numeric ID of the destination chat or group.';
+
+  @override
+  String get storeTelegramSent => 'Shift report sent to Telegram.';
+
+  @override
+  String get storeTelegramFailed =>
+      'Telegram report failed to send — check the connection & settings.';
+
+  @override
+  String get staticCodeLabelTitle => 'Payment Code Label';
+
+  @override
+  String get staticCodeLabelEdit => 'Edit Label';
+
+  @override
+  String get staticCodeLabelHint =>
+      'This label is written into the payment code and seen by payers. Changing it creates a NEW payment code — share the new code again. Leave empty to return to the default label.';
 
   @override
   String storeReceiptPointsDiscountLabel(String points) {
-    return 'Nusan points discount ($points pts)';
+    return 'Disc. ($points nusan)';
   }
 
   @override
-  String get storeReceiptFooterDefault => 'Thank You & Visit Again';
+  String get storeReceiptFooterDefault => 'Thank You\nPlease Visit Again';
 
   @override
   String get storeShareReceipt => 'Share Receipt';
@@ -1312,27 +2195,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeShareReceiptFailed => 'Could not create the receipt image.';
 
   @override
-  String get storeCustomerNameLabel => 'Customer Name (optional)';
-
-  @override
   String get storeSettingsAddress => 'Store Address (receipt header line)';
 
   @override
-  String get storeSettingsShowToken => 'Show Token Number on Receipt';
+  String get storeSettingsCity => 'Store City (receipt header line)';
+
+  @override
+  String get storeSettingsShowToken => 'Show Tag Number on Receipt';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Daily queue number on the receipt; restarts from 1 each day.';
+      'Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.';
+
+  @override
+  String get storeSettingsTaxTitle => 'Sales Tax';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Tax On (default for each receipt)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tax Rate';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
 
   @override
   String get storeSettingsFooterText => 'Receipt Footer Text';
 
   @override
-  String get storeSettingsFooterTextHint =>
+  String get storeSettingsFooterTextHint => 'e.g. See you again!';
+
+  @override
+  String get storeSettingsFooterTextHelper =>
       'Leave empty for the default text in the app language.';
 
   @override
-  String get storeSettingsTitle => 'Store Settings';
+  String get storeSettingsTitle => 'Settings';
 
   @override
   String get storeSettingsStoreName => 'Store Name';
@@ -1417,7 +2326,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'These terms follow the store\'s points program guidelines. Keep your purchase receipt as proof of points earned and redeemed.';
 
   @override
-  String get storeMigrationTitle => 'Store Mode Updated';
+  String get storeMigrationTitle => 'Tokow Updated';
 
   @override
   String get storeMigrationShiftClosed =>
@@ -1452,4 +2361,631 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeReportPointsRedeemed => 'Points Redeemed';
+
+  @override
+  String get offlineSpike => 'Lightning Offline Test';
+
+  @override
+  String get offlineSpikeSubtitle =>
+      'Connect two phones over Bluetooth (experimental)';
+
+  @override
+  String get offlineModeTitle => 'Offline Mode';
+
+  @override
+  String get offlineModeOff => 'Pay without internet with a nearby device';
+
+  @override
+  String get offlineModeSearching => 'Looking for nearby devices…';
+
+  @override
+  String get offlineModeConnect => 'Connect';
+
+  @override
+  String get offlineModeConnected => 'Connected';
+
+  @override
+  String offlineModeConnectedTo(String name) {
+    return 'Connected to $name';
+  }
+
+  @override
+  String get offlineModeMyCode => 'My device code';
+
+  @override
+  String get offlineModeNoPath => 'No payment path yet';
+
+  @override
+  String get offlineModeReady => 'Path ready — you can pay without internet';
+
+  @override
+  String offlineModeCanSendUpTo(String amount) {
+    return 'Can send up to $amount';
+  }
+
+  @override
+  String get offlineModeEndSession => 'End Session';
+
+  @override
+  String get offlineModeStartFailed =>
+      'Offline Mode failed to start. Try again.';
+
+  @override
+  String get offlineModeConnectFailed =>
+      'Couldn\'t connect to this device. Move both phones closer, then try again.';
+
+  @override
+  String get offlineModeStartFailedPermission =>
+      'Allow Bluetooth and Location for ELNUX';
+
+  @override
+  String get offlineModeStartFailedLocation =>
+      'Turn on Location to use Offline Mode';
+
+  @override
+  String get offlineModeStartFailedBluetooth =>
+      'Turn on Bluetooth to use Offline Mode';
+
+  @override
+  String get offlineModeStartFailedUnknown =>
+      'Offline Mode failed to start. Make sure Bluetooth and Location are on, then try again.';
+
+  @override
+  String get offlineModeMakePath => 'Create Payment Path';
+
+  @override
+  String get offlineModePreparing => 'Preparing the payment path…';
+
+  @override
+  String offlineModePreparingConfirmations(int done, int required) {
+    return 'Confirmation $done/$required';
+  }
+
+  @override
+  String offlineModePreparingOfRequired(int required) {
+    return 'of $required confirmations needed';
+  }
+
+  @override
+  String offlineModePreparingValue(String amount) {
+    return 'Path value: $amount';
+  }
+
+  @override
+  String offlineModePreparingFee(String amount) {
+    return 'Network fee: $amount';
+  }
+
+  @override
+  String get offlineModeWaitingFirst => 'Waiting for the first confirmation…';
+
+  @override
+  String get offlineModeWaitingConfirmations => 'Waiting for confirmation…';
+
+  @override
+  String get offlineModeWaitingFirstNote =>
+      'New blocks appear on the network\'s mining schedule — please wait, or start mining on the Nusacoin network yourself.';
+
+  @override
+  String offlineModeReadyUnlinked(String name) {
+    return 'Path ready — reconnect to $name to pay';
+  }
+
+  @override
+  String get offlineModePathNeedsInternet =>
+      'A new path needs internet once while it is prepared — payments over a ready path still work';
+
+  @override
+  String get offlineModeAmountTitle => 'Create Payment Path';
+
+  @override
+  String get offlineModeAmountDefaultNote => 'Default amount';
+
+  @override
+  String get offlineModeAmountOther => 'Another amount';
+
+  @override
+  String offlineModeAmountHint(String example) {
+    return 'e.g. $example';
+  }
+
+  @override
+  String offlineModeAmountHelper(String amount) {
+    return 'At least $amount, worth a whole number of nusan.';
+  }
+
+  @override
+  String offlineModeOnchainBalance(String amount) {
+    return 'Your on-chain balance: $amount';
+  }
+
+  @override
+  String offlineModeAmountTooSmall(String amount) {
+    return 'At least $amount for one path.';
+  }
+
+  @override
+  String offlineModeAmountInvalid(String unit) {
+    return 'Enter a valid amount in $unit.';
+  }
+
+  @override
+  String get offlineModeAmountContinue => 'Continue';
+
+  @override
+  String offlineModeConfirmTitle(String name) {
+    return 'Create a path to $name?';
+  }
+
+  @override
+  String get offlineModeConfirmAmount => 'Path amount';
+
+  @override
+  String get offlineModeConfirmFeeEstimate => 'Network fee (estimate)';
+
+  @override
+  String get offlineModeConfirmFeeUnknown => 'calculated when sending';
+
+  @override
+  String get offlineModeConfirmFeeWord => 'network fee';
+
+  @override
+  String get offlineModeConfirmTotal => 'Total from your on-chain wallet';
+
+  @override
+  String offlineModeConfirmDirection(String amount) {
+    return '$amount moves from your on-chain wallet into this path — you will be the one who can send through it.';
+  }
+
+  @override
+  String get offlineModeConfirmWait =>
+      'The path is ready to use after 6 network confirmations. You will be notified when it is ready.';
+
+  @override
+  String get offlineModeConfirmCreate => 'Create Path';
+
+  @override
+  String get offlineModeNoBalanceTitle => 'On-chain balance too low';
+
+  @override
+  String offlineModeNoBalanceBody(String amount, String balance) {
+    return 'Creating a $amount path needs that much on-chain balance, plus a small network fee. Your on-chain balance is now $balance. Top up your on-chain wallet first, then come back here to create the path.';
+  }
+
+  @override
+  String get offlineModeNoBalanceDeposit => 'Top Up On-chain Wallet';
+
+  @override
+  String get offlineModeNoBalanceLater => 'Not now';
+
+  @override
+  String get offlineModeOpenFailedPeer =>
+      'The device disconnected while creating the path. Bring both phones close, reconnect, then try again.';
+
+  @override
+  String get offlineModeOpenFailedGeneric =>
+      'Creating the path failed. Try again.';
+
+  @override
+  String get offlineModeOpenFailedNotReady =>
+      'The wallet is not ready yet. Try again in a moment.';
+
+  @override
+  String offlineModePathReadyTitle(String name) {
+    return 'Your path to $name is ready';
+  }
+
+  @override
+  String get offlineModePathReadyBody => 'You can pay without internet now.';
+
+  @override
+  String get offlineModeNotifyPermissionNote =>
+      'Turn on notification permission so you are told when the path is ready.';
+
+  @override
+  String get offlineIntro =>
+      'Stage 2 test: two ELNUX nodes connect as peers over a Bluetooth bridge, open a direct channel, then pay over Lightning while both phones are offline. Open the channel while the phones are side by side and the funder (the opening phone) is online; offline payments use a channel that is already ready. Turn on Bluetooth and Location services on both phones before starting.';
+
+  @override
+  String get offlineOwnNodeId => 'This Phone\'s Node ID';
+
+  @override
+  String get offlineNodeNotRunning => 'Node is not running yet';
+
+  @override
+  String get offlineCopy => 'Copy';
+
+  @override
+  String get offlineCopied => 'Node ID copied';
+
+  @override
+  String get offlineChooseRole => 'This Phone\'s Role';
+
+  @override
+  String get offlineRoleHost => 'Host (waits for a guest)';
+
+  @override
+  String get offlineRoleGuest => 'Guest (searches for a host)';
+
+  @override
+  String get offlineRoleCombined => 'Combined Mode (test, no roles)';
+
+  @override
+  String get offlineStop => 'Stop';
+
+  @override
+  String get offlineDiscoveredHosts => 'Discovered Hosts';
+
+  @override
+  String get offlineDiscoveredDevices => 'Discovered Devices';
+
+  @override
+  String get offlineHelloPeer => 'Peer node ID (from HELLO)';
+
+  @override
+  String get offlineConnect => 'Connect';
+
+  @override
+  String get offlineHostNodeIdLabel => 'Host Node ID';
+
+  @override
+  String get offlineHostNodeIdHint => 'Paste the node ID from the host phone';
+
+  @override
+  String get offlineConnectNode => 'Connect Lightning Node';
+
+  @override
+  String get offlineScan => 'Scan QR';
+
+  @override
+  String get offlinePeersTitle => 'Lightning Peers';
+
+  @override
+  String get offlinePeerConnected => 'Connected';
+
+  @override
+  String get offlinePeerDisconnected => 'Disconnected';
+
+  @override
+  String get offlineNoPeers => 'No peers yet.';
+
+  @override
+  String get offlineChannelTitle => 'Direct Channel';
+
+  @override
+  String get offlineTargetPeer => 'Target peer';
+
+  @override
+  String get offlineNoTargetPeer => 'not known yet';
+
+  @override
+  String get offlineOnchainAddress =>
+      'Node on-chain address (for channel funds)';
+
+  @override
+  String get offlineOnchainBalance => 'Spendable on-chain balance';
+
+  @override
+  String get offlineChannelAmount => 'Channel amount (nusan)';
+
+  @override
+  String get offlineOpenChannel => 'Open Channel';
+
+  @override
+  String get offlineOpenChannelToLsp => 'Open Channel to LSP';
+
+  @override
+  String get offlineOpenBlockedOfflineSession =>
+      'This session started without internet, so the node has no chain access and a new channel\'s funding broadcast cannot reach the network. Restart the app with internet to open a channel.';
+
+  @override
+  String get offlineChannelPending => 'Awaiting confirmations';
+
+  @override
+  String get offlineConfirmations => 'Confirmations';
+
+  @override
+  String get offlineChannelReady => 'Ready';
+
+  @override
+  String get offlineChannelReadyPeerDown => 'Ready (peer disconnected)';
+
+  @override
+  String get offlineNoDirectChannels => 'No direct channels yet.';
+
+  @override
+  String get offlineChannelValue => 'Value';
+
+  @override
+  String get offlineOutbound => 'Out';
+
+  @override
+  String get offlineInbound => 'In';
+
+  @override
+  String get offlinePayTestTitle => 'Test Payment';
+
+  @override
+  String get offlineInvoiceAmount => 'Invoice amount (nusan)';
+
+  @override
+  String get offlineCreateInvoice => 'Create Invoice';
+
+  @override
+  String get offlineInvoiceToPay => 'Invoice to pay';
+
+  @override
+  String get offlinePayNow => 'Pay';
+
+  @override
+  String get offlineLogTitle => 'Test Log';
+
+  @override
+  String get offlineStatusIdle => 'Not started';
+
+  @override
+  String get offlineStatusAdvertising => 'Advertising as host…';
+
+  @override
+  String get offlineStatusDiscovering => 'Searching for hosts…';
+
+  @override
+  String get offlineStatusConnecting => 'Connecting the bridge…';
+
+  @override
+  String get offlineStatusLinked => 'Bridge linked';
+
+  @override
+  String get offlineStatusError => 'Error';
+
+  @override
+  String get channelsTitle => 'Manage Channels';
+
+  @override
+  String get channelsSubtitle => 'View and close your Lightning channels';
+
+  @override
+  String get channelsEmpty => 'No channels yet';
+
+  @override
+  String get channelsEmptyHint =>
+      'Your first channel is born automatically when you receive a payment via the LSP.';
+
+  @override
+  String get channelsLoadFailed => 'Failed to load channels';
+
+  @override
+  String get channelCapacity => 'Capacity';
+
+  @override
+  String get channelYourBalance => 'Your balance';
+
+  @override
+  String get channelStatusReady => 'Ready';
+
+  @override
+  String get channelStatusPeerDown => 'Ready (peer not connected)';
+
+  @override
+  String get channelStatusPending => 'Awaiting confirmations';
+
+  @override
+  String get channelStatusClosing => 'Closing…';
+
+  @override
+  String get channelOpenToLsp => 'Open Channel to LSP';
+
+  @override
+  String get channelFundingTxid => 'Funding tx';
+
+  @override
+  String get channelLspJit => 'Via LSP — JIT';
+
+  @override
+  String get channelLspSelfFunded => 'Via LSP — Self-Funded';
+
+  @override
+  String get channelDirect => 'Direct Channel';
+
+  @override
+  String get kelolaLspAmountTitle => 'Open Channel to LSP';
+
+  @override
+  String get kelolaLspAmountDefaultNote => 'Default amount';
+
+  @override
+  String get kelolaLspAmountOther => 'Another amount';
+
+  @override
+  String kelolaLspAmountHint(String example) {
+    return 'e.g. $example';
+  }
+
+  @override
+  String kelolaLspAmountHelper(String amount) {
+    return 'At least $amount, a whole number of nusan.';
+  }
+
+  @override
+  String kelolaLspOnchainBalance(String amount) {
+    return 'Your on-chain balance: $amount';
+  }
+
+  @override
+  String kelolaLspAmountTooSmall(String amount) {
+    return 'At least $amount for one channel.';
+  }
+
+  @override
+  String kelolaLspAmountInvalid(String unit) {
+    return 'Enter a valid $unit amount.';
+  }
+
+  @override
+  String get kelolaLspAmountContinue => 'Continue';
+
+  @override
+  String get kelolaLspConfirmTitle => 'Open a channel to the LSP?';
+
+  @override
+  String get kelolaLspConfirmAmount => 'Channel amount';
+
+  @override
+  String get kelolaLspConfirmFeeEstimate => 'Network fee (estimate)';
+
+  @override
+  String get kelolaLspConfirmFeeUnknown => 'calculated when sending';
+
+  @override
+  String get kelolaLspConfirmFeeWord => 'network fee';
+
+  @override
+  String get kelolaLspConfirmTotal => 'Total from on-chain wallet';
+
+  @override
+  String kelolaLspConfirmDirection(String amount) {
+    return '$amount moves from your on-chain wallet into this channel — you can send to anyone through the LSP.';
+  }
+
+  @override
+  String get kelolaLspConfirmWait =>
+      'The channel is ready to use after 6 network confirmations.';
+
+  @override
+  String get kelolaLspConfirmCreate => 'Open Channel';
+
+  @override
+  String get kelolaLspNoBalanceTitle => 'On-chain balance is not enough';
+
+  @override
+  String kelolaLspNoBalanceBody(String amount, String balance) {
+    return 'Opening a channel of $amount needs that much on-chain balance, plus a little network fee. Your on-chain balance is now $balance. Top up your on-chain wallet first, then come back here to open the channel.';
+  }
+
+  @override
+  String get kelolaLspNoBalanceDeposit => 'Top Up On-chain Wallet';
+
+  @override
+  String get kelolaLspNoBalanceLater => 'Later';
+
+  @override
+  String get kelolaLspPreparing => 'Channel to the LSP is being prepared…';
+
+  @override
+  String kelolaLspPreparingConfirmations(int done, int required) {
+    return 'Confirmations $done/$required';
+  }
+
+  @override
+  String kelolaLspPreparingOfRequired(int required) {
+    return 'of $required confirmations needed';
+  }
+
+  @override
+  String kelolaLspPreparingValue(String amount) {
+    return 'Channel value: $amount';
+  }
+
+  @override
+  String kelolaLspPreparingFee(String amount) {
+    return 'Network fee: $amount';
+  }
+
+  @override
+  String get kelolaLspWaitingFirst => 'Waiting for the first confirmation…';
+
+  @override
+  String get kelolaLspWaitingConfirmations => 'Waiting for confirmations…';
+
+  @override
+  String get kelolaLspWaitingFirstNote =>
+      'New blocks appear on the network\'s mining schedule — please wait, or start mining on the Nusacoin network yourself.';
+
+  @override
+  String get kelolaLspOfflineDisabled =>
+      'Opening a channel needs internet — this session started without it.';
+
+  @override
+  String get kelolaLspOpenFailedGeneric =>
+      'Opening a channel to the LSP failed. Try again.';
+
+  @override
+  String get kelolaLspOpenFailedNotReady =>
+      'The wallet is not ready yet. Try again in a moment.';
+
+  @override
+  String get closeChannelButton => 'Close Channel';
+
+  @override
+  String get closeChannelTitle => 'Close this channel?';
+
+  @override
+  String closeChannelBody(String amount) {
+    return 'Your Lightning balance in this channel ($amount) will return to your on-chain wallet once the closing transaction confirms on the network, minus the closing network fee.';
+  }
+
+  @override
+  String get closeChannelLspWarning =>
+      'This channel is your path to the LSP. Closing it stops receiving via the LSP — your Static Payment Code and channel-birthing invoices cannot be paid — until a new channel is born automatically on a future incoming payment while you are online.';
+
+  @override
+  String get closeChannelDirectWarning =>
+      'This channel is your offline payment path to the device across from you. Closing it ends that path; opening it again has to go through the opening process from the start (mining).';
+
+  @override
+  String get closeChannelStarted =>
+      'Cooperative closing has started. The balance will land in your on-chain wallet once the closing transaction confirms.';
+
+  @override
+  String get closeForceTitle => 'Cooperative close did not succeed';
+
+  @override
+  String get closeForceFallback =>
+      'The channel counterparty cannot close together right now.';
+
+  @override
+  String get closeForceBody =>
+      'A force close broadcasts the channel\'s last state unilaterally: your funds stay locked for a safety delay of 144 blocks before they are swept to your on-chain wallet, and its on-chain fees are higher. Use it only when there is no other way.';
+
+  @override
+  String closeForceUnlockEstimate(int height) {
+    return 'Estimated unlock: around block $height.';
+  }
+
+  @override
+  String get closeForceDaysNote =>
+      'On the current network, 144 blocks ≈ 10 days.';
+
+  @override
+  String get closeForceButton => 'Force Close';
+
+  @override
+  String get closeForceStarted =>
+      'Force close has started. Funds will be swept to your on-chain wallet after the safety delay ends.';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get privacyConsentCheck =>
+      'I have read and agree to the Privacy Policy';
+
+  @override
+  String get privacyConsentContinue => 'Continue';
+
+  @override
+  String get privacyScrollHint => 'Scroll to the bottom to enable the checkbox';
+
+  @override
+  String get privacyLoadFailed =>
+      'The privacy policy failed to load. Check your internet connection and try again.';
+
+  @override
+  String get privacyRetry => 'Reload';
+
+  @override
+  String get privacySkipForNow => 'Skip for now';
+
+  @override
+  String get channelOpenedLabel => 'Opened';
 }

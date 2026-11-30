@@ -88,26 +88,6 @@ jobs:
             echo 'tidak ada placeholder token - langkah dilewati'
           fi
 
-      # URL kanal update mainnet TIDAK disimpan di repo (repo
-      # publik; aset mainnet belum boleh diakses publik sampai
-      # pengumuman - keputusan NUX 2 Nov 2026): aplikasi membacanya
-      # dari VPS sendiri. Berbeda dengan token di atas, secret
-      # kosong TIDAK menggagalkan build - placeholder dibiarkan
-      # dan kanal update nonaktif pada APK hasil build ini.
-      - name: Isi URL update mainnet dari Secrets
-        env:
-          UPDATE_MAINNET_URL: ${{ secrets.UPDATE_MAINNET_URL }}
-        run: |
-          if grep -q 'ISI_URL_UPDATE_MAINNET' lib/services/update_service.dart 2>/dev/null; then
-            if [ -n "$UPDATE_MAINNET_URL" ]; then
-              python3 -c "import os; p='lib/services/update_service.dart'; s=open(p).read(); assert 'ISI_URL_UPDATE_MAINNET' in s; open(p,'w').write(s.replace('ISI_URL_UPDATE_MAINNET', os.environ['UPDATE_MAINNET_URL'])); print('URL update mainnet terisi dari secret')"
-            else
-              echo 'secret UPDATE_MAINNET_URL belum terpasang - kanal update mainnet nonaktif pada build ini'
-            fi
-          else
-            echo 'tidak ada placeholder URL update - langkah dilewati'
-          fi
-
       - name: Ambil dependency
         run: flutter pub get
 
@@ -222,17 +202,17 @@ jobs:
           name: nux-wallet-apk
           path: build/app/outputs/flutter-apk/*.apk
 
-      # ------- OTA mainnet: unggah ke VPS (BUKAN rilis GitHub) -------
-      # Struktur di VPS: <UPDATE_VPS_PATH>/build-<run>/elnux-*.apk
-      # + <UPDATE_VPS_PATH>/update.json sebagai penunjuk (ditulis
-      # terakhir, lewat berkas .tmp + mv agar tidak terbaca
-      # setengah). Retensi sama seperti testnet: hanya 2 build
-      # terbaru dipertahankan. Semua secret opsional - tanpa
-      # mereka, langkah unggah dilewati dan build tetap
-      # menghasilkan artifact seperti biasa.
+      # ------- OTA (auto-update gaya nusan-catcher) -------
+      # Aplikasi membaca update.json dari rilis penunjuk bertag
+      # tetap update-mainnet; URL unduh APK di dalamnya menunjuk
+      # rilis berversi build-mainnet-<run>. Catatan rilis dwibahasa
+      # dari release_notes/id.txt + en.txt di repo (bila ada).
+      # Sesudah publish, rilis berversi dipangkas: hanya 2 terbaru
+      # dipertahankan (keputusan NUX 1 Des 2026: kanal pindah dari
+      # VPS ke rilis GitHub).
       - name: Siapkan aset rilis OTA + update.json
         env:
-          UPDATE_JSON_BASE: "${{ secrets.UPDATE_MAINNET_URL }}"
+          UPDATE_JSON_BASE: 'https://github.com/Nusanian/nux-wallet/releases/download'
         run: |
           mkdir -p ota
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ota/elnux-arm64-v8a.apk
@@ -241,12 +221,7 @@ jobs:
           python3 - <<'PYEOF2'
           import hashlib, json, os
           run = os.environ['GITHUB_RUN_NUMBER']
-          # UPDATE_MAINNET_URL adalah URL update.json itu sendiri;
-          # basis alamat APK = direktorinya + folder build ini.
-          raw = os.environ['UPDATE_JSON_BASE']
-          if raw.endswith('/update.json'):
-              raw = raw[:-len('/update.json')]
-          base = raw.rstrip('/') + '/build-' + run
+          base = os.environ['UPDATE_JSON_BASE'].rstrip('/') + '/build-mainnet-' + run
           def sha(p):
               return hashlib.sha256(open('ota/' + p, 'rb').read()).hexdigest()
           def notes(path, fallback):
@@ -274,27 +249,26 @@ jobs:
           print('update.json siap:', data['versi'], '| basis:', base)
           PYEOF2
 
-      - name: Unggah OTA ke VPS + pangkas (sisa 2)
+      - name: Terbitkan rilis OTA + perbarui penunjuk + pangkas (sisa 2)
         env:
-          UPDATE_MAINNET_URL: ${{ secrets.UPDATE_MAINNET_URL }}
-          UPDATE_VPS_HOST: ${{ secrets.UPDATE_VPS_HOST }}
-          UPDATE_VPS_PATH: ${{ secrets.UPDATE_VPS_PATH }}
-          UPDATE_VPS_SSH_KEY: ${{ secrets.UPDATE_VPS_SSH_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$UPDATE_MAINNET_URL" ] || [ -z "$UPDATE_VPS_HOST" ] || [ -z "$UPDATE_VPS_PATH" ] || [ -z "$UPDATE_VPS_SSH_KEY" ]; then
-            echo 'secret kanal update mainnet belum lengkap - unggah OTA dilewati'
-            exit 0
-          fi
-          mkdir -p ~/.ssh
-          # Secret UPDATE_VPS_SSH_KEY berisi kunci ter-base64 SATU
-          # baris (base64 -w0) — salinan multi-baris mentah terbukti
-          # rusak di tengah jalan (run 76: 'Load key: error in
-          # libcrypto' di runner, padahal kunci di VPS sehat).
-          printf '%s' "$UPDATE_VPS_SSH_KEY" | base64 -d > ~/.ssh/ota_key
-          chmod 600 ~/.ssh/ota_key
-          RUN="${{ github.run_number }}"
-          ssh -i ~/.ssh/ota_key -o StrictHostKeyChecking=accept-new "$UPDATE_VPS_HOST" "mkdir -p '$UPDATE_VPS_PATH/build-$RUN'"
-          scp -i ~/.ssh/ota_key -o StrictHostKeyChecking=accept-new ota/elnux-arm64-v8a.apk ota/elnux-armeabi-v7a.apk ota/elnux-x86_64.apk "$UPDATE_VPS_HOST:$UPDATE_VPS_PATH/build-$RUN/"
-          scp -i ~/.ssh/ota_key -o StrictHostKeyChecking=accept-new ota/update.json "$UPDATE_VPS_HOST:$UPDATE_VPS_PATH/update.json.tmp"
-          ssh -i ~/.ssh/ota_key -o StrictHostKeyChecking=accept-new "$UPDATE_VPS_HOST" "mv '$UPDATE_VPS_PATH/update.json.tmp' '$UPDATE_VPS_PATH/update.json' && cd '$UPDATE_VPS_PATH' && ls -d build-* 2>/dev/null | sort -t- -k2 -n -r | tail -n +3 | xargs -r rm -rf"
-          echo "OTA mainnet terunggah: build-$RUN"
+          gh release create "build-mainnet-${{ github.run_number }}" \
+            ota/elnux-arm64-v8a.apk ota/elnux-armeabi-v7a.apk \
+            ota/elnux-x86_64.apk ota/update.json \
+            --target "${{ github.sha }}" \
+            --title "ELNUX mainnet - build ${{ github.run_number }}" \
+            --notes "Rilis OTA otomatis kulit mainnet."
+          gh release delete update-mainnet --cleanup-tag --yes || true
+          gh release create update-mainnet ota/update.json \
+            --target "${{ github.sha }}" \
+            --title "Penunjuk update mainnet" \
+            --notes "Hanya update.json terbaru kanal mainnet - jangan hapus manual."
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("build-mainnet-"))] | sort_by(.createdAt) | reverse | .[2:] | .[].tagName' \
+            | while read -r tag; do
+                if [ -n "$tag" ]; then
+                  echo "pangkas rilis lama: $tag"
+                  gh release delete "$tag" --cleanup-tag --yes
+                fi
+              done

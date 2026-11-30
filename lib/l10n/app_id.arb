@@ -17,6 +17,10 @@
   "splashTagline": "Uangmu, Kendalimu.",
   "bootFailedTitle": "Gagal menghubungkan node",
   "bootFailedRetry": "Coba lagi",
+  "bootOfflineButton": "Lanjutkan tanpa internet",
+  "bootTakingLong": "Lama tersambung?",
+  "bootSkippingToOffline": "Menyiapkan mode offline…",
+  "offlineSessionChip": "Tanpa internet — hanya jalur yang sudah siap yang bisa dipakai",
   "bootGenericError": "Terjadi kendala saat memulai dompet.",
   "lspNodeIdMissing": "lspNodeId belum diisi di lib/config.dart — minta node id LSP ke operator.",
   "seedCorrupt": "File seed korup (panjang {length}, harus 64). Hapus {path} untuk generate ulang (DANA LAMA HILANG).",
@@ -30,11 +34,57 @@
       }
     }
   },
+  "seedSecureCorrupt": "Seed di penyimpanan aman korup. Pulihkan dompet dari frasa backup 12 kata.",
   "exitTitle": "Keluar dari ELNUX?",
   "exitBody": "Aplikasi akan ditutup. Selama aplikasi tertutup, dompet tidak dapat menerima pembayaran.",
   "cancel": "Batal",
   "exitConfirm": "Keluar",
   "totalBalance": "Total Saldo",
+  "balanceViaLsp": "Via LSP",
+  "balanceDirectChannel": "Channel langsung",
+  "balanceOnchain": "On-chain",
+  "balanceSpendable": "Siap pakai",
+  "balanceTimelock": "Menunggu timelock",
+  "balanceTimelockUnlocks": "terbuka ~blok {height}",
+  "@balanceTimelockUnlocks": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceLspShort": "LSP",
+  "balanceSelf": "Self",
+  "balanceDirectShort": "Langsung",
+  "onchainTitle": "Dompet On-chain",
+  "onchainSubtitle": "Saldo dan alamat deposit on-chain",
+  "onchainTotal": "Total",
+  "onchainAddress": "Alamat deposit",
+  "onchainAddressHint": "Kirim NUX ke alamat ini untuk mengisi dompet on-chain. Alamat tetap sama sampai kamu minta yang baru.",
+  "onchainCopied": "Alamat disalin",
+  "onchainLoadFailed": "Gagal memuat dompet on-chain",
+  "onchainNewAddress": "Alamat baru",
+  "onchainPendingTitle": "Menunggu konfirmasi",
+  "onchainDepositConfirmations": "Konfirmasi {done}/{required}",
+  "@onchainDepositConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "onchainDepositWaitingFirst": "0/{required} — menunggu blok pertama",
+  "@onchainDepositWaitingFirst": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "onchainDepositConfirmationsUnknown": "Konfirmasi belum dapat dimuat",
   "networkTestnet": "Lightning Network • Testnet",
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning aktif — siap terima instan",
@@ -42,13 +92,170 @@
   "legacyStrip": "Dompet ini belum punya frasa backup. Buka tab Profil untuk membuat dompet baru dengan frasa sebelum menerima dana.",
   "send": "Kirim",
   "receive": "Terima",
-  "buy": "Beli",
-  "swap": "Tukar",
   "activity": "Aktivitas",
   "seeAll": "Lihat semua",
   "noActivity": "Belum ada aktivitas",
-  "market": "Pasar",
-  "marketSoon": "Info pasar NUX — segera hadir.",
+  "market": "Jelajah",
+  "jelajahSource": "Harga pasar — CoinPaprika",
+  "jelajahUpdated": "Diperbarui {time}",
+  "@jelajahUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jelajahChange24h": "Perubahan 24 jam",
+  "jelajahBlockHeight": "Tinggi blok",
+  "jelajahDirectory": "Direktori Toko",
+  "jelajahSearchHint": "Cari toko atau barang…",
+  "jelajahAllCities": "Semua kota",
+  "jelajahPointsProgram": "Program Poin Tokow",
+  "jelajahCopyOffer": "Salin Offer",
+  "jelajahOfferCopied": "Offer tersalin",
+  "jelajahEmpty": "Belum ada toko terdaftar. Pemilik toko dapat mendaftarkan tokonya lewat kanal komunitas Nusacoin.",
+  "jelajahNoResults": "Tidak ada toko yang cocok dengan pencarian.",
+  "jelajahDisclaimer": "Informasi pasar dari sumber publik. Bukan nasihat keuangan.",
+  "jelajahDirectoryUpdated": "Direktori diperbarui {time}",
+  "@jelajahDirectoryUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalTitle": "Sewa Channel",
+  "rentalSubtitle": "Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.",
+  "rentalCapacity": "Kapasitas",
+  "rentalDuration": "Durasi",
+  "rentalFee": "Biaya",
+  "rentalDays": "{days} hari",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalTierKecil": "Kecil",
+  "rentalTierSedang": "Sedang",
+  "rentalTierBesar": "Besar",
+  "rentalTierRaksasa": "Raksasa",
+  "rentalTierPaus": "Paus",
+  "rentalTierJumbo": "Jumbo",
+  "rentalTierKolosal": "Kolosal",
+  "rentalTierTitan": "Titan",
+  "rentalTierLegenda": "Legenda",
+  "rentalRentButton": "Sewa",
+  "rentalRentPayButton": "Sewa — bayar {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.",
+  "rentalBenefitNoWait": "Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.",
+  "rentalStayConnectedTitle": "Tetap di aplikasi sampai channel siap",
+  "rentalStayConnectedBody": "Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.",
+  "rentalStayConnectedHint": "Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.",
+  "rentalPayTitle": "Bayar biaya sewa",
+  "rentalPayFromBalanceHint": "Biaya {fee} dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Bayar dari Saldo ELNUX",
+  "rentalPayInvoiceLabel": "Invoice biaya",
+  "rentalPayExpiry": "Bayar dalam 15 menit, atau order batal otomatis.",
+  "rentalPaying": "Mengirim pembayaran…",
+  "rentalPayFailed": "Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.",
+  "rentalCopyInvoice": "Salin Invoice",
+  "rentalInvoiceCopied": "Invoice disalin",
+  "rentalWaitPayment": "Pembayaran dikirim — menunggu mesin mengonfirmasi…",
+  "rentalPaid": "Pembayaran diterima — mesin membuka channel…",
+  "rentalOpening": "Channel sedang dibuka…",
+  "rentalActive": "Channel sewa aktif",
+  "rentalCanReceive": "Bisa terima sampai sekitar {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "Sisa {days} hari {hours} jam",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "Sisa {hours} jam {minutes} mnt",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "Sisa {minutes} mnt",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Masa sewa habis",
+  "rentalExpiresOn": "Berakhir {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Sewa {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Masa sewa habis — channel sedang ditutup…",
+  "rentalDone": "Sewa selesai — channel sudah ditutup.",
+  "rentalFailed": "Order dibatalkan — biaya tidak dibayar tepat waktu.",
+  "rentalNewOrder": "Buat Order Baru",
+  "rentalDoneButton": "Selesai",
+  "rentalLoadFailed": "Tidak bisa memuat paket — periksa internet lalu coba lagi.",
+  "rentalRetry": "Coba Lagi",
+  "rentalTrackTitle": "Order lama tidak tampil? Lacak dengan ID order.",
+  "rentalTrackHint": "ID order, mis. sewa-…",
+  "rentalTrackButton": "Lacak",
+  "rentalTrackFound": "Order ditemukan — ditambahkan ke daftar sewa.",
+  "rentalTrackNotFound": "Order tidak ditemukan — periksa lagi ID ordernya.",
+  "rentalTooManyOrders": "Terlalu banyak order aktif untuk dompet ini (maks 3).",
+  "rentalNoTreasury": "Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.",
+  "rentalCtrlError": "Mesin sewa sedang bermasalah — coba lagi sebentar lagi.",
+  "rentalOrderFailed": "Gagal membuat order sewa.",
+  "rentalNodeNotReady": "Dompet belum berjalan — buka dompet dulu.",
+  "rentalPollFailed": "Tidak bisa memuat status terbaru — mencoba lagi…",
+  "profileNodeId": "ID Node Dompet",
+  "profileNodeIdSubtitle": "Dipakai untuk sewa channel & sambung manual antar-HP.",
+  "profileNodeNotReady": "Dompet belum berjalan — ID node muncul sesudah dompet jalan.",
   "home": "Beranda",
   "history": "Riwayat",
   "profile": "Profil",
@@ -64,6 +271,7 @@
   "txTime": "Waktu",
   "txPaymentId": "ID Pembayaran",
   "txPaymentHash": "Hash Pembayaran",
+  "txNote": "Catatan",
   "txSucceeded": "Berhasil",
   "txExpiredBadge": "Kedaluwarsa",
   "txInvoiceExpiredNote": "Invoice ini sudah kedaluwarsa dan tidak bisa dibayar lagi. Buat invoice baru untuk menerima pembayaran.",
@@ -109,6 +317,8 @@
       }
     }
   },
+  "receiveNoteLabel": "Catatan (opsional)",
+  "receiveNoteHint": "cth. SPP November",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
   "receiveJitMinimumNote": "Untuk penerimaan pertama (sekaligus membuatkan jalur penerimaanmu), jumlah terkecilnya 1.000 nusan. Setelah jalurmu jadi, kamu bisa menerima berapa pun, termasuk di bawah 1.000 nusan.",
   "receiveTitle": "Terima NUX",
@@ -130,9 +340,11 @@
   "shareInvoiceHint": "Bagikan invoice ini ke pengirim. Channel akan dibuka otomatis saat pembayaran diterima.",
   "staticCodeTitle": "Kode Bayar Statis",
   "staticCodeHint": "Kode ini bisa dipakai berulang kali tanpa kedaluwarsa — bagikan sekali, pembayar menentukan jumlahnya setiap kali membayar.",
+  "staticCodeInactive": "Kode statis belum aktif. Terima satu pembayaran lewat invoice terlebih dahulu — sesudah jalur pertama terbentuk, kode ini aktif dengan sendirinya.",
   "staticCodeCopied": "Kode bayar disalin",
   "staticCodeNeedsConnection": "Kode bayar dibuat begitu dompet tersambung. Periksa koneksimu, lalu coba lagi.",
   "staticCodeFailed": "Gagal membuat kode bayar. Coba lagi.",
+  "staticCodeOfflineNote": "Kode Bayar Statis tidak bisa dipakai tanpa internet — terima lewat invoice di atas.",
   "staticOfferDescription": "Kode bayar ELNUX",
   "confirmPayOfferTitle": "Bayar kode bayar ini?",
   "sendOfferAmountLine": "Nominal: {amount}",
@@ -162,6 +374,14 @@
       }
     }
   },
+  "sendableLineDirect": "Bisa dikirim via jalur langsung: {amount}",
+  "@sendableLineDirect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sendInsufficientBalance": "Saldo tidak cukup untuk membayar invoice ini.",
   "sendReserveNote": "Jumlah ini belum bisa dikirim. Dari saldomu, {reserve} selalu disisakan sebagai cadangan pengaman jalur — tetap milikmu, bukan potongan, dan kembali utuh bila jalur ditutup. Yang bisa dikirim saat ini: {sendable}.",
   "@sendReserveNote": {
@@ -175,6 +395,26 @@
     }
   },
   "sendZeroSendableHint": "Terima kiriman terlebih dahulu supaya saldomu melewati cadangan — sesudah itu kamu bisa mengirim lagi.",
+  "sendOfflinePeerLimit": "Jumlah ini melebihi yang bisa dikirim ke perangkat yang tertaut. Batasnya sekarang {amount}.",
+  "@sendOfflinePeerLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendOfflinePeerLimitReserve": "Dari {balance} di jalur ini, {reserve} disisakan sebagai cadangan pengaman — tetap milikmu, kembali bila jalur ditutup.",
+  "@sendOfflinePeerLimitReserve": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "reserve": {
+        "type": "String"
+      }
+    }
+  },
+  "sendOfflineRouteFailed": "Jalur ke perangkat yang tertaut tidak bisa membawa jumlah ini. Coba jumlah yang lebih kecil.",
   "backToHome": "Kembali ke Beranda",
   "paste": "Tempel",
   "scanQr": "Pindai QR",
@@ -289,14 +529,40 @@
   "communityWebsiteLabel": "Website",
   "communityTelegramGroup": "Grup Telegram",
   "communityOpenFailed": "Tidak dapat membuka tautan.",
-  "storeMode": "Mode Toko",
+  "storeMode": "Tokow",
   "storeModeSubtitle": "Kasir toko — penjualan rupiah & program poin nusan",
+  "storeLicenseTitle": "Tokow — Sekali Bayar",
+  "storeLicensePrice": "Rp300.000 sekali bayar, seumur hidup",
+  "storeLicensePackageTitle": "Yang didapat",
+  "storeLicensePackage1": "Update lifetime",
+  "storeLicensePackage2": "Free request fitur bila memungkinkan",
+  "storeLicensePackage3": "Konsultasi gratis penerapan di toko",
+  "storeLicenseNodeTitle": "ID Dompet (node id)",
+  "storeLicenseNodeCopy": "Salin",
+  "storeLicenseNodeCopied": "ID dompet disalin",
+  "storeLicenseNodeMissing": "Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.",
+  "storeLicenseCodeLabel": "Kode lisensi",
+  "storeLicenseCodeHint": "Tempel kode dari TIM di sini",
+  "storeLicenseActivate": "Aktifkan",
+  "storeLicenseValid": "Lisensi aktif — Tokow terbuka.",
+  "storeLicenseOpenStore": "Buka Tokow",
+  "storeLicenseFormatError": "Format kode salah — periksa lagi tempelanmu.",
+  "storeLicenseMismatch": "Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.",
+  "storeLicenseNoKey": "Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.",
+  "storeLicenseHowTitle": "Cara beli",
+  "storeLicenseHowBody": "1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.",
+  "storeLicensePlaySoon": "Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.",
+  "storeLicenseFreeProducts": "Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.",
+  "storeLicenseFreeReports": "Laporan ini hanya untuk Tokow berbayar.",
+  "storeLicenseFreeReceipt": "Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.",
+  "storeLicenseFreeUsers": "Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.",
+  "storeLicenseUnlockNow": "Buka Kunci Tokow",
   "storeIdleHint": "Susun pesanan, lalu selesaikan pembayaran dalam rupiah. Poin nusan diperoleh pelanggan sesudah penjualan lunas.",
   "storeFreeAmountLabel": "Nominal Bebas (Rp)",
   "storeAddFreeItem": "Tambah Item Bebas",
   "storeFreeItem": "Item Bebas",
   "storeFreeTitleLabel": "Nama Item (opsional)",
-  "storeSearchHint": "Cari nama atau kode produk…",
+  "storeSearchHint": "Cari produk…",
   "storeSearchNoResults": "Tidak ada produk yang cocok dengan pencarian.",
   "storeRemoveLineTitle": "Hapus dari Pesanan?",
   "storeRemoveLineMessage": "Hapus {name} dari pesanan?",
@@ -310,10 +576,10 @@
   "storeRemoveLineConfirm": "Hapus",
   "storeAddNote": "Tambah Catatan",
   "storeLineNoteTitle": "Catatan Item",
-  "storeNoteWord": "Catatan",
+  "storeNoteWord": "Cat.",
   "storeClearNote": "Hapus Catatan",
   "storeSaveNote": "Simpan",
-  "storeHoldOrder": "Tahan Pesanan",
+  "storeHoldOrder": "Tahan",
   "storeHeldSaved": "Pesanan ditahan — bisa dilanjutkan kapan saja dari daftar Ditahan.",
   "storeHeldTitle": "Pesanan Ditahan",
   "storeHeldBadge": "Ditahan ({count})",
@@ -341,6 +607,12 @@
   },
   "storeHeldResumeBlocked": "Pesanan berjalan belum kosong — tahan atau selesaikan dulu pesanan yang sedang disusun.",
   "storeHeldResumed": "Pesanan ditahan dilanjutkan.",
+  "storeExitHoldTitle": "Pesanan Belum Selesai",
+  "storeExitHoldBody": "Pesanan yang sedang disusun belum selesai. Bila keluar sekarang, pesanan ini ditahan otomatis dan bisa dilanjutkan kapan saja dari daftar Ditahan.",
+  "storeExitStay": "Tetap di Sini",
+  "storeExitHoldLeave": "Tahan & Keluar",
+  "storeExitHoldFailed": "Pesanan gagal ditahan — tetap di layar ini supaya pesanan tidak hilang.",
+  "storeDraftRestored": "Draf pesanan terakhir dipulihkan — lanjutkan dari tempat terakhir.",
   "storeDeleteHeldTitle": "Hapus Pesanan Ditahan?",
   "storeDeleteHeldMessage": "Hapus pesanan ditahan {summary}? Tindakan ini tidak bisa dibatalkan.",
   "@storeDeleteHeldMessage": {
@@ -402,9 +674,13 @@
   "storeCatalogTitle": "Katalog Produk",
   "storeManageCatalog": "Kelola",
   "storeCatalogEmpty": "Katalog masih kosong — tambahkan produk pertama lewat tombol Kelola.",
+  "storeCategoryAll": "Semua",
   "storeCodeNotRegistered": "Kode ini belum terdaftar di katalog.",
   "storeRegisterNow": "Daftarkan Sekarang",
   "storeProductCode": "Kode Produk",
+  "storeProductCodeHint": "Terisi otomatis — boleh diganti dengan barcode produk.",
+  "storeProductCodeLocked": "Kode tidak bisa diubah setelah produk dibuat.",
+  "storeProductCodeDuplicate": "Kode produk ini sudah dipakai produk lain.",
   "storeProductName": "Nama Produk",
   "storeProductPrice": "Harga (Rp)",
   "storeProductDiscount": "Diskon Bawaan (opsional)",
@@ -430,7 +706,7 @@
   "storeProductCategory": "Kategori (opsional)",
   "storeShiftTitle": "Shift Kasir",
   "storeShiftNotOpen": "Shift Belum Dibuka",
-  "storeShiftOpenHint": "Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.",
+  "storeShiftOpenHint": "Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.",
   "storeShiftOpen": "Buka Shift",
   "storeShiftClose": "Tutup Shift",
   "storeShiftOpenedAt": "Dibuka {time}",
@@ -464,6 +740,132 @@
   "storeLater": "Nanti",
   "storeViewReport": "Lihat Laporan",
   "storeSalesReport": "Laporan Penjualan",
+  "storeReportsTitle": "Daftar Laporan",
+  "storeExportPdf": "Ekspor PDF",
+  "storeReportPaymentsTitle": "Laporan Pembayaran",
+  "storeReportPaymentsSubtitle": "Penerimaan per tanggal, dirinci per shift.",
+  "storePaymentReportBreakdown": "Rincian per Shift",
+  "storeReportPointsUsed": "Poin terpakai: {points} poin (−{amount})",
+  "@storeReportPointsUsed": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storePaymentReportInvoices": "{count} nota",
+  "@storePaymentReportInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storePaymentReportTotalLine": "Total {count} nota • Rp{amount}",
+  "@storePaymentReportTotalLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeReportProductSalesTitle": "Laporan Penjualan Produk",
+  "storeReportProductSalesSubtitle": "Semua penjualan per produk pada periode terpilih.",
+  "storeProductSalesGross": "Bruto",
+  "storeReportBestsellersTitle": "Produk Terlaris",
+  "storeReportBestsellersSubtitle": "Urutan produk dari yang paling banyak terjual.",
+  "storeBestsellersEmpty": "Belum ada penjualan pada periode ini.",
+  "storePeriod7Days": "7 Hari Terakhir",
+  "storePeriod30Days": "30 Hari Terakhir",
+  "storePeriodAll": "Semua",
+  "storePeriodCustom": "Pilih Tanggal",
+  "storeBestsellersSoldQty": "Terjual {qty}",
+  "@storeBestsellersSoldQty": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "storeBestsellersTotalLine": "Total terjual {qty} • Rp{amount}",
+  "@storeBestsellersTotalLine": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeSalesHistory": "Riwayat Penjualan",
+  "storeSalesHistoryEmpty": "Belum ada penjualan yang tercatat.",
+  "storeSaleDetailTitle": "Detail Penjualan",
+  "storeSalePaymentLabel": "Pembayaran",
+  "storeSaleReceiptUnavailable": "Struk tidak tersedia untuk record ini.",
+  "storeReprintReceipt": "Cetak Ulang",
+  "storePreviewShareReceipt": "Pratinjau & Bagikan",
+  "storeOperatorLoginTitle": "Login Operator",
+  "storeOperatorSetupTitle": "Buat Akun Owner",
+  "storeOperatorSetupBody": "Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.",
+  "storeOperatorNameLabel": "Nama Operator",
+  "storeOperatorPinLabel": "PIN (6 digit)",
+  "storeOperatorPinConfirmLabel": "Ulangi PIN",
+  "storeOperatorPinMismatch": "PIN tidak sama.",
+  "storeOperatorPinInvalid": "PIN harus 6 digit angka.",
+  "storeOperatorNameRequired": "Nama operator wajib diisi.",
+  "storeOperatorLoginButton": "Masuk",
+  "storeOperatorWrongPin": "PIN salah.",
+  "storeOperatorSwitch": "Ganti Operator",
+  "storeOperatorRoleOwner": "Owner",
+  "storeOperatorRoleCashier": "Kasir",
+  "storeAdminPinTitle": "PIN Admin",
+  "storeAdminPinBody": "Aksi ini butuh persetujuan owner. Minta owner memasukkan PIN-nya.",
+  "storeAdminApproved": "Persetujuan admin diterima.",
+  "storeVoidSaleButton": "VOID Penjualan",
+  "storeVoidSaleTitle": "VOID Penjualan Lunas?",
+  "storeVoidSaleBody": "Penjualan ditandai VOID: hilang dari total laporan dan jurnal poin dibalikkan. Record asal tetap tersimpan bertanda VOID. Tindakan ini tidak bisa dibatalkan.",
+  "storeVoidReasonLabel": "Alasan VOID (wajib)",
+  "storeVoidDone": "Penjualan ditandai VOID.",
+  "storeOperatorsTitle": "Kelola Operator",
+  "storeOperatorLastOwner": "Tidak bisa menonaktifkan owner aktif terakhir.",
+  "storeOperatorAdd": "Tambah Operator",
+  "storeOperatorRoleLabel": "Peran",
+  "storeOperatorDeactivate": "Nonaktifkan",
+  "storeOperatorActivate": "Aktifkan",
+  "storeOperatorResetPin": "Ganti PIN",
+  "storeOperatorInactiveBadge": "Nonaktif",
+  "storeAuditTitle": "Log Aktivitas",
+  "storeAuditEmpty": "Belum ada aktivitas tercatat.",
+  "storeSettingsAdminSection": "Operator & Keamanan",
+  "storeSettingsDiscountThresholdLabel": "Ambang diskon kasir (%)",
+  "storeSettingsDiscountThresholdHint": "Diskon manual di atas ambang ini wajib disetujui PIN admin.",
+  "storeCustomerTitle": "Pelanggan",
+  "storeCustomerChoose": "Pilih Pelanggan",
+  "storeCustomerAdd": "Tambah Pelanggan",
+  "storeCustomerNameLabel": "Nama Pelanggan",
+  "storeCustomerOfferLabel": "Kode Bayar Statis (Bolt12)",
+  "storeCustomerScan": "Pindai",
+  "storeCustomerInvalidOffer": "Kode bayar tidak sah — harus offer Bolt12 (lno1…).",
+  "storeCustomerEmpty": "Belum ada pelanggan tersimpan.",
+  "storeCustomerEdit": "Ubah",
+  "storeCustomerDelete": "Hapus",
+  "storeCustomerManage": "Kelola Pelanggan",
+  "storeAuditLogin": "Login",
+  "storeAuditLogout": "Keluar",
+  "storeAuditOperatorCreated": "Operator dibuat",
+  "storeAuditOperatorUpdated": "Operator diubah",
+  "storeAuditPinChanged": "PIN diganti",
+  "storeAuditShiftOpen": "Buka shift",
+  "storeAuditShiftClose": "Tutup shift",
+  "storeAuditAdminOverride": "Override admin",
+  "storeAuditSaleVoid": "VOID penjualan",
   "storeReportCurrentShift": "Shift Berjalan",
   "storeReportByDate": "Per Tanggal",
   "storeReportPastShifts": "Shift Lampau",
@@ -505,7 +907,7 @@
   "storeAddProduct": "Tambah Produk",
   "storeEditProduct": "Ubah Produk",
   "storeNoDiscount": "Tanpa Diskon",
-  "storeCheckout": "Selesaikan Pembayaran",
+  "storeCheckout": "Selesai",
   "storePayTitle": "Penyelesaian Pembayaran",
   "storePayTotalLabel": "Total Belanja",
   "storeCash": "Tunai",
@@ -530,10 +932,34 @@
   "storeVoidConfirmTitle": "Batalkan Pesanan Ini?",
   "storeVoidConfirmBody": "Pesanan dibatalkan dan dicatat sebagai VOID di laporan. Tindakan ini tidak bisa dibatalkan.",
   "storeVoidRecorded": "Pesanan dibatalkan — tercatat sebagai VOID.",
-  "storeCancelBlockedRedeem": "Penukaran poin sudah terverifikasi — pesanan tidak bisa dibatalkan; selesaikan pembayarannya.",
   "storeRedeemTitle": "Tukar Poin Nusan",
-  "storeRedeemHint": "Pelanggan menukar poin nusan sebagai potongan belanja. Masukkan jumlah poin, buat kode penukaran, dan minta pelanggan membayarnya dari aplikasi ELNUX miliknya. Potongan berlaku sesudah pembayaran poin terverifikasi.",
+  "storeRedeemHint": "Penukaran dibaca dari catatan penerbitan poin toko ini — pelanggan tidak membayar apa pun. Minta pelanggan menunjukkan offer Bolt12 dari aplikasi ELNUX miliknya, pindai, lalu terapkan potongan sampai sebesar poin yang tercatat untuknya.",
+  "storeRedeemScanOffer": "Pindai Offer Pelanggan",
+  "storeRedeemBalance": "Poin tercatat untuk pelanggan ini: {balance} poin.",
+  "@storeRedeemBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "storeRedeemNoBalance": "Belum ada poin tercatat untuk offer ini di toko ini — penukaran belum bisa dilakukan.",
+  "storeRedeemNeedOffer": "Penukaran memakai offer Bolt12 pelanggan. Kode ini bukan offer — minta pelanggan membuka offer-nya di ELNUX lalu pindai ulang.",
   "storeRedeemPointsLabel": "Jumlah Poin",
+  "storeRedeemApply": "Terapkan Potongan",
+  "storeRedeemApplied": "Penukaran tercatat: {points} poin = potongan Rp{amount}.",
+  "@storeRedeemApplied": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeRedeemUndo": "Urungkan Penukaran",
+  "storeRedeemScanAgain": "Pindai Ulang",
   "storeRedeemMaxNote": "Maksimal {max} poin untuk belanja ini.",
   "@storeRedeemMaxNote": {
     "placeholders": {
@@ -550,26 +976,6 @@
       }
     }
   },
-  "storeRedeemCreate": "Buat Kode Tukar",
-  "storeRedeemWaiting": "Menunggu pembayaran poin dari pelanggan…",
-  "storeRedeemCopied": "Kode penukaran disalin",
-  "storeRedeemVerified": "Penukaran terverifikasi: {points} poin = potongan Rp{amount}.",
-  "@storeRedeemVerified": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "storeRedeemFailed": "Penukaran poin gagal atau kedaluwarsa — tidak ada potongan. Pesanan tetap bisa dibayar rupiah.",
-  "storeRedeemCancel": "Batalkan Penukaran",
-  "storeRedeemCancelWarn": "Kode penukaran ini dibatalkan. Bila pelanggan terlanjur membayar sesudah ini, poinnya tetap masuk ke dompet toko tetapi potongan tidak berlaku — selesaikan belanja ini dalam rupiah penuh.",
-  "storeRedeemLeaveBody": "Penukaran poin masih berjalan. Meninggalkan halaman ini membatalkan penukaran — pesanan kembali ke kasir tanpa potongan poin.",
-  "storeRedeemDesc": "Penukaran poin nusan",
-  "storeRedeemMinChannel": "Jumlah poin ini di bawah minimum pembuatan jalur terima baru (1.000 poin). Naikkan jumlah poin, atau lewati penukaran kali ini.",
   "storeRedeemInvalidPoints": "Jumlah poin tidak sah atau melebihi potongan yang mungkin untuk belanja ini.",
   "storeSaleCompleted": "Penjualan Selesai",
   "storePointsEarnedLine": "Poin nusan diperoleh: {points} poin",
@@ -587,6 +993,7 @@
   "storeIssueAmountMismatch": "Nominal kode tidak sama dengan poin yang harus diterbitkan — minta pelanggan membuat kode sejumlah poin yang diperoleh.",
   "storeIssueFailed": "Penerbitan poin gagal — poin tetap tertunda dan bisa diterbitkan dari daftar Poin Tertunda.",
   "storeIssueStillPending": "Pembayaran poin masih berjalan — statusnya tetap tertunda; cek lagi dari daftar Poin Tertunda.",
+  "storeIssueInvoiceNote": "Poin terbit ke invoice sekali pakai — poin seperti ini tidak tercatat di jurnal toko. Agar bisa ditukar pada kunjungan berikutnya, terbitkan ke offer Bolt12 pelanggan.",
   "storeDoneButton": "Selesai",
   "storePendingBadge": "Poin Tertunda ({count})",
   "@storePendingBadge": {
@@ -652,7 +1059,7 @@
       }
     }
   },
-  "storeReceiptPointsRule": "1 poin nusan = potongan Rp{rate} (ketentuan toko)",
+  "storeReceiptPointsRule": "1 nusan = pot. Rp{rate}",
   "@storeReceiptPointsRule": {
     "placeholders": {
       "rate": {
@@ -663,13 +1070,48 @@
   "storeReceiptPromo": "Tanpa pembayaran (promosi)",
   "storeReceiptCustomer": "Pelanggan",
   "storeReceiptDate": "Tanggal",
-  "storeReceiptBillNo": "No. Bill",
-  "storeReceiptTokenNo": "No. Token",
+  "storeReceiptBillNo": "Bill",
+  "storeReceiptTokenNo": "Tag/Outlet",
   "storeReceiptItemHeader": "Item",
   "storeReceiptAmountHeader": "Jumlah",
   "storeReceiptOrderDiscount": "Diskon Order",
-  "storeReceiptGrandTotal": "TOTAL BAYAR",
-  "storeReceiptPointsDiscountLabel": "Diskon poin nusan ({points} poin)",
+  "storeReceiptLineDiscount": "Diskon Item",
+  "storeReceiptGrandTotal": "Bayar",
+  "storeReceiptReprintBanner": "*** REPRINT ***",
+  "storeReceiptReprintLabel": "Reprint",
+  "storeReceiptCashier": "Kasir",
+  "storePayAmountLabel": "Jumlah",
+  "storeAddPayMethod": "Tambah Metode Bayar",
+  "storeNonCashOverNote": "Metode non-tunai tidak boleh melebihi sisa tagihan.",
+  "storeMethodSplit": "Gabungan",
+  "storeFilterToday": "Hari Ini",
+  "storeFilterYesterday": "Kemarin",
+  "storeFilterCurrentShift": "Sesi Ini",
+  "storeReportIncome": "Income",
+  "storeReportOpeningFloat": "Modal",
+  "storeReportCashPosition": "Posisi Tunai",
+  "storeReportHeldInfo": "Order Ditahan",
+  "storeReportHeldTotal": "Total Order Ditahan",
+  "storeOpeningFloatTitle": "Modal Awal Shift",
+  "storeOpeningFloatHint": "Uang tunai di laci saat shift dibuka (untuk kembalian). Boleh Rp0 — hanya pembayaran tunai yang menambah posisi laci; metode non-tunai tidak memengaruhinya.",
+  "storeOpeningFloatLabel": "Modal di Laci",
+  "storePayMethodsTitle": "Metode Bayar Non-Tunai",
+  "storePayMethodsHint": "Metode yang ditawarkan pada dropdown halaman pembayaran (Tunai selalu tersedia). Ketuk × untuk menghapus.",
+  "storePayMethodNameLabel": "Nama Metode Baru",
+  "storePayMethodAdd": "Tambah",
+  "storeTelegramTitle": "Kirim Laporan via Telegram",
+  "storeTelegramHint": "Laporan shift terkirim otomatis ke Telegram saat shift ditutup — langsung dari aplikasi, tanpa server perantara. Buat bot lewat @BotFather, isi token botnya dan ID chat tujuan di bawah.",
+  "storeTelegramTokenLabel": "Token Bot Telegram",
+  "storeTelegramTokenHint": "123456789:AA…",
+  "storeTelegramChatLabel": "ID Chat Tujuan",
+  "storeTelegramChatHint": "cth. -1001234567890",
+  "storeTelegramChatHelper": "ID numerik chat atau grup tujuan laporan.",
+  "storeTelegramSent": "Laporan shift terkirim ke Telegram.",
+  "storeTelegramFailed": "Laporan Telegram gagal terkirim — periksa koneksi & pengaturannya.",
+  "staticCodeLabelTitle": "Label Kode Bayar",
+  "staticCodeLabelEdit": "Ubah Label",
+  "staticCodeLabelHint": "Label ini tertulis di dalam kode bayar dan dilihat pembayar. Mengganti label membuat kode bayar BARU — bagikan ulang kode yang baru. Kosongkan untuk kembali ke label bawaan.",
+  "storeReceiptPointsDiscountLabel": "Pot. ({points} nusan)",
   "@storeReceiptPointsDiscountLabel": {
     "placeholders": {
       "points": {
@@ -677,17 +1119,39 @@
       }
     }
   },
-  "storeReceiptFooterDefault": "Terima kasih & silakan berkunjung kembali",
+  "storeReceiptFooterDefault": "Terima Kasih\nSilakan berkunjung kembali",
   "storeShareReceipt": "Bagikan Struk",
   "storeReceiptPreviewTitle": "Struk",
   "storeShareReceiptFailed": "Tidak dapat membuat gambar struk.",
   "storeCustomerNameLabel": "Nama Pelanggan (opsional)",
   "storeSettingsAddress": "Alamat Toko (baris kop struk)",
-  "storeSettingsShowToken": "Tampilkan Nomor Token di Struk",
-  "storeSettingsShowTokenHint": "Nomor antrean harian pada struk; mulai dari 1 setiap hari.",
+  "storeSettingsCity": "Kota Toko (baris kop struk)",
+  "storeSettingsShowToken": "Tampilkan Nomor Tag di Struk",
+  "storeSettingsShowTokenHint": "Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.",
+  "storeSettingsTaxTitle": "Pajak Penjualan",
+  "storeSettingsTaxEnabled": "Pajak Aktif (bawaan tiap nota)",
+  "storeSettingsTaxHint": "Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.",
+  "storeSettingsTaxRate": "Tarif Pajak",
+  "storeTaxSwitchLabel": "Pajak ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Pajak ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Teks Penutup Struk",
-  "storeSettingsFooterTextHint": "Kosongkan untuk teks bawaan bahasa aplikasi.",
-  "storeSettingsTitle": "Pengaturan Toko",
+  "storeSettingsFooterTextHint": "cth. Sampai jumpa lagi!",
+  "storeSettingsFooterTextHelper": "Kosongkan untuk teks bawaan bahasa aplikasi.",
+  "storeSettingsTitle": "Pengaturan",
   "storeSettingsStoreName": "Nama Toko",
   "storeSettingsPointsEnabled": "Program Poin Nusan Aktif",
   "storeSettingsPointsHint": "Poin adalah bonus promosi dari belanja rupiah — bukan alat pembayaran. Poin hanya ditukar sebagai potongan belanja di toko ini.",
@@ -721,7 +1185,7 @@
   "storeRulesP6": "Untuk menerima dan menukar poin, pelanggan memakai aplikasi ELNUX miliknya sendiri.",
   "storeRulesP7": "Saat pertama kali menerima poin, dompet pelanggan mungkin dikenai biaya pembuatan jalur penerimaan sebesar 0,5% dari jumlah yang diterima (ketentuan jaringan, sekali saja saat jalur dibuat).",
   "storeRulesFooter": "Ketentuan ini mengikuti pedoman program poin toko. Simpan struk belanja sebagai bukti perolehan dan penukaran poin.",
-  "storeMigrationTitle": "Mode Toko Diperbarui",
+  "storeMigrationTitle": "Tokow Diperbarui",
   "storeMigrationShiftClosed": "Shift lama (harga nusan) yang masih terbuka sudah ditutup dan ditandai sebagai data lama. Penjualan mulai sekarang dicatat dalam rupiah.",
   "storeMigrationHeldDropped": "{count} pesanan ditahan versi lama (harga nusan) gugur dan tidak diteruskan.",
   "@storeMigrationHeldDropped": {
@@ -738,5 +1202,399 @@
   "storeReportPointsDiscount": "Diskon Poin",
   "storeReportPointsIssued": "Poin Diterbitkan",
   "storeReportPointsPending": "Poin Tertunda",
-  "storeReportPointsRedeemed": "Poin Ditukar"
+  "storeReportPointsRedeemed": "Poin Ditukar",
+  "offlineSpike": "Uji Offline Lightning",
+  "offlineSpikeSubtitle": "Sambung dua HP lewat Bluetooth (eksperimental)",
+  "offlineModeTitle": "Mode Offline",
+  "offlineModeOff": "Bayar tanpa internet dengan perangkat di dekatmu",
+  "offlineModeSearching": "Mencari perangkat di dekat…",
+  "offlineModeConnect": "Sambungkan",
+  "offlineModeConnected": "Terhubung",
+  "offlineModeConnectedTo": "Terhubung ke {name}",
+  "@offlineModeConnectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeMyCode": "Kode perangkat saya",
+  "offlineModeNoPath": "Jalur pembayaran belum ada",
+  "offlineModeReady": "Jalur siap — bisa bayar tanpa internet",
+  "offlineModeCanSendUpTo": "Bisa kirim sampai {amount}",
+  "@offlineModeCanSendUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeEndSession": "Akhiri Sesi",
+  "offlineModeStartFailed": "Mode Offline gagal dimulai. Coba lagi.",
+  "offlineModeConnectFailed": "Tidak bisa tersambung ke perangkat ini. Dekatkan kedua HP, lalu coba lagi.",
+  "offlineModeStartFailedPermission": "Izinkan Bluetooth dan Lokasi untuk ELNUX",
+  "offlineModeStartFailedLocation": "Nyalakan Lokasi untuk memakai Mode Offline",
+  "offlineModeStartFailedBluetooth": "Nyalakan Bluetooth untuk memakai Mode Offline",
+  "offlineModeStartFailedUnknown": "Mode Offline gagal dimulai. Pastikan Bluetooth dan Lokasi menyala, lalu coba lagi.",
+  "offlineModeMakePath": "Buat Jalur Pembayaran",
+  "offlineModePreparing": "Jalur sedang disiapkan…",
+  "offlineModePreparingConfirmations": "Konfirmasi {done}/{required}",
+  "@offlineModePreparingConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineModePreparingOfRequired": "dari {required} konfirmasi dibutuhkan",
+  "@offlineModePreparingOfRequired": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineModePreparingValue": "Nilai jalur: {amount}",
+  "@offlineModePreparingValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePreparingFee": "Biaya jaringan: {amount}",
+  "@offlineModePreparingFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeWaitingFirst": "Menunggu konfirmasi pertama…",
+  "offlineModeWaitingConfirmations": "Menunggu konfirmasi…",
+  "offlineModeWaitingFirstNote": "Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.",
+  "offlineModeReadyUnlinked": "Jalur siap — sambungkan lagi ke {name} untuk membayar",
+  "@offlineModeReadyUnlinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePathNeedsInternet": "Jalur baru butuh internet sekali saat disiapkan — pembayaran lewat jalur yang sudah siap tetap bisa",
+  "offlineModeAmountTitle": "Buat Jalur Pembayaran",
+  "offlineModeAmountDefaultNote": "Nominal bawaan",
+  "offlineModeAmountOther": "Nominal lain",
+  "offlineModeAmountHint": "cth. {example}",
+  "@offlineModeAmountHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountHelper": "Minimal {amount}, bernilai nusan bulat.",
+  "@offlineModeAmountHelper": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeOnchainBalance": "Saldo on-chain-mu: {amount}",
+  "@offlineModeOnchainBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountTooSmall": "Minimal {amount} untuk satu jalur.",
+  "@offlineModeAmountTooSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountInvalid": "Tulis jumlah {unit} yang sah.",
+  "@offlineModeAmountInvalid": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeAmountContinue": "Lanjut",
+  "offlineModeConfirmTitle": "Buat jalur ke {name}?",
+  "@offlineModeConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeConfirmAmount": "Jumlah jalur",
+  "offlineModeConfirmFeeEstimate": "Biaya jaringan (perkiraan)",
+  "offlineModeConfirmFeeUnknown": "dihitung saat pengiriman",
+  "offlineModeConfirmFeeWord": "biaya jaringan",
+  "offlineModeConfirmTotal": "Total dari dompet on-chain",
+  "offlineModeConfirmDirection": "{amount} dari dompet on-chain-mu pindah ke jalur ini — kamulah yang bisa mengirim lewat jalur ini.",
+  "@offlineModeConfirmDirection": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeConfirmWait": "Jalur siap dipakai setelah 6 konfirmasi jaringan. Kamu akan diberi tahu saat sudah siap.",
+  "offlineModeConfirmCreate": "Buat Jalur",
+  "offlineModeNoBalanceTitle": "Saldo on-chain belum cukup",
+  "offlineModeNoBalanceBody": "Membuat jalur {amount} butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang {balance}. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuat jalur.",
+  "@offlineModeNoBalanceBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModeNoBalanceDeposit": "Isi Dompet On-chain",
+  "offlineModeNoBalanceLater": "Nanti saja",
+  "offlineModeOpenFailedPeer": "Perangkat terputus saat membuat jalur. Dekatkan kedua HP, sambungkan lagi, lalu coba lagi.",
+  "offlineModeOpenFailedGeneric": "Membuat jalur gagal. Coba lagi.",
+  "offlineModeOpenFailedNotReady": "Dompet belum siap. Coba lagi sebentar.",
+  "offlineModePathReadyTitle": "Jalur ke {name} sudah siap",
+  "@offlineModePathReadyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineModePathReadyBody": "Kamu bisa membayar tanpa internet sekarang.",
+  "offlineModeNotifyPermissionNote": "Nyalakan izin notifikasi supaya kamu diberi tahu saat jalur siap.",
+  "offlineIntro": "Uji tahap 2: dua node ELNUX tersambung sebagai peer lewat jembatan Bluetooth, membuka channel langsung, lalu membayar Lightning saat kedua HP offline. Buka channel-nya saat kedua HP berdampingan dan pendana (HP yang membuka) sedang online; pembayaran offline memakai channel yang sudah siap. Nyalakan Bluetooth dan layanan Lokasi di kedua HP sebelum mulai.",
+  "offlineOwnNodeId": "ID Node HP Ini",
+  "offlineNodeNotRunning": "Node belum berjalan",
+  "offlineCopy": "Salin",
+  "offlineCopied": "ID node tersalin",
+  "offlineChooseRole": "Peran HP Ini",
+  "offlineRoleHost": "Host (menunggu tamu)",
+  "offlineRoleGuest": "Tamu (mencari host)",
+  "offlineRoleCombined": "Mode Gabung (uji, tanpa peran)",
+  "offlineStop": "Berhenti",
+  "offlineDiscoveredHosts": "Host Ditemukan",
+  "offlineDiscoveredDevices": "Perangkat Ditemukan",
+  "offlineHelloPeer": "ID node peer (dari HELLO)",
+  "offlineConnect": "Sambung",
+  "offlineHostNodeIdLabel": "ID Node Host",
+  "offlineHostNodeIdHint": "Tempel ID node dari HP host",
+  "offlineConnectNode": "Sambungkan Node Lightning",
+  "offlineScan": "Pindai QR",
+  "offlinePeersTitle": "Peer Lightning",
+  "offlinePeerConnected": "Terhubung",
+  "offlinePeerDisconnected": "Putus",
+  "offlineNoPeers": "Belum ada peer.",
+  "offlineChannelTitle": "Channel Langsung",
+  "offlineTargetPeer": "Peer tujuan",
+  "offlineNoTargetPeer": "belum dikenal",
+  "offlineOnchainAddress": "Alamat on-chain node (untuk dana channel)",
+  "offlineOnchainBalance": "Saldo on-chain siap pakai",
+  "offlineChannelAmount": "Jumlah channel (nusan)",
+  "offlineOpenChannel": "Buka Channel",
+  "offlineOpenChannelToLsp": "Buka Channel ke LSP",
+  "offlineOpenBlockedOfflineSession": "Sesi ini dimulai tanpa internet, jadi node tidak punya akses ke rantai dan siaran pendanaan channel baru tidak akan sampai ke jaringan. Mulai ulang aplikasi dengan internet untuk membuka channel.",
+  "offlineChannelPending": "Menunggu konfirmasi",
+  "offlineConfirmations": "Konfirmasi",
+  "offlineChannelReady": "Siap",
+  "offlineChannelReadyPeerDown": "Siap (peer tidak tersambung)",
+  "offlineNoDirectChannels": "Belum ada channel langsung.",
+  "offlineChannelValue": "Nilai",
+  "offlineOutbound": "Keluar",
+  "offlineInbound": "Masuk",
+  "offlinePayTestTitle": "Pembayaran Uji",
+  "offlineInvoiceAmount": "Jumlah invoice (nusan)",
+  "offlineCreateInvoice": "Buat Invoice",
+  "offlineInvoiceToPay": "Invoice yang akan dibayar",
+  "offlinePayNow": "Bayar",
+  "offlineLogTitle": "Catatan Uji",
+  "offlineStatusIdle": "Belum mulai",
+  "offlineStatusAdvertising": "Mengiklankan sebagai host…",
+  "offlineStatusDiscovering": "Mencari host…",
+  "offlineStatusConnecting": "Menyambungkan jembatan…",
+  "offlineStatusLinked": "Jembatan terhubung",
+  "offlineStatusError": "Kesalahan",
+  "channelsTitle": "Kelola Channel",
+  "channelsSubtitle": "Lihat dan tutup channel Lightning kamu",
+  "channelsEmpty": "Belum ada channel",
+  "channelsEmptyHint": "Channel pertama lahir otomatis saat kamu menerima pembayaran lewat LSP.",
+  "channelsLoadFailed": "Gagal memuat channel",
+  "channelCapacity": "Kapasitas",
+  "channelYourBalance": "Saldo kamu",
+  "channelStatusReady": "Siap",
+  "channelStatusPeerDown": "Siap (peer tidak tersambung)",
+  "channelStatusPending": "Menunggu konfirmasi",
+  "channelStatusClosing": "Menutup…",
+  "channelOpenToLsp": "Buka Channel ke LSP",
+  "channelFundingTxid": "Tx pendanaan",
+  "channelLspJit": "Via LSP — JIT",
+  "channelLspSelfFunded": "Via LSP — Self-Funded",
+  "channelDirect": "Channel Langsung",
+  "kelolaLspAmountTitle": "Buka Channel ke LSP",
+  "kelolaLspAmountDefaultNote": "Nominal bawaan",
+  "kelolaLspAmountOther": "Nominal lain",
+  "kelolaLspAmountHint": "cth. {example}",
+  "@kelolaLspAmountHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountHelper": "Minimal {amount}, bernilai nusan bulat.",
+  "@kelolaLspAmountHelper": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspOnchainBalance": "Saldo on-chain-mu: {amount}",
+  "@kelolaLspOnchainBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountTooSmall": "Minimal {amount} untuk satu channel.",
+  "@kelolaLspAmountTooSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountInvalid": "Tulis jumlah {unit} yang sah.",
+  "@kelolaLspAmountInvalid": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspAmountContinue": "Lanjut",
+  "kelolaLspConfirmTitle": "Buka channel ke LSP?",
+  "kelolaLspConfirmAmount": "Jumlah channel",
+  "kelolaLspConfirmFeeEstimate": "Biaya jaringan (perkiraan)",
+  "kelolaLspConfirmFeeUnknown": "dihitung saat pengiriman",
+  "kelolaLspConfirmFeeWord": "biaya jaringan",
+  "kelolaLspConfirmTotal": "Total dari dompet on-chain",
+  "kelolaLspConfirmDirection": "{amount} dari dompet on-chain-mu pindah ke channel ini — kamu bisa mengirim ke siapa pun lewat LSP.",
+  "@kelolaLspConfirmDirection": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspConfirmWait": "Channel siap dipakai setelah 6 konfirmasi jaringan.",
+  "kelolaLspConfirmCreate": "Buka Channel",
+  "kelolaLspNoBalanceTitle": "Saldo on-chain belum cukup",
+  "kelolaLspNoBalanceBody": "Membuka channel {amount} butuh saldo on-chain sebesar itu, ditambah sedikit biaya jaringan. Saldo on-chain-mu sekarang {balance}. Isi dulu dompet on-chain-mu, lalu kembali ke sini untuk membuka channel.",
+  "@kelolaLspNoBalanceBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspNoBalanceDeposit": "Isi Dompet On-chain",
+  "kelolaLspNoBalanceLater": "Nanti saja",
+  "kelolaLspPreparing": "Channel ke LSP sedang disiapkan…",
+  "kelolaLspPreparingConfirmations": "Konfirmasi {done}/{required}",
+  "@kelolaLspPreparingConfirmations": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "kelolaLspPreparingOfRequired": "dari {required} konfirmasi dibutuhkan",
+  "@kelolaLspPreparingOfRequired": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "kelolaLspPreparingValue": "Nilai channel: {amount}",
+  "@kelolaLspPreparingValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspPreparingFee": "Biaya jaringan: {amount}",
+  "@kelolaLspPreparingFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kelolaLspWaitingFirst": "Menunggu konfirmasi pertama…",
+  "kelolaLspWaitingConfirmations": "Menunggu konfirmasi…",
+  "kelolaLspWaitingFirstNote": "Blok baru muncul sesuai jadwal penambangan jaringan — mohon tunggu/mulailah menambang di jaringan Nusacoin secara mandiri.",
+  "kelolaLspOfflineDisabled": "Membuka channel butuh internet — sesi ini dimulai tanpa internet.",
+  "kelolaLspOpenFailedGeneric": "Buka channel ke LSP gagal. Coba lagi.",
+  "kelolaLspOpenFailedNotReady": "Dompet belum siap. Coba lagi sebentar.",
+  "closeChannelButton": "Tutup Channel",
+  "closeChannelTitle": "Tutup channel ini?",
+  "closeChannelBody": "Saldo Lightning kamu di channel ini ({amount}) akan kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi di jaringan, dikurangi biaya jaringan penutupan.",
+  "@closeChannelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeChannelLspWarning": "Channel ini adalah jalurmu ke LSP. Menutupnya menghentikan penerimaan lewat LSP — Kode Bayar Statis dan invoice yang melahirkan channel baru tidak akan bisa dibayar — sampai channel baru lahir lagi secara otomatis pada penerimaan berikutnya saat kamu online.",
+  "closeChannelDirectWarning": "Channel ini adalah jalur pembayaran offline-mu dengan perangkat di seberang. Menutupnya mengakhiri jalur itu; membukanya lagi harus melalui proses pembukaan dari awal (penambangan).",
+  "closeChannelStarted": "Penutupan kerja sama dimulai. Saldo akan masuk ke dompet on-chain setelah transaksi penutup terkonfirmasi.",
+  "closeForceTitle": "Tutup kerja sama tidak berhasil",
+  "closeForceFallback": "Lawan channel tidak bisa diajak menutup bersama saat ini.",
+  "closeForceBody": "Tutup paksa menyiarkan keadaan terakhir channel secara sepihak: dana kamu terkunci jeda pengaman 144 blok sebelum tersapu ke dompet on-chain, dan biaya on-chain-nya lebih mahal. Pakai hanya bila memang terpaksa.",
+  "closeForceUnlockEstimate": "Perkiraan terbuka: sekitar blok {height}.",
+  "@closeForceUnlockEstimate": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "closeForceDaysNote": "Di jaringan saat ini, 144 blok ≈ 10 hari.",
+  "closeForceButton": "Tutup Paksa",
+  "closeForceStarted": "Tutup paksa dimulai. Dana akan tersapu ke dompet on-chain sesudah jeda pengaman berakhir.",
+  "privacyPolicy": "Kebijakan Privasi",
+  "privacyConsentCheck": "Saya telah membaca dan menyetujui Kebijakan Privasi",
+  "privacyConsentContinue": "Lanjut",
+  "privacyScrollHint": "Gulir sampai ke bawah untuk mengaktifkan centangan",
+  "privacyLoadFailed": "Kebijakan privasi gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.",
+  "privacyRetry": "Muat ulang",
+  "privacySkipForNow": "Lewati untuk sekarang",
+  "channelOpenedLabel": "Dibuka"
 }

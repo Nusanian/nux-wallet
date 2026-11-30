@@ -1,8 +1,12 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../utils/store_mode_logic.dart';
+import 'store_database.dart';
+import 'store_draft.dart';
+import 'store_order_archive.dart';
+import 'store_token_counter.dart';
 
 /// Status penerbitan poin pada record penjualan v2.
 const issueStatusNone = 'none';
@@ -22,6 +26,67 @@ const issueStatusWaived = 'waived';
 /// Metode pembayaran rupiah pada record v2.
 const payMethodCash = 'cash';
 const payMethodQris = 'qris';
+
+/// Penanda payMethod record yang dibayar dengan LEBIH DARI
+/// satu metode (split payment, 5 Nov 2026): rincian sebenarnya
+/// ada di daftar pembayaran record (CompletedOrder.payments).
+const payMethodSplit = 'split';
+
+/// Satu pembayaran dalam satu bill: metode + jumlah rupiah
+/// yang DITERAPKAN ke tagihan lewat metode itu. Untuk tunai,
+/// jumlah terapan bisa lebih kecil dari uang yang diserahkan
+/// (selisihnya kembalian — uang diserahkan tercatat terpisah
+/// di CompletedOrder.cashReceivedRp). Metode non-tunai selalu
+/// tepat (tidak pernah lebih).
+class OrderPayment {
+  /// Metode: [payMethodCash] untuk tunai; selain itu nama
+  /// metode dari master metode bayar toko (mis. 'QRIS',
+  /// 'DANA' — atau 'qris' warisan record lama).
+  final String method;
+  final int amountRp;
+
+  const OrderPayment({required this.method, required this.amountRp});
+
+  bool get isCash => method == payMethodCash;
+
+  Map<String, Object?> toJson() => {'m': method, 'a': amountRp};
+
+  static OrderPayment? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final m = raw['m'];
+    final a = raw['a'];
+    if (m is! String || m.isEmpty || a is! num || a <= 0) return null;
+    return OrderPayment(method: m, amountRp: a.toInt());
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is OrderPayment &&
+      other.method == method &&
+      other.amountRp == amountRp;
+
+  @override
+  int get hashCode => Object.hash(method, amountRp);
+}
+
+/// Daftar pembayaran EFEKTIF sebuah record: daftar tersimpan
+/// bila ada; record lama (satu metode) dipetakan ke satu
+/// pembayaran sejumlah totalnya; promosi (tanpa metode) →
+/// kosong. Inilah satu-satunya dasar agregasi per metode,
+/// income, dan posisi tunai — jangan agregasi dari payMethod
+/// mentah.
+List<OrderPayment> effectivePaymentsOf(CompletedOrder order) {
+  if (order.payments.isNotEmpty) return order.payments;
+  final method = order.payMethod;
+  if (method == null || order.grandTotalRp <= 0) return const [];
+  return [OrderPayment(method: method, amountRp: order.grandTotalRp)];
+}
+
+/// Jumlah TUNAI yang diterapkan ke tagihan oleh record ini
+/// (bahan posisi laci: modal + ini; non-tunai tidak ikut).
+int cashAppliedRpOf(CompletedOrder order) => effectivePaymentsOf(order)
+    .where((p) => p.isCash)
+    .fold(0, (sum, p) => sum + p.amountRp);
 
 /// Satu pesanan Mode Toko yang SELESAI — lunas ATAU batal (VOID) —
 /// tersimpan lengkap sebagai bahan laporan penjualan per shift
@@ -66,9 +131,11 @@ class CompletedOrder {
   final int grandTotalRp;
 
   /// Hash pembayaran Lightning yang terkait record ini. Era
-  /// 'nusan': hash invoice penjualan. Era 'rp': hash invoice
-  /// PENUKARAN poin (null bila tidak ada penukaran) — satu-satunya
-  /// perpindahan Lightning pada penjualan rupiah.
+  /// 'nusan': hash invoice penjualan. Era 'rp': hanya terisi pada
+  /// record lama yang penukaran poinnya masih memakai invoice
+  /// (hash invoice penukaran itu). Penukaran model jurnal tidak
+  /// memindahkan Lightning apa pun, jadi record 'rp' baru selalu
+  /// null di field ini.
   final String? paymentHashHex;
 
   /// True = pesanan BATAL (VOID): dibatalkan kasir dari lembar
@@ -93,6 +160,13 @@ class CompletedOrder {
   /// Nilai potongan rupiah dari penukaran poin di atas.
   final int pointsDiscountRp;
 
+  /// Pajak yang dipungut pada transaksi ini (rupiah) beserta
+  /// tarifnya (persen) — 0 bila pajak mati untuk nota ini.
+  /// Dipungut atas sisa sesudah semua diskon; termasuk dalam
+  /// [grandTotalRp]. Record lama tanpa field ini terbaca 0.
+  final int taxRp;
+  final int taxRatePercent;
+
   /// Poin nusan yang DIPEROLEH dari transaksi ini (dihitung dari
   /// rupiah yang benar-benar dibayar; 0 untuk VOID & promosi).
   final int pointsEarned;
@@ -104,15 +178,34 @@ class CompletedOrder {
   /// Id pembayaran (hex) pengiriman poin saat berstatus 'issued'.
   final String? pointsIssueHashHex;
 
+  /// Offer Bolt12 pelanggan yang menerima penerbitan poin
+  /// transaksi ini (bentuk ternormalisasi: trim + huruf kecil),
+  /// terisi hanya bila penerbitan dibayar ke offer — penerbitan
+  /// ke invoice sekali pakai tidak mencatat identitas yang bisa
+  /// dipakai ulang. Field ini kunci JURNAL poin toko: saldo
+  /// penukaran seorang pelanggan = poin terbit ke offer-nya
+  /// dikurangi poin yang sudah ditukar atas offer yang sama.
+  /// null untuk record lama & penerbitan via invoice.
+  final String? pointsRecipientOffer;
+
+  /// Offer Bolt12 yang dipakai pelanggan untuk MENUKAR poin pada
+  /// transaksi ini (jurnal toko), ternormalisasi seperti
+  /// [pointsRecipientOffer]. null bila transaksi ini tidak
+  /// menukar poin (atau record lama pra-jurnal).
+  final String? pointsRedeemOffer;
+
   /// Nama pelanggan yang dicatat kasir di halaman pembayaran
   /// (opsional, untuk struk: baris "Customer: …"). '' = tidak
   /// dicatat — record lama tanpa field ini terbaca ''.
   final String customerName;
 
-  /// Nomor urut transaksi LUNAS di dalam shift berjalan saat
-  /// record dicatat ("Bill No" pada struk), ditentukan dari
-  /// jumlah record lunas era 'rp' pada jendela shift itu.
-  /// 0 = tidak bernomor (VOID & record lama).
+  /// Nomor urut transaksi LUNAS pada TANGGAL kalender lokal
+  /// transaksi (lintas shift), dicap saat record dicatat dari
+  /// jumlah record lunas era 'rp' pada tanggal itu. Tampil
+  /// di struk sebagai "No. Bill" berformat
+  /// INV<YYMMDD>-<urut 4 digit> (formatBillNo di
+  /// utils/store_receipt.dart). 0 = tidak bernomor (VOID &
+  /// record lama).
   final int billNo;
 
   /// Nomor antrean harian ("Token No" pada struk) dari
@@ -120,6 +213,26 @@ class CompletedOrder {
   /// lunas dan mulai lagi dari 1 tiap tanggal baru.
   /// 0 = tidak tampil (penghitung mati / VOID / record lama).
   final int tokenNo;
+
+  /// Penanda shift tempat record ini tercatat: milidetik epoch
+  /// waktu BUKA shiftnya (identitas shift di tabel shifts).
+  /// null untuk record lama & record yang dicatat tanpa shift
+  /// berjalan. Laporan shift tetap memakai jendela waktu —
+  /// kolom ini bahan penelusuran, bukan kunci agregasi.
+  final int? shiftOpenedMs;
+
+  /// Stempel operator Fase A: id & nama operator yang sedang
+  /// login saat record ini dicatat (penjualan oleh "siapa" —
+  /// bahan akuntabilitas laporan level nota & baris Kasir di
+  /// struk). '' untuk record sebelum Fase A / tanpa sesi.
+  final String operatorId;
+  final String operatorName;
+
+  /// Rincian pembayaran per metode (split payment): kosong
+  /// untuk record satu-metode lama & promosi — pembacaan
+  /// agregat WAJIB lewat effectivePaymentsOf yang memetakan
+  /// record lama ke bentuk yang sama.
+  final List<OrderPayment> payments;
 
   const CompletedOrder({
     this.id = '',
@@ -137,12 +250,20 @@ class CompletedOrder {
     this.changeRp = 0,
     this.pointsRedeemed = 0,
     this.pointsDiscountRp = 0,
+    this.taxRp = 0,
+    this.taxRatePercent = 0,
     this.pointsEarned = 0,
     this.pointsIssueStatus = issueStatusNone,
     this.pointsIssueHashHex,
+    this.pointsRecipientOffer,
+    this.pointsRedeemOffer,
     this.customerName = '',
     this.billNo = 0,
     this.tokenNo = 0,
+    this.shiftOpenedMs,
+    this.operatorId = '',
+    this.operatorName = '',
+    this.payments = const [],
   });
 
   bool get isRupiahEra => era == storeEraRupiah;
@@ -150,7 +271,11 @@ class CompletedOrder {
   /// Salinan record dengan status penerbitan poin diperbarui —
   /// dipakai saat poin tertunda diterbitkan/dibatalkan dari
   /// antre, tanpa mengubah fakta penjualan apa pun.
-  CompletedOrder withIssueStatus(String status, {String? issueHashHex}) {
+  CompletedOrder withIssueStatus(
+    String status, {
+    String? issueHashHex,
+    String? recipientOffer,
+  }) {
     return CompletedOrder(
       id: id,
       time: time,
@@ -167,22 +292,116 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: status,
       pointsIssueHashHex: issueHashHex ?? pointsIssueHashHex,
+      pointsRecipientOffer: recipientOffer ?? pointsRecipientOffer,
+      pointsRedeemOffer: pointsRedeemOffer,
       customerName: customerName,
       billNo: billNo,
       tokenNo: tokenNo,
+      shiftOpenedMs: shiftOpenedMs,
+      operatorId: operatorId,
+      operatorName: operatorName,
+      payments: payments,
+    );
+  }
+
+  /// Salinan record berstempel operator Fase A (id + nama
+  /// operator yang sedang login) — dicap layar Mode Toko pada
+  /// record hasil halaman pembayaran tepat sebelum dicatat,
+  /// untuk penjualan lunas maupun VOID pra-lunas.
+  CompletedOrder withOperator({
+    required String operatorId,
+    required String operatorName,
+  }) {
+    return CompletedOrder(
+      id: id,
+      time: time,
+      lines: lines,
+      orderDiscount: orderDiscount,
+      era: era,
+      subtotalRp: subtotalRp,
+      totalDiscountRp: totalDiscountRp,
+      grandTotalRp: grandTotalRp,
+      paymentHashHex: paymentHashHex,
+      isVoid: isVoid,
+      payMethod: payMethod,
+      cashReceivedRp: cashReceivedRp,
+      changeRp: changeRp,
+      pointsRedeemed: pointsRedeemed,
+      pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
+      pointsEarned: pointsEarned,
+      pointsIssueStatus: pointsIssueStatus,
+      pointsIssueHashHex: pointsIssueHashHex,
+      pointsRecipientOffer: pointsRecipientOffer,
+      pointsRedeemOffer: pointsRedeemOffer,
+      customerName: customerName,
+      billNo: billNo,
+      tokenNo: tokenNo,
+      shiftOpenedMs: shiftOpenedMs,
+      operatorId: operatorId,
+      operatorName: operatorName,
+      payments: payments,
+    );
+  }
+
+  /// Salinan record yang ditandai VOID — jalur pembatalan
+  /// penjualan LUNAS (Fase A): fakta penjualan tidak berubah
+  /// sama sekali, hanya statusnya; laporan & jurnal poin
+  /// mengecualikan record VOID, jadi penanda ini sekaligus
+  /// membalikkan seluruh dampak tercatat penjualan itu.
+  /// Otorisasi (PIN admin) & audit adalah urusan pemanggil.
+  CompletedOrder markVoid() {
+    return CompletedOrder(
+      id: id,
+      time: time,
+      lines: lines,
+      orderDiscount: orderDiscount,
+      era: era,
+      subtotalRp: subtotalRp,
+      totalDiscountRp: totalDiscountRp,
+      grandTotalRp: grandTotalRp,
+      paymentHashHex: paymentHashHex,
+      isVoid: true,
+      payMethod: payMethod,
+      cashReceivedRp: cashReceivedRp,
+      changeRp: changeRp,
+      pointsRedeemed: pointsRedeemed,
+      pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
+      pointsEarned: pointsEarned,
+      pointsIssueStatus: pointsIssueStatus,
+      pointsIssueHashHex: pointsIssueHashHex,
+      pointsRecipientOffer: pointsRecipientOffer,
+      pointsRedeemOffer: pointsRedeemOffer,
+      customerName: customerName,
+      billNo: billNo,
+      tokenNo: tokenNo,
+      shiftOpenedMs: shiftOpenedMs,
+      operatorId: operatorId,
+      operatorName: operatorName,
+      payments: payments,
     );
   }
 
   /// Salinan record dengan metadata struk (Bill No & Token No)
   /// dicap — dipakai layar Mode Toko tepat sebelum record lunas
-  /// disimpan: Bill No dihitung dari record shift berjalan dan
-  /// Token No diambil dari penghitung antrean harian, keduanya
+  /// disimpan: Bill No dihitung dari record lunas pada
+  /// tanggal transaksi dan Token No diambil dari penghitung
+  /// antrean harian, keduanya
   /// baru dapat ditentukan saat pencatatan, bukan saat kasir
   /// masih berada di halaman pembayaran.
-  CompletedOrder withReceiptMeta({int? billNo, int? tokenNo}) {
+  CompletedOrder withReceiptMeta({
+    int? billNo,
+    int? tokenNo,
+    int? shiftOpenedMs,
+  }) {
     return CompletedOrder(
       id: id,
       time: time,
@@ -199,12 +418,20 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: pointsIssueStatus,
       pointsIssueHashHex: pointsIssueHashHex,
+      pointsRecipientOffer: pointsRecipientOffer,
+      pointsRedeemOffer: pointsRedeemOffer,
       customerName: customerName,
       billNo: billNo ?? this.billNo,
       tokenNo: tokenNo ?? this.tokenNo,
+      shiftOpenedMs: shiftOpenedMs ?? this.shiftOpenedMs,
+      operatorId: operatorId,
+      operatorName: operatorName,
+      payments: payments,
     );
   }
 
@@ -224,13 +451,23 @@ class CompletedOrder {
     if (changeRp != 0) 'changeRp': changeRp,
     if (pointsRedeemed != 0) 'pointsRedeemed': pointsRedeemed,
     if (pointsDiscountRp != 0) 'pointsDiscountRp': pointsDiscountRp,
+    if (taxRp != 0) 'taxRp': taxRp,
+    if (taxRatePercent != 0) 'taxRatePercent': taxRatePercent,
     if (pointsEarned != 0) 'pointsEarned': pointsEarned,
     if (pointsIssueStatus != issueStatusNone)
       'pointsIssueStatus': pointsIssueStatus,
     if (pointsIssueHashHex != null) 'pointsIssueHashHex': pointsIssueHashHex,
+    if (pointsRecipientOffer != null)
+      'pointsRecipientOffer': pointsRecipientOffer,
+    if (pointsRedeemOffer != null) 'pointsRedeemOffer': pointsRedeemOffer,
     if (customerName.isNotEmpty) 'customerName': customerName,
     if (billNo != 0) 'billNo': billNo,
     if (tokenNo != 0) 'tokenNo': tokenNo,
+    if (shiftOpenedMs != null) 'shiftOpenedMs': shiftOpenedMs,
+    if (operatorId.isNotEmpty) 'operatorId': operatorId,
+    if (operatorName.isNotEmpty) 'operatorName': operatorName,
+    if (payments.isNotEmpty)
+      'payments': payments.map((p) => p.toJson()).toList(),
   };
 
   /// Baca satu record; null bila bentuknya tidak sah (waktu/baris/
@@ -270,6 +507,8 @@ class CompletedOrder {
     final method = raw['payMethod'];
     final issueStatus = raw['pointsIssueStatus'];
     final issueHash = raw['pointsIssueHashHex'];
+    final recipientOffer = raw['pointsRecipientOffer'];
+    final redeemOffer = raw['pointsRedeemOffer'];
     final customer = raw['customerName'];
     int intOr0(Object? v) => v is num ? v.toInt() : 0;
     return CompletedOrder(
@@ -283,13 +522,16 @@ class CompletedOrder {
       grandTotalRp: grandTotal.toInt(),
       paymentHashHex: hash is String && hash.isNotEmpty ? hash : null,
       isVoid: raw['status'] == 'void',
-      payMethod: method == payMethodCash || method == payMethodQris
-          ? method as String
-          : null,
+      // Metode: 'cash'/'qris' warisan, nama metode master,
+      // atau 'split' — semua string tak kosong diterima apa
+      // adanya (rincian split ada di payments).
+      payMethod: method is String && method.isNotEmpty ? method : null,
       cashReceivedRp: intOr0(raw['cashReceivedRp']),
       changeRp: intOr0(raw['changeRp']),
       pointsRedeemed: intOr0(raw['pointsRedeemed']),
       pointsDiscountRp: intOr0(raw['pointsDiscountRp']),
+      taxRp: intOr0(raw['taxRp']),
+      taxRatePercent: intOr0(raw['taxRatePercent']),
       pointsEarned: intOr0(raw['pointsEarned']),
       pointsIssueStatus:
           issueStatus == issueStatusIssued ||
@@ -300,11 +542,28 @@ class CompletedOrder {
       pointsIssueHashHex: issueHash is String && issueHash.isNotEmpty
           ? issueHash
           : null,
+      pointsRecipientOffer:
+          recipientOffer is String && recipientOffer.isNotEmpty
+              ? recipientOffer
+              : null,
+      pointsRedeemOffer: redeemOffer is String && redeemOffer.isNotEmpty
+          ? redeemOffer
+          : null,
       // Metadata struk: record lama tanpa field ini terbaca
       // kosong/tanpa nomor (kompatibel mundur).
       customerName: customer is String ? customer : '',
       billNo: intOr0(raw['billNo']),
       tokenNo: intOr0(raw['tokenNo']),
+      shiftOpenedMs: raw['shiftOpenedMs'] is num
+          ? (raw['shiftOpenedMs'] as num).toInt()
+          : null,
+      operatorId: raw['operatorId'] is String
+          ? raw['operatorId'] as String
+          : '',
+      operatorName: raw['operatorName'] is String
+          ? raw['operatorName'] as String
+          : '',
+      payments: _paymentsFromJson(raw['payments']),
     );
   }
 
@@ -325,12 +584,20 @@ class CompletedOrder {
       other.changeRp == changeRp &&
       other.pointsRedeemed == pointsRedeemed &&
       other.pointsDiscountRp == pointsDiscountRp &&
+      other.taxRp == taxRp &&
+      other.taxRatePercent == taxRatePercent &&
       other.pointsEarned == pointsEarned &&
       other.pointsIssueStatus == pointsIssueStatus &&
       other.pointsIssueHashHex == pointsIssueHashHex &&
+      other.pointsRecipientOffer == pointsRecipientOffer &&
+      other.pointsRedeemOffer == pointsRedeemOffer &&
       other.customerName == customerName &&
       other.billNo == billNo &&
       other.tokenNo == tokenNo &&
+      other.shiftOpenedMs == shiftOpenedMs &&
+      other.operatorId == operatorId &&
+      other.operatorName == operatorName &&
+      _linesEqual(other.payments, payments) &&
       _linesEqual(other.lines, lines);
 
   @override
@@ -352,16 +619,49 @@ class CompletedOrder {
     pointsEarned,
     pointsIssueStatus,
     pointsIssueHashHex,
-    Object.hash(customerName, billNo, tokenNo, Object.hashAll(lines)),
+    pointsRecipientOffer,
+    pointsRedeemOffer,
+    Object.hash(
+      customerName,
+      billNo,
+      tokenNo,
+      shiftOpenedMs,
+      operatorId,
+      operatorName,
+      taxRp,
+      taxRatePercent,
+      Object.hashAll(lines),
+      Object.hashAll(payments),
+    ),
   );
 }
 
-bool _linesEqual(List<OrderLine> a, List<OrderLine> b) {
+bool _linesEqual<T>(List<T> a, List<T> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;
   }
   return true;
+}
+
+/// Baca daftar pembayaran dari nilai JSON (daftar map) —
+/// entri rusak dilewati; bukan daftar → kosong.
+List<OrderPayment> _paymentsFromJson(Object? raw) {
+  if (raw is! List) return const [];
+  return [
+    for (final entry in raw)
+      if (OrderPayment.fromJson(entry) case final p?) p,
+  ];
+}
+
+/// Baca daftar pembayaran dari kolom SQLite (string JSON).
+List<OrderPayment> _paymentsFromColumn(Object? raw) {
+  if (raw is! String || raw.trim().isEmpty) return const [];
+  try {
+    return _paymentsFromJson(jsonDecode(raw));
+  } catch (_) {
+    return const [];
+  }
 }
 
 Map<String, Object?> _discountToJson(Discount? d) => {
@@ -454,9 +754,16 @@ CompletedOrder buildCompletedOrder({
   int cashReceivedRp = 0,
   int pointsRedeemed = 0,
   int pointsDiscountRp = 0,
+  int taxRp = 0,
+  int taxRatePercent = 0,
   int pointsEarned = 0,
   String pointsIssueStatus = issueStatusNone,
+  String? pointsRedeemOffer,
   String customerName = '',
+  String operatorId = '',
+  String operatorName = '',
+  List<OrderPayment> payments = const [],
+  int changeRp = 0,
 }) {
   final subtotal = orderSubtotalRp(lines);
   final orderDisc = orderDiscountAmountRp(lines, orderDiscount);
@@ -464,6 +771,7 @@ CompletedOrder buildCompletedOrder({
     lines,
     orderDiscount,
     pointsDiscountRp: pointsDiscountRp,
+    taxRp: taxRp,
   );
   final lineDisc = lines.fold(0, (s, l) => s + l.lineDiscountRp);
   return CompletedOrder(
@@ -479,15 +787,59 @@ CompletedOrder buildCompletedOrder({
     isVoid: isVoid,
     payMethod: payMethod,
     cashReceivedRp: cashReceivedRp,
-    changeRp: payMethod == payMethodCash
-        ? cashChangeRp(receivedRp: cashReceivedRp, dueRp: grand)
-        : 0,
+    // Kembalian: jalur split meneruskannya terhitung pemanggil
+    // (kelebihan total bayar atas tagihan); jalur tunai tunggal
+    // lama menghitungnya dari uang diterima seperti biasa.
+    changeRp: payments.isNotEmpty
+        ? changeRp
+        : payMethod == payMethodCash
+            ? cashChangeRp(receivedRp: cashReceivedRp, dueRp: grand)
+            : 0,
+    payments: payments,
     pointsRedeemed: pointsRedeemed,
     pointsDiscountRp: pointsDiscountRp,
+    taxRp: taxRp,
+    taxRatePercent: taxRatePercent,
     pointsEarned: pointsEarned,
     pointsIssueStatus: pointsIssueStatus,
+    pointsRedeemOffer: pointsRedeemOffer,
     customerName: customerName.trim(),
+    operatorId: operatorId,
+    operatorName: operatorName,
   );
+}
+
+/// Bentuk ternormalisasi offer Bolt12 untuk kunci jurnal poin:
+/// trim + huruf kecil (offer adalah string bech32; perbandingan
+/// jurnal tidak boleh gagal hanya karena huruf besar dari hasil
+/// tempel/pindai).
+String normalizePointsOffer(String raw) => raw.trim().toLowerCase();
+
+/// Saldo poin JURNAL toko untuk satu offer pelanggan: poin yang
+/// sudah DITERBITKAN ke offer itu (status 'issued' dan offer
+/// tercatat) dikurangi poin yang sudah DITUKAR atas offer yang
+/// sama. Inilah satu-satunya dasar penukaran poin model jurnal:
+/// hak potongan lahir dari penerbitan toko sendiri yang tercatat,
+/// bukan dari saldo dompet pelanggan dan bukan dari pembayaran
+/// apa pun pada saat penukaran. Record VOID tidak dihitung;
+/// penerbitan yang belum berstatus 'issued' (masih tertunda)
+/// belum memberi hak; record tanpa offer tercatat berada di luar
+/// jurnal. Hasil berlantai 0.
+int pointsJournalBalanceFor(List<CompletedOrder> orders, String offer) {
+  final key = normalizePointsOffer(offer);
+  if (key.isEmpty) return 0;
+  var balance = 0;
+  for (final order in orders) {
+    if (order.isVoid) continue;
+    if (order.pointsRecipientOffer == key &&
+        order.pointsIssueStatus == issueStatusIssued) {
+      balance += order.pointsEarned;
+    }
+    if (order.pointsRedeemOffer == key) {
+      balance -= order.pointsRedeemed;
+    }
+  }
+  return balance < 0 ? 0 : balance;
 }
 
 String encodeOrderHistory(List<CompletedOrder> orders) =>
@@ -512,40 +864,336 @@ List<CompletedOrder> decodeOrderHistory(String? raw) {
   return orders;
 }
 
-/// Penyimpanan riwayat pesanan Mode Toko di SharedPreferences.
+// ---------------------------------------------------------------------
+// Pemetaan baris SQLite untuk record pesanan (dipakai store ini
+// dan impor satu-kali di store_database.dart — satu-satunya
+// tafsir skema tabel orders/order_lines).
+// ---------------------------------------------------------------------
+
+int _autoRowCounter = 0;
+
+/// Kunci baris internal tabel orders: record ber-id memakai
+/// id-nya; record lama tanpa id (era v1) mendapat kunci buatan
+/// yang stabil untuk sesi impor/insert itu.
+String completedOrderRowKey(CompletedOrder order, {String? forced}) {
+  if (forced != null) return forced;
+  if (order.id.isNotEmpty) return 'id:${order.id}';
+  _autoRowCounter++;
+  return 'auto:${DateTime.now().microsecondsSinceEpoch}:$_autoRowCounter';
+}
+
+/// Tulis satu record + baris-barisnya ke tabel orders &
+/// order_lines lewat [executor] (Database atau Transaction).
+Future<void> insertCompletedOrder(
+  DatabaseExecutor executor,
+  CompletedOrder order, {
+  String? rowKey,
+}) async {
+  final key = completedOrderRowKey(order, forced: rowKey);
+  await executor.insert('orders', {
+    'row_key': key,
+    'id': order.id,
+    'time_ms': order.time.millisecondsSinceEpoch,
+    'era': order.era,
+    'status': order.isVoid ? 'void' : 'paid',
+    'subtotal_rp': order.subtotalRp,
+    'total_discount_rp': order.totalDiscountRp,
+    'grand_total_rp': order.grandTotalRp,
+    'payment_hash': order.paymentHashHex,
+    'pay_method': order.payMethod,
+    'payments': order.payments.isEmpty
+        ? null
+        : jsonEncode(order.payments.map((p) => p.toJson()).toList()),
+    'cash_received_rp': order.cashReceivedRp,
+    'change_rp': order.changeRp,
+    'points_redeemed': order.pointsRedeemed,
+    'points_discount_rp': order.pointsDiscountRp,
+    'tax_rp': order.taxRp,
+    'tax_rate_percent': order.taxRatePercent,
+    'points_earned': order.pointsEarned,
+    'points_issue_status': order.pointsIssueStatus,
+    'points_issue_hash': order.pointsIssueHashHex,
+    'points_recipient_offer': order.pointsRecipientOffer,
+    'points_redeem_offer': order.pointsRedeemOffer,
+    'operator_id': order.operatorId,
+    'operator_name': order.operatorName,
+    'customer_name': order.customerName,
+    'bill_no': order.billNo,
+    'token_no': order.tokenNo,
+    'order_discount_kind': order.orderDiscount?.kind.name,
+    'order_discount_value': order.orderDiscount?.value,
+    'shift_opened_ms': order.shiftOpenedMs,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
+  await executor.delete(
+    'order_lines',
+    where: 'order_row_key = ?',
+    whereArgs: [key],
+  );
+  for (var i = 0; i < order.lines.length; i++) {
+    final line = order.lines[i];
+    await executor.insert('order_lines', {
+      'order_row_key': key,
+      'seq': i,
+      'code': line.code,
+      'label': line.label,
+      'category': line.category,
+      'unit_price_rp': line.unitPriceRp,
+      'qty': line.qty,
+      'discount_kind': line.discount?.kind.name,
+      'discount_value': line.discount?.value,
+      'note': line.note,
+    });
+  }
+}
+
+Discount? _discountFromColumns(Object? kind, Object? value) {
+  if (value is! num || value <= 0) return null;
+  return switch (kind) {
+    'percent' => Discount.percent(value > 100 ? 100 : value.toInt()),
+    'fixed' => Discount.fixed(value.toInt()),
+    _ => null,
+  };
+}
+
+CompletedOrder _orderFromRows(
+  Map<String, Object?> row,
+  List<Map<String, Object?>> lineRows,
+) {
+  int intOr0(Object? v) => v is num ? v.toInt() : 0;
+  final lines = <OrderLine>[
+    for (final l in lineRows)
+      OrderLine(
+        code: l['code'] is String && (l['code'] as String).isNotEmpty
+            ? l['code'] as String
+            : null,
+        label: l['label'] as String,
+        unitPriceRp: intOr0(l['unit_price_rp']),
+        qty: intOr0(l['qty']),
+        category: l['category'] is String ? l['category'] as String : '',
+        discount: _discountFromColumns(l['discount_kind'], l['discount_value']),
+        note: l['note'] is String ? l['note'] as String : '',
+      ),
+  ];
+  final hash = row['payment_hash'];
+  final method = row['pay_method'];
+  final issueHash = row['points_issue_hash'];
+  return CompletedOrder(
+    id: row['id'] is String ? row['id'] as String : '',
+    time: DateTime.fromMillisecondsSinceEpoch(intOr0(row['time_ms'])),
+    lines: lines,
+    orderDiscount: _discountFromColumns(
+      row['order_discount_kind'],
+      row['order_discount_value'],
+    ),
+    era: row['era'] == storeEraRupiah ? storeEraRupiah : storeEraNusan,
+    subtotalRp: intOr0(row['subtotal_rp']),
+    totalDiscountRp: intOr0(row['total_discount_rp']),
+    grandTotalRp: intOr0(row['grand_total_rp']),
+    paymentHashHex: hash is String && hash.isNotEmpty ? hash : null,
+    isVoid: row['status'] == 'void',
+    payMethod: method is String && method.isNotEmpty ? method : null,
+    payments: _paymentsFromColumn(row['payments']),
+    cashReceivedRp: intOr0(row['cash_received_rp']),
+    changeRp: intOr0(row['change_rp']),
+    pointsRedeemed: intOr0(row['points_redeemed']),
+    pointsDiscountRp: intOr0(row['points_discount_rp']),
+    taxRp: intOr0(row['tax_rp']),
+    taxRatePercent: intOr0(row['tax_rate_percent']),
+    pointsEarned: intOr0(row['points_earned']),
+    pointsIssueStatus: switch (row['points_issue_status']) {
+      issueStatusIssued => issueStatusIssued,
+      issueStatusPending => issueStatusPending,
+      issueStatusWaived => issueStatusWaived,
+      _ => issueStatusNone,
+    },
+    pointsIssueHashHex: issueHash is String && issueHash.isNotEmpty
+        ? issueHash
+        : null,
+    pointsRecipientOffer: row['points_recipient_offer'] is String &&
+            (row['points_recipient_offer'] as String).isNotEmpty
+        ? row['points_recipient_offer'] as String
+        : null,
+    pointsRedeemOffer: row['points_redeem_offer'] is String &&
+            (row['points_redeem_offer'] as String).isNotEmpty
+        ? row['points_redeem_offer'] as String
+        : null,
+    operatorId: row['operator_id'] is String
+        ? row['operator_id'] as String
+        : '',
+    operatorName: row['operator_name'] is String
+        ? row['operator_name'] as String
+        : '',
+    customerName: row['customer_name'] is String
+        ? row['customer_name'] as String
+        : '',
+    billNo: intOr0(row['bill_no']),
+    tokenNo: intOr0(row['token_no']),
+    shiftOpenedMs: row['shift_opened_ms'] is num
+        ? (row['shift_opened_ms'] as num).toInt()
+        : null,
+  );
+}
+
+/// Muat record dari tabel orders (rentang baris [where] opsional)
+/// urut waktu naik lalu urutan tulis — urutan yang sama dengan
+/// daftar era SharedPreferences.
+Future<List<CompletedOrder>> loadCompletedOrders(
+  DatabaseExecutor executor, {
+  String? where,
+  List<Object?>? whereArgs,
+}) async {
+  final rows = await executor.query(
+    'orders',
+    where: where,
+    whereArgs: whereArgs,
+    orderBy: 'time_ms ASC, rowid ASC',
+  );
+  final orders = <CompletedOrder>[];
+  for (final row in rows) {
+    final lineRows = await executor.query(
+      'order_lines',
+      where: 'order_row_key = ?',
+      whereArgs: [row['row_key']],
+      orderBy: 'seq ASC',
+    );
+    orders.add(_orderFromRows(row, lineRows));
+  }
+  return orders;
+}
+
+/// Penyimpanan riwayat pesanan Mode Toko di SQLite
+/// (store_pos.db, tabel orders + order_lines) — sejak migrasi
+/// 4 Nov 2026 menggantikan SharedPreferences.
 ///
-/// Batas simpan [maxRecords] record terakhir: laporan yang wajar
-/// (harian/mingguan) jauh di bawah itu, dan simpanan lokal tidak
-/// boleh tumbuh tanpa batas di HP kasir.
+/// Batas aktif [maxRecords] record terakhir (keputusan NUX
+/// 4 Nov 2026): record yang berlebih dari batas itu TIDAK
+/// dibuang — ia diarsipkan otomatis ke berkas JSONL di storage
+/// HP (StoreOrderArchive) dan hanya dihapus dari basis data
+/// sesudah arsipnya tertulis; tulis arsip yang gagal
+/// membiarkan record tetap aktif untuk dicoba lagi pada
+/// pelunasan berikutnya.
 class StoreOrderHistoryStore {
+  /// Kunci SharedPreferences era lama (sumber impor satu-kali).
   static const String storageKey = 'store_order_history_v1';
   static const int maxRecords = 1000;
 
+  StoreOrderHistoryStore({
+    StoreDatabase? database,
+    StoreOrderArchive? archive,
+    int? maxRecordsOverride,
+  }) : _database = database ?? StoreDatabase.instance,
+       _archive = archive ?? StoreOrderArchive.instance,
+       _maxRecords = maxRecordsOverride ?? maxRecords;
+
+  final StoreDatabase _database;
+  final StoreOrderArchive _archive;
+  final int _maxRecords;
+
   Future<List<CompletedOrder>> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return decodeOrderHistory(prefs.getString(storageKey));
+      final db = await _database.database;
+      return await loadCompletedOrders(db);
     } catch (_) {
       return const [];
     }
   }
 
+  /// Ganti seluruh isi riwayat (transaksi: hapus + tulis ulang)
+  /// lalu jalankan pemeliharaan arsip overflow.
   Future<void> save(List<CompletedOrder> orders) async {
     try {
-      final trimmed = orders.length > maxRecords
-          ? orders.sublist(orders.length - maxRecords)
-          : orders;
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(storageKey, encodeOrderHistory(trimmed));
+      final db = await _database.database;
+      await db.transaction((txn) async {
+        await txn.delete('order_lines');
+        await txn.delete('orders');
+        for (final order in orders) {
+          await insertCompletedOrder(txn, order);
+        }
+      });
+      await _archiveOverflow();
     } catch (_) {
       // Abaikan — penjualan sesi ini tetap tampil di layar.
     }
   }
 
-  /// Muat, tambahkan satu record, simpan kembali.
+  /// Tambahkan satu record (satu transaksi), lalu jalankan
+  /// pemeliharaan arsip overflow.
   Future<void> append(CompletedOrder order) async {
-    final current = await load();
-    await save([...current, order]);
+    final db = await _database.database;
+    await db.transaction((txn) async {
+      await insertCompletedOrder(txn, order);
+    });
+    await _archiveOverflow();
+  }
+
+  /// Catat satu penjualan LUNAS secara atomik (keputusan NUX
+  /// 4 Nov 2026 — pelunasan = SATU transaksi basis data):
+  /// dalam satu transaksi yang sama: hitung nomor bill dari
+  /// record tanggal transaksi (semantik yang sama dengan
+  /// nextBillSeqForDate — lunas era rupiah pada tanggal
+  /// kalender yang sama), majukan penghitung token harian
+  /// (bila [issueToken]), cap metadata struk ke record, tulis
+  /// record + barisnya, dan bersihkan draf pesanan. Mengembalikan
+  /// record yang sudah tercap persis seperti tersimpan.
+  /// Pemeliharaan arsip overflow berjalan SESUDAH transaksi
+  /// (berkas arsip di luar basis data; penghapusan hanya sesudah
+  /// arsip tertulis).
+  Future<CompletedOrder> recordSettledSale(
+    CompletedOrder result, {
+    required bool stampMeta,
+    required bool issueToken,
+    int? shiftOpenedMs,
+  }) async {
+    final db = await _database.database;
+    final settled = await db.transaction<CompletedOrder>((txn) async {
+      var stamped = result;
+      if (stampMeta) {
+        final dayStart = DateTime(
+          result.time.year,
+          result.time.month,
+          result.time.day,
+        );
+        final dayEnd = dayStart.add(const Duration(days: 1));
+        final countRows = await txn.rawQuery(
+          'SELECT COUNT(*) AS c FROM orders '
+          "WHERE era = 'rp' AND status = 'paid' "
+          'AND time_ms >= ? AND time_ms < ?',
+          [
+            dayStart.millisecondsSinceEpoch,
+            dayEnd.millisecondsSinceEpoch,
+          ],
+        );
+        final paidToday = (countRows.first['c'] as num?)?.toInt() ?? 0;
+        var tokenNo = 0;
+        if (issueToken) {
+          final state = decodeTokenCounter(
+            await storeKvGet(txn, StoreTokenCounterStore.storageKey),
+          );
+          final advance = advanceTokenCounter(
+            state: state,
+            now: DateTime.now(),
+          );
+          await storeKvSet(
+            txn,
+            StoreTokenCounterStore.storageKey,
+            encodeTokenCounter(advance.state),
+          );
+          tokenNo = advance.issued;
+        }
+        stamped = result.withReceiptMeta(
+          billNo: paidToday + 1,
+          tokenNo: tokenNo,
+          shiftOpenedMs: shiftOpenedMs,
+        );
+      } else if (shiftOpenedMs != null) {
+        stamped = result.withReceiptMeta(shiftOpenedMs: shiftOpenedMs);
+      }
+      await insertCompletedOrder(txn, stamped);
+      await storeKvDelete(txn, StoreDraftStore.storageKey);
+      return stamped;
+    });
+    await _archiveOverflow();
+    return settled;
   }
 
   /// Perbarui record ber-id sama (status penerbitan poin) tanpa
@@ -554,12 +1202,71 @@ class StoreOrderHistoryStore {
   /// diperbarui).
   Future<void> replace(CompletedOrder updated) async {
     if (updated.id.isEmpty) return;
-    final current = await load();
-    final idx = current.indexWhere((o) => o.id == updated.id);
-    if (idx < 0) return;
-    final next = [...current];
-    next[idx] = updated;
-    await save(next);
+    try {
+      final db = await _database.database;
+      await db.transaction((txn) async {
+        final changed = await txn.update(
+          'orders',
+          {
+            'points_issue_status': updated.pointsIssueStatus,
+            'points_issue_hash': updated.pointsIssueHashHex,
+            'points_recipient_offer': updated.pointsRecipientOffer,
+          },
+          where: 'id = ?',
+          whereArgs: [updated.id],
+        );
+        if (changed == 0) return;
+      });
+    } catch (_) {
+      // Abaikan — status di layar tetap yang berlaku sesi ini.
+    }
+  }
+
+  /// Pemeliharaan batas aktif: bila jumlah record melebihi
+  /// [_maxRecords], record tertua (urut waktu) ditulis ke arsip
+  /// berkas LEBIH DULU; hanya bila arsip tertulis mereka
+  /// dihapus dari basis data. Kegagalan apa pun (termasuk tulis
+  /// arsip) membiarkan record tetap aktif — dicoba lagi pada
+  /// penambahan berikutnya.
+  Future<void> _archiveOverflow() async {
+    try {
+      final db = await _database.database;
+      final countRows = await db.rawQuery('SELECT COUNT(*) AS c FROM orders');
+      final count = (countRows.first['c'] as num?)?.toInt() ?? 0;
+      if (count <= _maxRecords) return;
+      final excess = count - _maxRecords;
+      final keyRows = await db.query(
+        'orders',
+        columns: ['row_key'],
+        orderBy: 'time_ms ASC, rowid ASC',
+        limit: excess,
+      );
+      final keys = [for (final r in keyRows) r['row_key'] as String];
+      if (keys.isEmpty) return;
+      final placeholders = List.filled(keys.length, '?').join(',');
+      final doomed = await loadCompletedOrders(
+        db,
+        where: 'row_key IN ($placeholders)',
+        whereArgs: keys,
+      );
+      // Urutkan sesuai urutan tertua (loadCompletedOrders sudah
+      // urut waktu) — arsip menerima urutan kronologis.
+      await _archive.appendOrders(doomed);
+      await db.transaction((txn) async {
+        await txn.delete(
+          'order_lines',
+          where: 'order_row_key IN ($placeholders)',
+          whereArgs: keys,
+        );
+        await txn.delete(
+          'orders',
+          where: 'row_key IN ($placeholders)',
+          whereArgs: keys,
+        );
+      });
+    } catch (_) {
+      // Arsip gagal → record tetap aktif; dicoba lagi nanti.
+    }
   }
 }
 
