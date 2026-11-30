@@ -160,6 +160,13 @@ class CompletedOrder {
   /// Nilai potongan rupiah dari penukaran poin di atas.
   final int pointsDiscountRp;
 
+  /// Pajak yang dipungut pada transaksi ini (rupiah) beserta
+  /// tarifnya (persen) — 0 bila pajak mati untuk nota ini.
+  /// Dipungut atas sisa sesudah semua diskon; termasuk dalam
+  /// [grandTotalRp]. Record lama tanpa field ini terbaca 0.
+  final int taxRp;
+  final int taxRatePercent;
+
   /// Poin nusan yang DIPEROLEH dari transaksi ini (dihitung dari
   /// rupiah yang benar-benar dibayar; 0 untuk VOID & promosi).
   final int pointsEarned;
@@ -243,6 +250,8 @@ class CompletedOrder {
     this.changeRp = 0,
     this.pointsRedeemed = 0,
     this.pointsDiscountRp = 0,
+    this.taxRp = 0,
+    this.taxRatePercent = 0,
     this.pointsEarned = 0,
     this.pointsIssueStatus = issueStatusNone,
     this.pointsIssueHashHex,
@@ -283,6 +292,8 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: status,
       pointsIssueHashHex: issueHashHex ?? pointsIssueHashHex,
@@ -322,6 +333,8 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: pointsIssueStatus,
       pointsIssueHashHex: pointsIssueHashHex,
@@ -360,6 +373,8 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: pointsIssueStatus,
       pointsIssueHashHex: pointsIssueHashHex,
@@ -403,6 +418,8 @@ class CompletedOrder {
       changeRp: changeRp,
       pointsRedeemed: pointsRedeemed,
       pointsDiscountRp: pointsDiscountRp,
+      taxRp: taxRp,
+      taxRatePercent: taxRatePercent,
       pointsEarned: pointsEarned,
       pointsIssueStatus: pointsIssueStatus,
       pointsIssueHashHex: pointsIssueHashHex,
@@ -434,6 +451,8 @@ class CompletedOrder {
     if (changeRp != 0) 'changeRp': changeRp,
     if (pointsRedeemed != 0) 'pointsRedeemed': pointsRedeemed,
     if (pointsDiscountRp != 0) 'pointsDiscountRp': pointsDiscountRp,
+    if (taxRp != 0) 'taxRp': taxRp,
+    if (taxRatePercent != 0) 'taxRatePercent': taxRatePercent,
     if (pointsEarned != 0) 'pointsEarned': pointsEarned,
     if (pointsIssueStatus != issueStatusNone)
       'pointsIssueStatus': pointsIssueStatus,
@@ -511,6 +530,8 @@ class CompletedOrder {
       changeRp: intOr0(raw['changeRp']),
       pointsRedeemed: intOr0(raw['pointsRedeemed']),
       pointsDiscountRp: intOr0(raw['pointsDiscountRp']),
+      taxRp: intOr0(raw['taxRp']),
+      taxRatePercent: intOr0(raw['taxRatePercent']),
       pointsEarned: intOr0(raw['pointsEarned']),
       pointsIssueStatus:
           issueStatus == issueStatusIssued ||
@@ -563,6 +584,8 @@ class CompletedOrder {
       other.changeRp == changeRp &&
       other.pointsRedeemed == pointsRedeemed &&
       other.pointsDiscountRp == pointsDiscountRp &&
+      other.taxRp == taxRp &&
+      other.taxRatePercent == taxRatePercent &&
       other.pointsEarned == pointsEarned &&
       other.pointsIssueStatus == pointsIssueStatus &&
       other.pointsIssueHashHex == pointsIssueHashHex &&
@@ -605,6 +628,8 @@ class CompletedOrder {
       shiftOpenedMs,
       operatorId,
       operatorName,
+      taxRp,
+      taxRatePercent,
       Object.hashAll(lines),
       Object.hashAll(payments),
     ),
@@ -729,6 +754,8 @@ CompletedOrder buildCompletedOrder({
   int cashReceivedRp = 0,
   int pointsRedeemed = 0,
   int pointsDiscountRp = 0,
+  int taxRp = 0,
+  int taxRatePercent = 0,
   int pointsEarned = 0,
   String pointsIssueStatus = issueStatusNone,
   String? pointsRedeemOffer,
@@ -744,6 +771,7 @@ CompletedOrder buildCompletedOrder({
     lines,
     orderDiscount,
     pointsDiscountRp: pointsDiscountRp,
+    taxRp: taxRp,
   );
   final lineDisc = lines.fold(0, (s, l) => s + l.lineDiscountRp);
   return CompletedOrder(
@@ -770,6 +798,8 @@ CompletedOrder buildCompletedOrder({
     payments: payments,
     pointsRedeemed: pointsRedeemed,
     pointsDiscountRp: pointsDiscountRp,
+    taxRp: taxRp,
+    taxRatePercent: taxRatePercent,
     pointsEarned: pointsEarned,
     pointsIssueStatus: pointsIssueStatus,
     pointsRedeemOffer: pointsRedeemOffer,
@@ -878,6 +908,8 @@ Future<void> insertCompletedOrder(
     'change_rp': order.changeRp,
     'points_redeemed': order.pointsRedeemed,
     'points_discount_rp': order.pointsDiscountRp,
+    'tax_rp': order.taxRp,
+    'tax_rate_percent': order.taxRatePercent,
     'points_earned': order.pointsEarned,
     'points_issue_status': order.pointsIssueStatus,
     'points_issue_hash': order.pointsIssueHashHex,
@@ -965,6 +997,8 @@ CompletedOrder _orderFromRows(
     changeRp: intOr0(row['change_rp']),
     pointsRedeemed: intOr0(row['points_redeemed']),
     pointsDiscountRp: intOr0(row['points_discount_rp']),
+    taxRp: intOr0(row['tax_rp']),
+    taxRatePercent: intOr0(row['tax_rate_percent']),
     pointsEarned: intOr0(row['points_earned']),
     pointsIssueStatus: switch (row['points_issue_status']) {
       issueStatusIssued => issueStatusIssued,

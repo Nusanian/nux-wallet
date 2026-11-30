@@ -62,6 +62,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   final _maxPercentController = TextEditingController();
   final _footerController = TextEditingController();
   final _thresholdController = TextEditingController();
+  final _taxRateController = TextEditingController();
   final _methodController = TextEditingController();
   final _tgTokenController = TextEditingController();
   final _tgChatController = TextEditingController();
@@ -70,6 +71,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   List<String> _methods = const [];
   bool _pointsEnabled = true;
   bool _showToken = true;
+
+  /// Pajak aktif sebagai bawaan tiap nota (fix ON/OFF —
+  /// kasir tetap bisa mengubahnya per nota di halaman
+  /// pembayaran). Disimpan segera seperti saklar lain.
+  bool _taxEnabled = false;
 
   /// Pengaturan saat layar dibuka — dipakai Simpan saat nota
   /// terkunci (nama + kaki struk tidak boleh berubah di versi
@@ -102,6 +108,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     _maxPercentController.dispose();
     _footerController.dispose();
     _thresholdController.dispose();
+    _taxRateController.dispose();
     _methodController.dispose();
     _tgTokenController.dispose();
     _tgChatController.dispose();
@@ -124,6 +131,8 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
           settings.maxRedeemPercent?.toString() ?? '';
       _footerController.text = settings.receiptFooterText;
       _showToken = settings.showTokenNumber;
+      _taxEnabled = settings.taxEnabled;
+      _taxRateController.text = settings.taxRatePercent.toString();
       _thresholdController.text =
           settings.adminDiscountThresholdPercent.toString();
       _methods = List.of(settings.paymentMethods);
@@ -146,6 +155,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   void _persistNow({
     bool? pointsEnabled,
     bool? showTokenNumber,
+    bool? taxEnabled,
     List<String>? paymentMethods,
   }) {
     _persistChain = _persistChain.then((_) async {
@@ -154,6 +164,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
         current.copyWith(
           pointsEnabled: pointsEnabled,
           showTokenNumber: showTokenNumber,
+          taxEnabled: taxEnabled,
           paymentMethods: paymentMethods,
         ),
       );
@@ -171,6 +182,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     final maxRaw = _maxPercentController.text.trim();
     final maxPercent = maxRaw.isEmpty ? null : int.tryParse(maxRaw);
     final threshold = _parseField(_thresholdController);
+    final taxRate = _parseField(_taxRateController);
     final invalid =
         step == null ||
         step <= 0 ||
@@ -181,6 +193,9 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
         threshold == null ||
         threshold < 0 ||
         threshold > 100 ||
+        taxRate == null ||
+        taxRate < 0 ||
+        taxRate > 100 ||
         (maxRaw.isNotEmpty &&
             (maxPercent == null || maxPercent < 1 || maxPercent > 100));
     if (invalid) {
@@ -208,6 +223,8 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       paymentMethods: normalizePaymentMethods(_methods),
       telegramBotToken: _tgTokenController.text.trim(),
       telegramChatId: _tgChatController.text.trim(),
+      taxEnabled: _taxEnabled,
+      taxRatePercent: taxRate,
     );
     await _store.save(settings);
     if (!mounted) return;
@@ -361,6 +378,49 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     _parseField(_perStepController) ?? 0,
                   ),
                   style: TextStyle(fontSize: 12, color: context.palette.muted),
+                ),
+                const SizedBox(height: 22),
+                // Pajak penjualan (GRATIS untuk semua tier):
+                // tarif + bawaan tetap aktif/mati per nota.
+                // Kasir tetap bisa mengubahnya untuk satu nota
+                // di halaman pembayaran.
+                Text(
+                  l10n.storeSettingsTaxTitle,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.storeSettingsTaxEnabled,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: _taxEnabled,
+                      onChanged: (v) {
+                        setState(() => _taxEnabled = v);
+                        _persistNow(taxEnabled: v);
+                      },
+                    ),
+                  ],
+                ),
+                Text(
+                  l10n.storeSettingsTaxHint,
+                  style: TextStyle(fontSize: 12, color: context.palette.muted),
+                ),
+                const SizedBox(height: 12),
+                _numberField(
+                  controller: _taxRateController,
+                  label: l10n.storeSettingsTaxRate,
+                  suffix: '%',
                 ),
                 const SizedBox(height: 22),
                 TextField(

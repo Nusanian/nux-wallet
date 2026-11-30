@@ -996,6 +996,26 @@
   "storeSettingsCity": "Kota Toko (baris kop struk)",
   "storeSettingsShowToken": "Tampilkan Nomor Tag di Struk",
   "storeSettingsShowTokenHint": "Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.",
+  "storeSettingsTaxTitle": "Pajak Penjualan",
+  "storeSettingsTaxEnabled": "Pajak Aktif (bawaan tiap nota)",
+  "storeSettingsTaxHint": "Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.",
+  "storeSettingsTaxRate": "Tarif Pajak",
+  "storeTaxSwitchLabel": "Pajak ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Pajak ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Teks Penutup Struk",
   "storeSettingsFooterTextHint": "cth. Sampai jumpa lagi!",
   "storeSettingsFooterTextHelper": "Kosongkan untuk teks bawaan bahasa aplikasi.",

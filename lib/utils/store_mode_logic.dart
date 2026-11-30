@@ -390,17 +390,32 @@ int orderDueRp(List<OrderLine> lines, Discount? orderDiscount) {
   return due < 0 ? 0 : due;
 }
 
+/// Pajak (rupiah bulat) atas [baseRp] dengan tarif [ratePercent]
+/// persen — dibulatkan ke BAWAH (floor(base × tarif / 100),
+/// aturan angka yang sama dengan diskon persen). Tarif dijepit
+/// 0–100; basis/tarif tak positif → 0. Basis pajak adalah
+/// jumlah SESUDAH semua diskon (termasuk diskon poin): pajak
+/// hanya dikenakan atas rupiah yang sungguh dibayar pembeli.
+int taxAmountRp({required int baseRp, required int ratePercent}) {
+  if (baseRp <= 0 || ratePercent <= 0) return 0;
+  final rate = ratePercent > 100 ? 100 : ratePercent;
+  return (baseRp * rate) ~/ 100;
+}
+
 /// Total akhir pesanan (rupiah) — satu-satunya nominal yang
 /// dilunasi pembeli dalam rupiah. Urutan hitung tetap:
 /// baris (harga × qty − diskon baris) → subtotal → diskon order
 /// → diskon poin terverifikasi ([pointsDiscountRp], bawaan 0)
-/// → total akhir, berlantai 0 (tidak pernah negatif).
+/// → pajak ([taxRp], bawaan 0 — dihitung pemanggil dari sisa
+/// sesudah diskon poin) → total akhir, berlantai 0 (tidak
+/// pernah negatif).
 int orderGrandTotalRp(
   List<OrderLine> lines,
   Discount? orderDiscount, {
   int pointsDiscountRp = 0,
+  int taxRp = 0,
 }) {
-  final total = orderDueRp(lines, orderDiscount) - pointsDiscountRp;
+  final total = orderDueRp(lines, orderDiscount) - pointsDiscountRp + taxRp;
   return total < 0 ? 0 : total;
 }
 

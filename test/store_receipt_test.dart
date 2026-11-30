@@ -24,6 +24,7 @@ StoreReceiptLabels idLabels() => StoreReceiptLabels(
   reprintLabel: 'Reprint',
   cashierLabel: 'Kasir',
   pointsDiscountLabel: (p) => 'Pot. (${formatRupiah(p)} nusan)',
+  taxLabel: (rate) => 'Pajak ($rate%)',
   pointsRuleText: (rate) => '1 nusan = pot. Rp$rate',
 );
 

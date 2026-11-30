@@ -1005,7 +1005,23 @@ class _StoreModeScreenState extends State<StoreModeScreen>
   // Pesanan
   // ------------------------------------------------------------------
 
-  int get _grandTotal => orderGrandTotalRp(_lines, _orderDiscount);
+  /// Pratinjau pajak pesanan berjalan (bila pajak aktif di
+  /// Pengaturan): dihitung dari sisa sesudah diskon order.
+  /// Penukaran poin baru diputuskan di halaman bayar, jadi
+  /// angka final di sana bisa lebih kecil bila kasir menukar
+  /// poin — pratinjau ini bukan tagihan final.
+  int get _taxPreviewRp => _settings.taxEnabled
+      ? taxAmountRp(
+          baseRp: orderDueRp(_lines, _orderDiscount),
+          ratePercent: _settings.taxRatePercent,
+        )
+      : 0;
+
+  int get _grandTotal => orderGrandTotalRp(
+    _lines,
+    _orderDiscount,
+    taxRp: _taxPreviewRp,
+  );
 
   void _addProduct(CatalogItem item) {
     // Pengali adalah state keypad yang sama lintas mode
@@ -2174,6 +2190,7 @@ class _StoreModeScreenState extends State<StoreModeScreen>
       cashierLabel: l10n.storeReceiptCashier,
       pointsDiscountLabel: (points) =>
           l10n.storeReceiptPointsDiscountLabel(_fmtRp(points)),
+      taxLabel: (rate) => l10n.storeReceiptTaxLabel(rate),
       pointsRuleText: (rate) => l10n.storeReceiptPointsRule(rate),
     );
   }
@@ -2918,6 +2935,12 @@ class _StoreModeScreenState extends State<StoreModeScreen>
             context,
             l10n.storeTotalDiscount,
             '−Rp${_fmtRp(orderTotalDiscountRp(_lines, _orderDiscount))}',
+          ),
+        if (_taxPreviewRp > 0)
+          _summaryRow(
+            context,
+            l10n.storeReceiptTaxLabel(_settings.taxRatePercent),
+            '+Rp${_fmtRp(_taxPreviewRp)}',
           ),
         const SizedBox(height: 6),
         Row(
@@ -4141,7 +4164,34 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
         )
       : 0;
 
-  int get _remainingRp => _dueBeforePoints - _pointsDiscountRp;
+  /// Pajak untuk nota ini: bawaan mengikuti Pengaturan (fix
+  /// ON/OFF); kasir bisa mengubahnya untuk nota ini saja —
+  /// tidak mengubah Pengaturan.
+  late bool _taxApplied;
+
+  @override
+  void initState() {
+    super.initState();
+    _taxApplied = widget.settings.taxEnabled;
+  }
+
+  /// Basis pajak: sisa sesudah semua diskon (termasuk diskon
+  /// poin) — pajak hanya atas rupiah yang sungguh dibayar.
+  int get _taxBaseRp => _dueBeforePoints - _pointsDiscountRp;
+
+  int get _taxRp => _taxApplied
+      ? taxAmountRp(
+          baseRp: _taxBaseRp,
+          ratePercent: widget.settings.taxRatePercent,
+        )
+      : 0;
+
+  int get _remainingRp => orderGrandTotalRp(
+    widget.lines,
+    widget.orderDiscount,
+    pointsDiscountRp: _pointsDiscountRp,
+    taxRp: _taxRp,
+  );
 
   /// Plafon poin dari sisi belanja saja (nilai per poin &
   /// persentase maksimal dari total).
@@ -4159,7 +4209,9 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
 
   int get _earnedPreview => widget.settings.pointsEnabled
       ? pointsEarnedFor(
-          paidRp: _remainingRp,
+          // Poin lahir dari rupiah barang yang dibayar —
+          // pajak bukan belanja, jadi tidak ikut dihitung.
+          paidRp: _taxBaseRp,
           stepRp: widget.settings.earnStepRp,
           pointsPerStep: widget.settings.earnPointsPerStep,
         )
@@ -4325,6 +4377,8 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
       pointsRedeemed: _redeemApplied ? _redeemPoints : 0,
       pointsRedeemOffer: _redeemApplied ? _redeemOffer : null,
       pointsDiscountRp: _pointsDiscountRp,
+      taxRp: _taxRp,
+      taxRatePercent: _taxApplied ? widget.settings.taxRatePercent : 0,
       pointsEarned: _earnedPreview,
       pointsIssueStatus: _earnedPreview > 0
           ? issueStatusPending
@@ -4479,6 +4533,33 @@ class _StorePaymentPageState extends State<_StorePaymentPage> {
                   ),
                   '−Rp${formatRupiah(_pointsDiscountRp)}',
                 ),
+              if (widget.settings.taxRatePercent > 0) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.storeTaxSwitchLabel(
+                          widget.settings.taxRatePercent,
+                        ),
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    Switch(
+                      value: _taxApplied,
+                      onChanged: (v) =>
+                          setState(() => _taxApplied = v),
+                    ),
+                  ],
+                ),
+                if (_taxRp > 0)
+                  _paySummaryRow(
+                    context,
+                    l10n.storeReceiptTaxLabel(
+                      widget.settings.taxRatePercent,
+                    ),
+                    '+Rp${formatRupiah(_taxRp)}',
+                  ),
+              ],
               const Divider(height: 22),
               Row(
                 children: [

@@ -3620,6 +3620,42 @@ abstract class AppLocalizations {
   /// **'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.'**
   String get storeSettingsShowTokenHint;
 
+  /// No description provided for @storeSettingsTaxTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak Penjualan'**
+  String get storeSettingsTaxTitle;
+
+  /// No description provided for @storeSettingsTaxEnabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak Aktif (bawaan tiap nota)'**
+  String get storeSettingsTaxEnabled;
+
+  /// No description provided for @storeSettingsTaxHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.'**
+  String get storeSettingsTaxHint;
+
+  /// No description provided for @storeSettingsTaxRate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tarif Pajak'**
+  String get storeSettingsTaxRate;
+
+  /// No description provided for @storeTaxSwitchLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak ({rate}%)'**
+  String storeTaxSwitchLabel(int rate);
+
+  /// No description provided for @storeReceiptTaxLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak ({rate}%)'**
+  String storeReceiptTaxLabel(int rate);
+
   /// No description provided for @storeSettingsFooterText.
   ///
   /// In id, this message translates to:

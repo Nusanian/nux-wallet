@@ -1982,6 +1982,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.';
 
   @override
+  String get storeSettingsTaxTitle => 'Sales Tax';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Tax On (default for each receipt)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tax Rate';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Tax ($rate%)';
+  }
+
+  @override
   String get storeSettingsFooterText => 'Receipt Footer Text';
 
   @override

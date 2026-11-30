@@ -996,6 +996,26 @@
   "storeSettingsCity": "Store City (receipt header line)",
   "storeSettingsShowToken": "Show Tag Number on Receipt",
   "storeSettingsShowTokenHint": "Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.",
+  "storeSettingsTaxTitle": "Sales Tax",
+  "storeSettingsTaxEnabled": "Tax On (default for each receipt)",
+  "storeSettingsTaxHint": "When on, each receipt is taxed at the rate below — computed on the remainder after all discounts. The cashier can still turn it off for one receipt on the payment screen.",
+  "storeSettingsTaxRate": "Tax Rate",
+  "storeTaxSwitchLabel": "Tax ({rate}%)",
+  "@storeTaxSwitchLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReceiptTaxLabel": "Tax ({rate}%)",
+  "@storeReceiptTaxLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "storeSettingsFooterText": "Receipt Footer Text",
   "storeSettingsFooterTextHint": "e.g. See you again!",
   "storeSettingsFooterTextHelper": "Leave empty for the default text in the app language.",

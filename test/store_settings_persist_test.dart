@@ -156,15 +156,57 @@ void main() {
       await _openSettings(tester, store);
       expect(tester.takeException(), isNull);
       expect(find.text('Tampilkan Nomor Tag di Struk'), findsOneWidget);
-      // Saklar kedua di layar = tampilkan nomor tag.
-      expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isTrue);
-      await tester.tap(find.byType(Switch).at(1));
+      // Saklar ketiga di layar = tampilkan nomor tag
+      // (pertama program poin, kedua pajak).
+      expect(tester.widget<Switch>(find.byType(Switch).at(2)).value, isTrue);
+      await tester.tap(find.byType(Switch).at(2));
       await _waitForPersist(tester);
       tester.binding.handlePopRoute();
       await tester.pump(const Duration(milliseconds: 500));
       await _waitForPersist(tester);
       final loaded3 = (await tester.runAsync(() => store.load()))!;
       expect(loaded3.showTokenNumber, isFalse);
+    });
+
+    testWidgets('saklar pajak ON bertahan walau keluar tanpa Simpan',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final db = newTestStoreDatabase();
+      final store = StoreSettingsStore(database: db);
+      await _openSettings(tester, store);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Pajak Aktif (bawaan tiap nota)'), findsOneWidget);
+      // Saklar kedua di layar = pajak (bawaan mati).
+      expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
+      await tester.tap(find.byType(Switch).at(1));
+      await _waitForPersist(tester);
+      expect(
+        tester.widget<Switch>(find.byType(Switch).at(1)).value,
+        isTrue,
+      );
+      tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+      await _waitForPersist(tester);
+      final loaded = (await tester.runAsync(() => store.load()))!;
+      expect(loaded.taxEnabled, isTrue);
+    });
+
+    testWidgets('tarif pajak tersimpan lewat Simpan', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final db = newTestStoreDatabase();
+      final store = StoreSettingsStore(database: db);
+      await _openSettings(tester, store);
+      expect(tester.takeException(), isNull);
+      final rateField = find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.labelText == 'Tarif Pajak',
+      );
+      expect(rateField, findsOneWidget);
+      await tester.enterText(rateField, '10');
+      await tester.tap(find.text('Simpan Pengaturan'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await _waitForPersist(tester);
+      final loaded = (await tester.runAsync(() => store.load()))!;
+      expect(loaded.taxRatePercent, 10);
     });
   });
 }

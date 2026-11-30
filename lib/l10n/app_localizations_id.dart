@@ -1986,6 +1986,29 @@ class AppLocalizationsId extends AppLocalizations {
       'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.';
 
   @override
+  String get storeSettingsTaxTitle => 'Pajak Penjualan';
+
+  @override
+  String get storeSettingsTaxEnabled => 'Pajak Aktif (bawaan tiap nota)';
+
+  @override
+  String get storeSettingsTaxHint =>
+      'Bila aktif, tiap nota dikenai pajak sebesar tarif di bawah — dihitung dari sisa sesudah semua diskon. Kasir tetap bisa mematikannya untuk satu nota di halaman pembayaran.';
+
+  @override
+  String get storeSettingsTaxRate => 'Tarif Pajak';
+
+  @override
+  String storeTaxSwitchLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
+
+  @override
+  String storeReceiptTaxLabel(int rate) {
+    return 'Pajak ($rate%)';
+  }
+
+  @override
   String get storeSettingsFooterText => 'Teks Penutup Struk';
 
   @override

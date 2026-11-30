@@ -38,6 +38,7 @@ final _labels = StoreReceiptLabels(
   reprintLabel: '',
   cashierLabel: '',
   pointsDiscountLabel: _pointsLabel,
+  taxLabel: (rate) => 'Pajak ($rate%)',
   pointsRuleText: (_) => '',
 );
 

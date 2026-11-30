@@ -89,7 +89,7 @@ class StoreDatabase {
     final path = await (_dbPathProvider?.call() ?? _defaultDbPath());
     final db = await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onUpgrade: (db, oldVersion, newVersion) async {
         // v2: kolom jurnal poin pada orders — offer penerima
         // penerbitan & offer penukaran (penukaran model jurnal
@@ -148,6 +148,19 @@ class StoreDatabase {
           );
           await db.execute("ALTER TABLE orders ADD COLUMN payments TEXT");
         }
+        // v6: pajak penjualan per record (tax_rp + tarifnya)
+        // — keputusan NUX 30 Nov 2026; record lama terbaca
+        // 0 = tanpa pajak.
+        if (oldVersion < 6) {
+          await db.execute(
+            "ALTER TABLE orders ADD COLUMN tax_rp "
+            "INTEGER NOT NULL DEFAULT 0",
+          );
+          await db.execute(
+            "ALTER TABLE orders ADD COLUMN tax_rate_percent "
+            "INTEGER NOT NULL DEFAULT 0",
+          );
+        }
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -176,6 +189,8 @@ CREATE TABLE orders(
   change_rp INTEGER NOT NULL DEFAULT 0,
   points_redeemed INTEGER NOT NULL DEFAULT 0,
   points_discount_rp INTEGER NOT NULL DEFAULT 0,
+  tax_rp INTEGER NOT NULL DEFAULT 0,
+  tax_rate_percent INTEGER NOT NULL DEFAULT 0,
   points_earned INTEGER NOT NULL DEFAULT 0,
   points_issue_status TEXT NOT NULL DEFAULT 'none',
   points_issue_hash TEXT,

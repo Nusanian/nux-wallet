@@ -94,6 +94,9 @@ class StoreReceiptLabels {
   /// Label baris diskon poin: "Pot. (2.000 nusan)".
   final String Function(int points) pointsDiscountLabel;
 
+  /// Label baris pajak: "Pajak (11%)".
+  final String Function(int ratePercent) taxLabel;
+
   /// Baris ketentuan nilai potongan: menerima nilai per poin
   /// yang SUDAH terformat ("1.000"), mengembalikan kalimat
   /// lengkapnya.
@@ -118,6 +121,7 @@ class StoreReceiptLabels {
     required this.reprintLabel,
     required this.cashierLabel,
     required this.pointsDiscountLabel,
+    required this.taxLabel,
     required this.pointsRuleText,
   });
 }
@@ -196,6 +200,12 @@ class StoreReceiptData {
   final int orderDiscountRp;
   final int pointsRedeemed;
   final int pointsDiscountRp;
+
+  /// Pajak yang dipungut pada nota ini + tarifnya (0 = tanpa
+  /// pajak — record lama & nota dengan pajak mati).
+  final int taxRp;
+  final int taxRatePercent;
+
   final int grandTotalRp;
   final String? payMethod;
   final int cashReceivedRp;
@@ -233,6 +243,8 @@ class StoreReceiptData {
     required this.orderDiscountRp,
     required this.pointsRedeemed,
     required this.pointsDiscountRp,
+    required this.taxRp,
+    required this.taxRatePercent,
     required this.grandTotalRp,
     required this.payMethod,
     required this.cashReceivedRp,
@@ -312,6 +324,8 @@ StoreReceiptData buildStoreReceiptData({
     orderDiscountRp: orderDiscount,
     pointsRedeemed: record.pointsRedeemed,
     pointsDiscountRp: record.pointsDiscountRp,
+    taxRp: record.taxRp,
+    taxRatePercent: record.taxRatePercent,
     grandTotalRp: record.grandTotalRp,
     payMethod: record.payMethod,
     cashReceivedRp: record.cashReceivedRp,
@@ -579,6 +593,11 @@ List<StoreReceiptElement> buildStoreReceiptElements(
         labels.pointsDiscountLabel(data.pointsRedeemed),
         '-${_rp(data.pointsDiscountRp)}',
       ),
+    );
+  }
+  if (data.taxRp > 0) {
+    out.add(
+      ReceiptRow(labels.taxLabel(data.taxRatePercent), '+${_rp(data.taxRp)}'),
     );
   }
   out.add(const ReceiptDashedRule());
