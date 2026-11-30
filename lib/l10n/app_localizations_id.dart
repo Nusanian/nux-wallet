@@ -281,6 +281,33 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get rentalTierKecil => 'Kecil';
+
+  @override
+  String get rentalTierSedang => 'Sedang';
+
+  @override
+  String get rentalTierBesar => 'Besar';
+
+  @override
+  String get rentalTierRaksasa => 'Raksasa';
+
+  @override
+  String get rentalTierPaus => 'Paus';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Kolosal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legenda';
+
+  @override
   String get rentalRentButton => 'Sewa';
 
   @override

@@ -137,6 +137,15 @@
       }
     }
   },
+  "rentalTierKecil": "Kecil",
+  "rentalTierSedang": "Sedang",
+  "rentalTierBesar": "Besar",
+  "rentalTierRaksasa": "Raksasa",
+  "rentalTierPaus": "Paus",
+  "rentalTierJumbo": "Jumbo",
+  "rentalTierKolosal": "Kolosal",
+  "rentalTierTitan": "Titan",
+  "rentalTierLegenda": "Legenda",
   "rentalRentButton": "Sewa",
   "rentalRentPayButton": "Sewa — bayar {fee}",
   "@rentalRentPayButton": {

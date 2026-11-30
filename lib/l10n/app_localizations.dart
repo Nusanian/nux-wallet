@@ -590,6 +590,60 @@ abstract class AppLocalizations {
   /// **'{days} hari'**
   String rentalDays(int days);
 
+  /// No description provided for @rentalTierKecil.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecil'**
+  String get rentalTierKecil;
+
+  /// No description provided for @rentalTierSedang.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get rentalTierSedang;
+
+  /// No description provided for @rentalTierBesar.
+  ///
+  /// In id, this message translates to:
+  /// **'Besar'**
+  String get rentalTierBesar;
+
+  /// No description provided for @rentalTierRaksasa.
+  ///
+  /// In id, this message translates to:
+  /// **'Raksasa'**
+  String get rentalTierRaksasa;
+
+  /// No description provided for @rentalTierPaus.
+  ///
+  /// In id, this message translates to:
+  /// **'Paus'**
+  String get rentalTierPaus;
+
+  /// No description provided for @rentalTierJumbo.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumbo'**
+  String get rentalTierJumbo;
+
+  /// No description provided for @rentalTierKolosal.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolosal'**
+  String get rentalTierKolosal;
+
+  /// No description provided for @rentalTierTitan.
+  ///
+  /// In id, this message translates to:
+  /// **'Titan'**
+  String get rentalTierTitan;
+
+  /// No description provided for @rentalTierLegenda.
+  ///
+  /// In id, this message translates to:
+  /// **'Legenda'**
+  String get rentalTierLegenda;
+
   /// No description provided for @rentalRentButton.
   ///
   /// In id, this message translates to:

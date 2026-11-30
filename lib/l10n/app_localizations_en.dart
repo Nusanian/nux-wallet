@@ -281,6 +281,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rentalTierKecil => 'Small';
+
+  @override
+  String get rentalTierSedang => 'Medium';
+
+  @override
+  String get rentalTierBesar => 'Large';
+
+  @override
+  String get rentalTierRaksasa => 'Giant';
+
+  @override
+  String get rentalTierPaus => 'Whale';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Colossal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legend';
+
+  @override
   String get rentalRentButton => 'Rent';
 
   @override

@@ -404,7 +404,14 @@ class _JelajahScreenState extends State<JelajahScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.rentalChannelLabel(record.packageLabel),
+                    l10n.rentalChannelLabel(
+                      rentalLocalizedLabel(
+                        l10n,
+                        record.packageId,
+                        record.durationSecs,
+                        record.packageLabel,
+                      ),
+                    ),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -514,7 +521,12 @@ class _JelajahScreenState extends State<JelajahScreen> {
             children: [
               Expanded(
                 child: Text(
-                  paket.label,
+                  rentalLocalizedLabel(
+                    l10n,
+                    paket.id,
+                    paket.durationSecs,
+                    paket.label,
+                  ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -579,7 +591,12 @@ class _JelajahScreenState extends State<JelajahScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              paket.label,
+              rentalLocalizedLabel(
+                l10n,
+                paket.id,
+                paket.durationSecs,
+                paket.label,
+              ),
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,

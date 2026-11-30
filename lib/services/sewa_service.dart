@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../l10n/app_localizations.dart';
 
 /// Paket sewa channel dari mesin sewa (`GET /paket`).
 class SewaPackage {
@@ -197,6 +198,34 @@ RentalStep rentalStepFromStatus(String status) {
     minutes: sisa.inMinutes % 60,
     expired: false,
   );
+}
+
+/// Nama paket sewa mengikuti bahasa aplikasi (NUX, 30 Nov 2026).
+///
+/// Server mengirim `id` stabil ("kecil-7") + label berbahasa
+/// Indonesia; label yang tampil dirangkai dari nama tier lokal +
+/// durasi lokal ("Small — 7 days"). Tier tak dikenal (paket baru
+/// dari server) → label server sebagai cadangan, bukan crash.
+String rentalLocalizedLabel(
+  AppLocalizations l10n,
+  String packageId,
+  int durationSecs,
+  String fallbackLabel,
+) {
+  final tier = switch (packageId.split('-').first) {
+    'kecil' => l10n.rentalTierKecil,
+    'sedang' => l10n.rentalTierSedang,
+    'besar' => l10n.rentalTierBesar,
+    'raksasa' => l10n.rentalTierRaksasa,
+    'paus' => l10n.rentalTierPaus,
+    'jumbo' => l10n.rentalTierJumbo,
+    'kolosal' => l10n.rentalTierKolosal,
+    'titan' => l10n.rentalTierTitan,
+    'legenda' => l10n.rentalTierLegenda,
+    _ => null,
+  };
+  if (tier == null) return fallbackLabel;
+  return '$tier — ${l10n.rentalDays(durationSecs ~/ 86400)}';
 }
 
 /// Klien HTTP mesin sewa channel ELNUX.

@@ -137,6 +137,15 @@
       }
     }
   },
+  "rentalTierKecil": "Small",
+  "rentalTierSedang": "Medium",
+  "rentalTierBesar": "Large",
+  "rentalTierRaksasa": "Giant",
+  "rentalTierPaus": "Whale",
+  "rentalTierJumbo": "Jumbo",
+  "rentalTierKolosal": "Colossal",
+  "rentalTierTitan": "Titan",
+  "rentalTierLegenda": "Legend",
   "rentalRentButton": "Rent",
   "rentalRentPayButton": "Rent — pay {fee}",
   "@rentalRentPayButton": {

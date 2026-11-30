@@ -1432,7 +1432,14 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
   /// (belum ada expires_at) tampilkan label status ordernya.
   String _teksSewa(RentalRecord rental) {
     final l10n = context.l10n;
-    final label = l10n.rentalChannelLabel(rental.packageLabel);
+    final label = l10n.rentalChannelLabel(
+      rentalLocalizedLabel(
+        l10n,
+        rental.packageId,
+        rental.durationSecs,
+        rental.packageLabel,
+      ),
+    );
     if (rental.expiresAt == null) {
       return '$label — ${_labelStatusSewa(rental.status)}';
     }

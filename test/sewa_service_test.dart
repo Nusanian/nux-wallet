@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:nux_wallet/l10n/app_localizations.dart';
 import 'package:nux_wallet/services/sewa_service.dart';
 
 const _packagesJson =
@@ -219,6 +221,64 @@ void main() {
       final parts =
           rentalRemainingParts(expiresAtEpoch: expires, now: now);
       expect(parts.expired, isTrue);
+    });
+  });
+
+  group('rentalLocalizedLabel', () {
+    test('tier ID mengikuti bahasa Indonesia', () {
+      final l10n = lookupAppLocalizations(const Locale('id'));
+      expect(
+        rentalLocalizedLabel(l10n, 'kecil-7', 604800, 'Kecil — 7 hari'),
+        'Kecil — 7 hari',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'raksasa-30', 2592000, 'Raksasa — 30 hari'),
+        'Raksasa — 30 hari',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'legenda-30', 2592000, 'Legenda — 30 hari'),
+        'Legenda — 30 hari',
+      );
+    });
+
+    test('tier EN mengikuti bahasa Inggris', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        rentalLocalizedLabel(l10n, 'kecil-7', 604800, 'Kecil — 7 hari'),
+        'Small — 7 days',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'sedang-7', 604800, 'Sedang — 7 hari'),
+        'Medium — 7 days',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'paus-30', 2592000, 'Paus — 30 hari'),
+        'Whale — 30 days',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'kolosal-30', 2592000, 'Kolosal — 30 hari'),
+        'Colossal — 30 days',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'titan-30', 2592000, 'Titan — 30 hari'),
+        'Titan — 30 days',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'jumbo-30', 2592000, 'Jumbo — 30 hari'),
+        'Jumbo — 30 days',
+      );
+    });
+
+    test('tier tak dikenal -> label server (cadangan)', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        rentalLocalizedLabel(l10n, 'baru-14', 1209600, 'Baru — 14 hari'),
+        'Baru — 14 hari',
+      );
+      expect(
+        rentalLocalizedLabel(l10n, 'tanpatanda', 604800, 'Label Server'),
+        'Label Server',
+      );
     });
   });
 }
