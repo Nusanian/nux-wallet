@@ -29,12 +29,14 @@ import 'screens/offline_spike_screen.dart';
 import 'screens/offline_mode_screen.dart';
 import 'screens/printer_settings_screen.dart';
 import 'screens/privacy_policy_screen.dart';
+import 'screens/store_license_screen.dart';
 import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
+import 'services/store_license.dart';
 import 'services/lsp_service.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
@@ -1667,13 +1669,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 );
               },
-              onOpenStoreMode: () {
-                Navigator.push(
+              // Gerbang lisensi Tokow (sekali bayar, 30 Nov 2026):
+              // tanpa bukti sah (kode lisensi OTA / pembelian Play),
+              // ketukan ini membuka layar paywall, bukan kasir.
+              // Kode tersimpan diverifikasi ulang terhadap node id
+              // dompet setiap kali dibuka — tanpa boolean mentah.
+              onOpenStoreMode: () async {
+                final nodeId = await lspService.ownNodeId();
+                if (!context.mounted) return;
+                if (await StoreLicenseService().isUnlocked(nodeId)) {
+                  if (!context.mounted) return;
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoreModeScreen(lspService: lspService),
+                    ),
+                  );
+                  return;
+                }
+                if (!context.mounted) return;
+                final activated = await Navigator.push<bool>(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => StoreModeScreen(lspService: lspService),
+                    builder: (_) => StoreLicenseScreen(nodeIdHex: nodeId),
                   ),
                 );
+                if (activated == true && context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoreModeScreen(lspService: lspService),
+                    ),
+                  );
+                }
               },
             ),
           ],

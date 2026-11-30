@@ -16,6 +16,7 @@ import '../services/store_telegram.dart';
 import '../services/store_hold.dart';
 import '../services/store_operators.dart';
 import '../services/store_order_history.dart';
+import '../services/store_license.dart';
 import '../services/store_settings.dart';
 import '../services/store_shift.dart';
 import '../utils/animated_checkmark.dart';
@@ -34,6 +35,7 @@ import 'scan_screen.dart';
 import 'store_customers_screen.dart';
 import 'store_operator_gate.dart';
 import 'store_receipt_preview.dart';
+import 'store_license_screen.dart';
 import 'store_point_rules_screen.dart';
 import 'store_reports_screen.dart';
 import 'store_sales_history_screen.dart';
@@ -161,6 +163,13 @@ class _StoreModeScreenState extends State<StoreModeScreen>
   /// menampilkan nomor token.
   String _outletId = '';
 
+  /// Lisensi Tokow (sekali bayar, 30 Nov 2026): node id dompet +
+  /// apakah gerbang lolos saat layar ini dibuka. Diperiksa ulang
+  /// sesudah kembali dari layar bawah yang bisa mengaktifkan
+  /// lisensi (laporan / pengaturan / katalog).
+  String? _licenseNodeId;
+  bool _licenseUnlocked = false;
+
   // --- Penjualan terakhir & panel sukses ---
   // (Penghitung token kini dinaikkan di dalam transaksi
   // pelunasan basis data — lihat recordSettledSale.)
@@ -252,9 +261,27 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     try {
       final nodeId = await widget.lspService.ownNodeId();
       if (!mounted) return;
-      setState(() => _outletId = outletIdFromNodeId(nodeId));
+      final unlocked = await StoreLicenseService().isUnlocked(nodeId);
+      if (!mounted) return;
+      setState(() {
+        _outletId = outletIdFromNodeId(nodeId);
+        _licenseNodeId = nodeId;
+        _licenseUnlocked = unlocked;
+      });
     } catch (_) {
       // Node belum berjalan — biarkan kosong.
+    }
+  }
+
+  /// Periksa ulang lisensi sesudah kembali dari layar bawah
+  /// (laporan / pengaturan / katalog) — merchant bisa saja
+  /// mengaktifkan lisensi dari sana lewat paywall.
+  Future<void> _refreshLicense() async {
+    final unlocked = await StoreLicenseService().isUnlocked(
+      _licenseNodeId,
+    );
+    if (mounted && unlocked != _licenseUnlocked) {
+      setState(() => _licenseUnlocked = unlocked);
     }
   }
 
@@ -1448,12 +1475,15 @@ class _StoreModeScreenState extends State<StoreModeScreen>
       builder: (_) => _CatalogManagerSheet(
         initialItems: _catalog,
         initialCode: initialCode,
+        isUnlocked: _licenseUnlocked,
+        nodeIdHex: _licenseNodeId,
         onChanged: (items) {
           setState(() => _catalog = items);
           _catalogStore.save(items);
         },
       ),
     );
+    if (mounted) await _refreshLicense();
   }
 
   // ------------------------------------------------------------------
@@ -2185,8 +2215,14 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const StoreReportsScreen()),
+      MaterialPageRoute(
+        builder: (_) => StoreReportsScreen(
+          isUnlocked: _licenseUnlocked,
+          nodeIdHex: _licenseNodeId,
+        ),
+      ),
     );
+    if (mounted) await _refreshLicense();
   }
 
   /// Buka Pengaturan Toko — wilayah admin (keputusan (a)):
@@ -2197,10 +2233,16 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => StoreSettingsScreen()),
+      MaterialPageRoute(
+        builder: (_) => StoreSettingsScreen(
+          isUnlocked: _licenseUnlocked,
+          nodeIdHex: _licenseNodeId,
+        ),
+      ),
     );
     if (!mounted) return;
     final s = await _settingsStore.load();
+    await _refreshLicense();
     if (mounted) setState(() => _settings = s);
   }
 
@@ -4905,11 +4947,18 @@ class _CatalogManagerSheet extends StatefulWidget {
     required this.initialItems,
     required this.onChanged,
     this.initialCode,
+    this.isUnlocked = false,
+    this.nodeIdHex,
   });
 
   final List<CatalogItem> initialItems;
   final String? initialCode;
   final ValueChanged<List<CatalogItem>> onChanged;
+
+  /// Tokow berbayar (30 Nov 2026): versi gratis maksimal
+  /// [freeTierMaxProducts] produk — tambah ke-6 membuka paywall.
+  final bool isUnlocked;
+  final String? nodeIdHex;
 
   @override
   State<_CatalogManagerSheet> createState() => _CatalogManagerSheetState();
@@ -4918,10 +4967,15 @@ class _CatalogManagerSheet extends StatefulWidget {
 class _CatalogManagerSheetState extends State<_CatalogManagerSheet> {
   late List<CatalogItem> _items;
 
+  /// Status terbuka layar ini (bisa berubah bila merchant
+  /// mengaktifkan lisensi dari paywall di tengah kelola katalog).
+  late bool _unlocked;
+
   @override
   void initState() {
     super.initState();
     _items = List.of(widget.initialItems);
+    _unlocked = widget.isUnlocked;
     final code = widget.initialCode;
     if (code != null && code.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -4941,6 +4995,19 @@ class _CatalogManagerSheetState extends State<_CatalogManagerSheet> {
     String? initialCode,
   }) async {
     final l10n = context.l10n;
+    // Batas gratis (30 Nov 2026): produk ke-6 butuh Tokow
+    // berbayar. Ubah produk yang sudah ada tetap bebas — yang
+    // dihitung hanya TAMBAH baru melewati batas.
+    if (existing == null &&
+        catalogAddBlocked(itemCount: _items.length, isUnlocked: _unlocked)) {
+      final activated = await requestStoreUnlock(
+        context,
+        nodeIdHex: widget.nodeIdHex,
+        reason: l10n.storeLicenseFreeProducts,
+      );
+      if (!activated || !mounted) return;
+      setState(() => _unlocked = true);
+    }
     final existingDiscount = existing?.defaultDiscount;
     // Kode produk (keputusan NUX 8 Nov 2026): kode adalah kunci
     // input pesanan lewat pindai, jadi WAJIB selalu ada. Saat

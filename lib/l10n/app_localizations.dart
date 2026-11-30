@@ -1604,6 +1604,162 @@ abstract class AppLocalizations {
   /// **'Kasir toko — penjualan rupiah & program poin nusan'**
   String get storeModeSubtitle;
 
+  /// No description provided for @storeLicenseTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tokow — Sekali Bayar'**
+  String get storeLicenseTitle;
+
+  /// No description provided for @storeLicensePrice.
+  ///
+  /// In id, this message translates to:
+  /// **'Rp300.000 sekali bayar, seumur hidup'**
+  String get storeLicensePrice;
+
+  /// No description provided for @storeLicensePackageTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang didapat'**
+  String get storeLicensePackageTitle;
+
+  /// No description provided for @storeLicensePackage1.
+  ///
+  /// In id, this message translates to:
+  /// **'Update lifetime'**
+  String get storeLicensePackage1;
+
+  /// No description provided for @storeLicensePackage2.
+  ///
+  /// In id, this message translates to:
+  /// **'Free request fitur bila masuk akal'**
+  String get storeLicensePackage2;
+
+  /// No description provided for @storeLicensePackage3.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsultasi gratis penerapan di toko'**
+  String get storeLicensePackage3;
+
+  /// No description provided for @storeLicenseNodeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Dompet (node id)'**
+  String get storeLicenseNodeTitle;
+
+  /// No description provided for @storeLicenseNodeCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin'**
+  String get storeLicenseNodeCopy;
+
+  /// No description provided for @storeLicenseNodeCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'ID dompet disalin'**
+  String get storeLicenseNodeCopied;
+
+  /// No description provided for @storeLicenseNodeMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.'**
+  String get storeLicenseNodeMissing;
+
+  /// No description provided for @storeLicenseCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode lisensi'**
+  String get storeLicenseCodeLabel;
+
+  /// No description provided for @storeLicenseCodeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel kode dari NUX di sini'**
+  String get storeLicenseCodeHint;
+
+  /// No description provided for @storeLicenseActivate.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get storeLicenseActivate;
+
+  /// No description provided for @storeLicenseValid.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi aktif — Tokow terbuka.'**
+  String get storeLicenseValid;
+
+  /// No description provided for @storeLicenseOpenStore.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Tokow'**
+  String get storeLicenseOpenStore;
+
+  /// No description provided for @storeLicenseFormatError.
+  ///
+  /// In id, this message translates to:
+  /// **'Format kode salah — periksa lagi tempelanmu.'**
+  String get storeLicenseFormatError;
+
+  /// No description provided for @storeLicenseMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.'**
+  String get storeLicenseMismatch;
+
+  /// No description provided for @storeLicenseNoKey.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.'**
+  String get storeLicenseNoKey;
+
+  /// No description provided for @storeLicenseHowTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara beli'**
+  String get storeLicenseHowTitle;
+
+  /// No description provided for @storeLicenseHowBody.
+  ///
+  /// In id, this message translates to:
+  /// **'1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.'**
+  String get storeLicenseHowBody;
+
+  /// No description provided for @storeLicensePlaySoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.'**
+  String get storeLicensePlaySoon;
+
+  /// No description provided for @storeLicenseFreeProducts.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.'**
+  String get storeLicenseFreeProducts;
+
+  /// No description provided for @storeLicenseFreeReports.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan ini hanya untuk Tokow berbayar.'**
+  String get storeLicenseFreeReports;
+
+  /// No description provided for @storeLicenseFreeReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.'**
+  String get storeLicenseFreeReceipt;
+
+  /// No description provided for @storeLicenseFreeUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.'**
+  String get storeLicenseFreeUsers;
+
+  /// No description provided for @storeLicenseUnlockNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Kunci Tokow'**
+  String get storeLicenseUnlockNow;
+
   /// No description provided for @storeIdleHint.
   ///
   /// In id, this message translates to:

@@ -853,6 +853,94 @@ class AppLocalizationsId extends AppLocalizations {
       'Kasir toko — penjualan rupiah & program poin nusan';
 
   @override
+  String get storeLicenseTitle => 'Tokow — Sekali Bayar';
+
+  @override
+  String get storeLicensePrice => 'Rp300.000 sekali bayar, seumur hidup';
+
+  @override
+  String get storeLicensePackageTitle => 'Yang didapat';
+
+  @override
+  String get storeLicensePackage1 => 'Update lifetime';
+
+  @override
+  String get storeLicensePackage2 => 'Free request fitur bila masuk akal';
+
+  @override
+  String get storeLicensePackage3 => 'Konsultasi gratis penerapan di toko';
+
+  @override
+  String get storeLicenseNodeTitle => 'ID Dompet (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Salin';
+
+  @override
+  String get storeLicenseNodeCopied => 'ID dompet disalin';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Dompet belum berjalan — buka ELNUX sampai dompet aktif, lalu kembali ke sini.';
+
+  @override
+  String get storeLicenseCodeLabel => 'Kode lisensi';
+
+  @override
+  String get storeLicenseCodeHint => 'Tempel kode dari NUX di sini';
+
+  @override
+  String get storeLicenseActivate => 'Aktifkan';
+
+  @override
+  String get storeLicenseValid => 'Lisensi aktif — Tokow terbuka.';
+
+  @override
+  String get storeLicenseOpenStore => 'Buka Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Format kode salah — periksa lagi tempelanmu.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.';
+
+  @override
+  String get storeLicenseHowTitle => 'Cara beli';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.';
+
+  @override
+  String get storeLicenseFreeReports =>
+      'Laporan ini hanya untuk Tokow berbayar.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Versi gratis: maksimal 1 user — buka kunci untuk tambah operator.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Buka Kunci Tokow';
+
+  @override
   String get storeIdleHint =>
       'Susun pesanan, lalu selesaikan pembayaran dalam rupiah. Poin nusan diperoleh pelanggan sesudah penjualan lunas.';
 

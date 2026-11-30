@@ -852,6 +852,93 @@ class AppLocalizationsEn extends AppLocalizations {
       'Store cashier — rupiah sales & nusan points program';
 
   @override
+  String get storeLicenseTitle => 'Tokow — One-Time Payment';
+
+  @override
+  String get storeLicensePrice => 'Rp300,000 one-time, lifetime';
+
+  @override
+  String get storeLicensePackageTitle => 'What you get';
+
+  @override
+  String get storeLicensePackage1 => 'Lifetime updates';
+
+  @override
+  String get storeLicensePackage2 => 'Free feature requests when reasonable';
+
+  @override
+  String get storeLicensePackage3 => 'Free consultation for in-store setup';
+
+  @override
+  String get storeLicenseNodeTitle => 'Wallet ID (node id)';
+
+  @override
+  String get storeLicenseNodeCopy => 'Copy';
+
+  @override
+  String get storeLicenseNodeCopied => 'Wallet ID copied';
+
+  @override
+  String get storeLicenseNodeMissing =>
+      'Wallet is not running yet — open ELNUX until the wallet is active, then come back here.';
+
+  @override
+  String get storeLicenseCodeLabel => 'License code';
+
+  @override
+  String get storeLicenseCodeHint => 'Paste the code from NUX here';
+
+  @override
+  String get storeLicenseActivate => 'Activate';
+
+  @override
+  String get storeLicenseValid => 'License active — Tokow is open.';
+
+  @override
+  String get storeLicenseOpenStore => 'Open Tokow';
+
+  @override
+  String get storeLicenseFormatError =>
+      'Wrong code format — check what you pasted.';
+
+  @override
+  String get storeLicenseMismatch =>
+      'This code does not match this wallet — a code is bound to the buyer\'s wallet ID.';
+
+  @override
+  String get storeLicenseNoKey =>
+      'Licenses cannot be verified in this build yet — the operator key is not installed.';
+
+  @override
+  String get storeLicenseHowTitle => 'How to buy';
+
+  @override
+  String get storeLicenseHowBody =>
+      '1. Copy the wallet ID above and send it to NUX.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code NUX sends you in the field above, then tap Activate.';
+
+  @override
+  String get storeLicensePlaySoon =>
+      'Google Play payment comes when ELNUX launches on the Play Store.';
+
+  @override
+  String get storeLicenseFreeProducts =>
+      'Free version: max 5 products — unlock to add more.';
+
+  @override
+  String get storeLicenseFreeReports => 'This report is for paid Tokow only.';
+
+  @override
+  String get storeLicenseFreeReceipt =>
+      'Receipt settings are for paid Tokow only — defaults apply.';
+
+  @override
+  String get storeLicenseFreeUsers =>
+      'Free version: max 1 user — unlock to add operators.';
+
+  @override
+  String get storeLicenseUnlockNow => 'Unlock Tokow';
+
+  @override
   String get storeIdleHint =>
       'Build an order, then settle the payment in rupiah. Customers earn nusan points after a settled sale.';
 

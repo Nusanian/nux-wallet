@@ -29,11 +29,23 @@ import 'store_point_rules_screen.dart';
 /// Simpan. Penyimpanan segera membaca simpanan terakhir lalu
 /// mengubah satu field saja, jadi coretan teks yang belum
 /// disimpan tidak ikut tertulis.
+///
+/// Batas gratis (30 Nov 2026): pengaturan nota (nama toko =
+/// kop struk + teks kaki struk) hanya untuk Tokow berbayar —
+/// di versi gratis kedua field itu terkunci (pakai bawaan) dan
+/// Simpan tidak mengubahnya. [isUnlocked] dibawa dari layar
+/// Mode Toko (bawaan false = terkunci, fail-closed).
 class StoreSettingsScreen extends StatefulWidget {
-  StoreSettingsScreen({super.key, StoreSettingsStore? store})
-    : _store = store ?? StoreSettingsStore();
+  StoreSettingsScreen({
+    super.key,
+    StoreSettingsStore? store,
+    this.isUnlocked = false,
+    this.nodeIdHex,
+  }) : _store = store ?? StoreSettingsStore();
 
   final StoreSettingsStore _store;
+  final bool isUnlocked;
+  final String? nodeIdHex;
 
   @override
   State<StoreSettingsScreen> createState() => _StoreSettingsScreenState();
@@ -58,6 +70,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   List<String> _methods = const [];
   bool _pointsEnabled = true;
   bool _showToken = true;
+
+  /// Pengaturan saat layar dibuka — dipakai Simpan saat nota
+  /// terkunci (nama + kaki struk tidak boleh berubah di versi
+  /// gratis, walau controller sempat terisi nilai lain).
+  StoreSettings _loaded = StoreSettings.defaults;
   bool _loading = true;
   String? _error;
 
@@ -95,6 +112,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     final settings = await _store.load();
     if (!mounted) return;
     setState(() {
+      _loaded = settings;
       _nameController.text = settings.storeName;
       _addressController.text = settings.storeAddress;
       _cityController.text = settings.storeCity;
@@ -170,7 +188,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       return;
     }
     final settings = StoreSettings(
-      storeName: _nameController.text.trim(),
+      // Nota terkunci di versi gratis: nama + kaki struk ikut
+      // nilai yang sudah tersimpan, bukan coretan di layar.
+      storeName: widget.isUnlocked
+          ? _nameController.text.trim()
+          : _loaded.storeName,
       pointsEnabled: _pointsEnabled,
       earnStepRp: step,
       earnPointsPerStep: perStep,
@@ -179,7 +201,9 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       storeAddress: _addressController.text.trim(),
       storeCity: _cityController.text.trim(),
       showTokenNumber: _showToken,
-      receiptFooterText: _footerController.text.trim(),
+      receiptFooterText: widget.isUnlocked
+          ? _footerController.text.trim()
+          : _loaded.receiptFooterText,
       adminDiscountThresholdPercent: threshold,
       paymentMethods: normalizePaymentMethods(_methods),
       telegramBotToken: _tgTokenController.text.trim(),
@@ -239,8 +263,14 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
               children: [
                 TextField(
                   controller: _nameController,
+                  // Nota terkunci di versi gratis (nama toko = kop
+                  // struk): field nonaktif + alasan di bawahnya.
+                  enabled: widget.isUnlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsStoreName,
+                    helperText: widget.isUnlocked
+                        ? null
+                        : l10n.storeLicenseFreeReceipt,
                     filled: true,
                     fillColor: context.palette.cardAlt,
                     border: OutlineInputBorder(
@@ -335,13 +365,18 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                 const SizedBox(height: 22),
                 TextField(
                   controller: _footerController,
+                  // Kaki struk terkunci di versi gratis (lihat nama
+                  // toko di atas): nonaktif + alasan di helperText.
+                  enabled: widget.isUnlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsFooterText,
                     hintText: l10n.storeSettingsFooterTextHint,
                     // Instruksi "kosongkan…" pindah ke helperText
                     // yang membungkus — sebagai hint ia terpotong
                     // (44 karakter).
-                    helperText: l10n.storeSettingsFooterTextHelper,
+                    helperText: widget.isUnlocked
+                        ? l10n.storeSettingsFooterTextHelper
+                        : l10n.storeLicenseFreeReceipt,
                     filled: true,
                     fillColor: context.palette.cardAlt,
                     border: OutlineInputBorder(
@@ -558,7 +593,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const StoreOperatorsScreen(),
+                      builder: (_) => StoreOperatorsScreen(
+                        isUnlocked: widget.isUnlocked,
+                        nodeIdHex: widget.nodeIdHex,
+                      ),
                     ),
                   ),
                   icon: const Icon(Icons.people_rounded, size: 19),
