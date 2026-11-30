@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nux_wallet/services/store_license.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +21,25 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  group('kunci operator terpasang (konstanta, 30 Nov 2026)', () {
+    test('konstanta public key = 32 byte dan gerbang tidak lagi '
+        'kunciBelumAda', () async {
+      // Kunci produksi NUX (ditempel dari PC-nya). Kode lab dibuat
+      // dengan kunci lain, jadi lawan kunci ini hasilnya
+      // tidakCocok — yang penting BUKAN kunciBelumAda: itu
+      // membuktikan kunci terurai 32 byte dan gerbang hidup.
+      // (Bukti penuh butuh kode yang NUX tandatangani dengan
+      // private key-nya — diuji lapangan sesudah penjualan
+      // pertama, bukan di sini.)
+      expect(base64Decode(storeLicensePublicKeyB64).length, 32);
+      final service = StoreLicenseService();
+      expect(
+        await service.verifyCode(_code, _nodeId),
+        LicenseCheck.tidakCocok,
+      );
+    });
   });
 
   group('StoreLicenseService.verifyCode (Ed25519, kunci lab)', () {

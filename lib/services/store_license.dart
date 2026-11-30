@@ -7,13 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Public key operator Tokow (base64, 32 byte) — dimasukkan ke
 /// aplikasi sebagai konstanta (rancangan-lisensi-mode-toko.md §3).
 ///
-/// NILAI SEMENTARA: KOSONG. NUX membuat keypair di PC-nya
+/// TERPASANG 30 Nov 2026: NUX membuat keypair di PC-nya
 /// (`python3 buat_lisensi.py buat-keypair`) dan mengirim HANYA
-/// public key-nya (base64); Strider menempelkannya di sini.
-/// Selama kosong, gerbang TERTUTUP (fail-closed): tidak ada kode
-/// yang bisa lolos verifikasi — Tokow tetap terkunci untuk semua
-/// orang sampai kunci asli terpasang.
-const storeLicensePublicKeyB64 = '';
+/// public key-nya; Strider menempelkannya di sini. Private key
+/// tidak pernah disentuh Strider, tidak ada di repo/chat.
+/// Gerbang kini HIDUP: kode lisensi OTA bisa diverifikasi
+/// terhadap node id dompet (offline, tiap buka Tokow).
+const storeLicensePublicKeyB64 = 'hxoW83ThOrspWhqbvW3WEbXtL4yS5d7xTh54yIHxYz0=';
 
 /// Kunci SharedPreferences untuk kode lisensi tersimpan.
 /// Yang disimpan adalah KODE-nya (bukan boolean): gerbang
