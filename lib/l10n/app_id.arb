@@ -124,6 +124,124 @@
       }
     }
   },
+  "rentalTitle": "Sewa Channel",
+  "rentalSubtitle": "Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.",
+  "rentalCapacity": "Kapasitas",
+  "rentalDuration": "Durasi",
+  "rentalFee": "Biaya",
+  "rentalDays": "{days} hari",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRentButton": "Sewa",
+  "rentalRentPayButton": "Sewa — bayar {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.",
+  "rentalBenefitNoWait": "Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.",
+  "rentalStayConnectedTitle": "Tetap di aplikasi sampai channel siap",
+  "rentalStayConnectedBody": "Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.",
+  "rentalStayConnectedHint": "Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.",
+  "rentalPayTitle": "Bayar biaya sewa",
+  "rentalPayFromBalanceHint": "Biaya {fee} dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Bayar dari Saldo ELNUX",
+  "rentalPayInvoiceLabel": "Invoice biaya",
+  "rentalPayExpiry": "Bayar dalam 15 menit, atau order batal otomatis.",
+  "rentalPaying": "Mengirim pembayaran…",
+  "rentalPayFailed": "Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.",
+  "rentalCopyInvoice": "Salin Invoice",
+  "rentalInvoiceCopied": "Invoice disalin",
+  "rentalWaitPayment": "Pembayaran dikirim — menunggu mesin mengonfirmasi…",
+  "rentalPaid": "Pembayaran diterima — mesin membuka channel…",
+  "rentalOpening": "Channel sedang dibuka…",
+  "rentalActive": "Channel sewa aktif",
+  "rentalCanReceive": "Bisa terima sampai sekitar {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "Sisa {days} hari {hours} jam",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "Sisa {hours} jam {minutes} mnt",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "Sisa {minutes} mnt",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Masa sewa habis",
+  "rentalExpiresOn": "Berakhir {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Sewa {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Masa sewa habis — channel sedang ditutup…",
+  "rentalDone": "Sewa selesai — channel sudah ditutup.",
+  "rentalFailed": "Order dibatalkan — biaya tidak dibayar tepat waktu.",
+  "rentalNewOrder": "Buat Order Baru",
+  "rentalDoneButton": "Selesai",
+  "rentalLoadFailed": "Tidak bisa memuat paket — periksa internet lalu coba lagi.",
+  "rentalRetry": "Coba Lagi",
+  "rentalTooManyOrders": "Terlalu banyak order aktif untuk dompet ini (maks 3).",
+  "rentalNoTreasury": "Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.",
+  "rentalCtrlError": "Mesin sewa sedang bermasalah — coba lagi sebentar lagi.",
+  "rentalOrderFailed": "Gagal membuat order sewa.",
+  "rentalNodeNotReady": "Dompet belum berjalan — buka dompet dulu.",
+  "rentalPollFailed": "Tidak bisa memuat status terbaru — mencoba lagi…",
+  "profileNodeId": "ID Node Dompet",
+  "profileNodeIdSubtitle": "Dipakai untuk sewa channel & sambung manual antar-HP.",
+  "profileNodeNotReady": "Dompet belum berjalan — ID node muncul sesudah dompet jalan.",
   "home": "Beranda",
   "history": "Riwayat",
   "profile": "Profil",

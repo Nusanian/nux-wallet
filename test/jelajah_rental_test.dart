@@ -1,0 +1,191 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:nux_wallet/l10n/app_localizations.dart';
+import 'package:nux_wallet/screens/jelajah_screen.dart';
+import 'package:nux_wallet/services/lsp_service.dart';
+import 'package:nux_wallet/services/rental_orders.dart';
+import 'package:nux_wallet/services/sewa_service.dart';
+import 'package:nux_wallet/theme.dart';
+
+/// Etalase Sewa Channel di Jelajah (30 Nov 2026): paket dari server,
+/// kartu Sewaku, dan kartu gagal-muat. Layanan disuntik (MockClient);
+/// LspService asli dipakai tapi tidak pernah dipanggil di tes ini
+/// (ownNodeId/payInvoice hanya di alur Sewa, tidak di muat awal).
+
+Widget _app(Widget home) {
+  // JelajahScreen bukan Scaffold (di aplikasi ia tab di dalam
+  // Scaffold Beranda) — bungkus Scaffold di sini supaya TextField
+  // punya leluhur Material.
+  return MaterialApp(
+    theme: AppTheme.darkTheme,
+    locale: const Locale('id'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: home),
+  );
+}
+
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 25; i++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    if (finder.evaluate().isNotEmpty) return;
+  }
+  fail('konten tidak tampil: $finder');
+}
+
+MockClient _clientOk() {
+  return MockClient((request) async {
+    if (request.url.path == '/sewa/paket') {
+      return http.Response.bytes(
+        utf8.encode(
+          '{"packages":['
+          '{"id":"kecil-7","label":"Kecil — 7 hari",'
+          '"capacity_nusan":25000,"duration_secs":604800,"fee_nusan":2500},'
+          '{"id":"jumbo-30","label":"Jumbo — 30 hari",'
+          '"capacity_nusan":1000000000,"duration_secs":2592000,'
+          '"fee_nusan":100000000}]}',
+        ),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.Response('{}', 404);
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('Etalase Sewa Channel', () {
+    testWidgets('paket dari server tampil sebagai kartu',
+        (tester) async {
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: SewaService(client: _clientOk()),
+          ),
+        ),
+      );
+      await _pumpUntilFound(tester, find.text('Kecil — 7 hari'));
+      expect(find.text('Jumbo — 30 hari'), findsOneWidget);
+      expect(find.text('Sewa Channel'), findsOneWidget);
+      // Fee tampil di kartu (2.500 nusan, unit bawaan nusan).
+      expect(find.textContaining('2.500'), findsWidgets);
+    });
+
+    testWidgets('server gagal -> kartu coba-lagi, bukan crash',
+        (tester) async {
+      final gagal = SewaService(
+        client: MockClient((_) async => http.Response('error', 500)),
+      );
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: gagal,
+          ),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.text('Tidak bisa memuat paket — periksa internet lalu coba lagi.'),
+      );
+      expect(find.text('Coba Lagi'), findsOneWidget);
+    });
+
+    testWidgets('sewa aktif tampil di Sewaku dengan hitung mundur',
+        (tester) async {
+      final store = RentalOrderStore();
+      final expires = DateTime.now()
+              .add(const Duration(days: 6, hours: 4))
+              .millisecondsSinceEpoch ~/
+          1000;
+      await store.upsert(
+        RentalRecord(
+          orderId: 'sewa-abc123',
+          packageId: 'kecil-7',
+          packageLabel: 'Kecil — 7 hari',
+          capacityNusan: 25000,
+          feeNusan: 2500,
+          durationSecs: 604800,
+          userChannelId:
+              '324866683965752351048921409200041487816',
+          channelReadyAt: expires - 604800,
+          expiresAt: expires,
+          status: 'active',
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          invoice: 'lntn2500...',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: SewaService(client: _clientOk()),
+            rentalStore: store,
+          ),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.text('Sewa Kecil — 7 hari'),
+      );
+      expect(find.textContaining('Sisa 6 hari'), findsOneWidget);
+    });
+
+    testWidgets('ketuk kartu Sewaku -> layar order (channel aktif)',
+        (tester) async {
+      final store = RentalOrderStore();
+      final expires = DateTime.now()
+              .add(const Duration(days: 6, hours: 4))
+              .millisecondsSinceEpoch ~/
+          1000;
+      await store.upsert(
+        RentalRecord(
+          orderId: 'sewa-abc123',
+          packageId: 'kecil-7',
+          packageLabel: 'Kecil — 7 hari',
+          capacityNusan: 25000,
+          feeNusan: 2500,
+          durationSecs: 604800,
+          userChannelId:
+              '324866683965752351048921409200041487816',
+          channelReadyAt: expires - 604800,
+          expiresAt: expires,
+          status: 'active',
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          invoice: 'lntn2500...',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: SewaService(client: _clientOk()),
+            rentalStore: store,
+          ),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.text('Sewa Kecil — 7 hari'),
+      );
+      await tester.tap(find.text('Sewa Kecil — 7 hari'));
+      await _pumpUntilFound(tester, find.text('Channel sewa aktif'));
+      expect(find.textContaining('Bisa terima sampai sekitar'), findsOneWidget);
+    });
+  });
+}

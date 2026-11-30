@@ -554,6 +554,300 @@ abstract class AppLocalizations {
   /// **'Direktori diperbarui {time}'**
   String jelajahDirectoryUpdated(String time);
 
+  /// No description provided for @rentalTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa Channel'**
+  String get rentalTitle;
+
+  /// No description provided for @rentalSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.'**
+  String get rentalSubtitle;
+
+  /// No description provided for @rentalCapacity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapasitas'**
+  String get rentalCapacity;
+
+  /// No description provided for @rentalDuration.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi'**
+  String get rentalDuration;
+
+  /// No description provided for @rentalFee.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya'**
+  String get rentalFee;
+
+  /// No description provided for @rentalDays.
+  ///
+  /// In id, this message translates to:
+  /// **'{days} hari'**
+  String rentalDays(int days);
+
+  /// No description provided for @rentalRentButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa'**
+  String get rentalRentButton;
+
+  /// No description provided for @rentalRentPayButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa — bayar {fee}'**
+  String rentalRentPayButton(String fee);
+
+  /// No description provided for @rentalBenefitNoCapital.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.'**
+  String get rentalBenefitNoCapital;
+
+  /// No description provided for @rentalBenefitNoWait.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.'**
+  String get rentalBenefitNoWait;
+
+  /// No description provided for @rentalStayConnectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap di aplikasi sampai channel siap'**
+  String get rentalStayConnectedTitle;
+
+  /// No description provided for @rentalStayConnectedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.'**
+  String get rentalStayConnectedBody;
+
+  /// No description provided for @rentalStayConnectedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.'**
+  String get rentalStayConnectedHint;
+
+  /// No description provided for @rentalPayTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar biaya sewa'**
+  String get rentalPayTitle;
+
+  /// No description provided for @rentalPayFromBalanceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya {fee} dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).'**
+  String rentalPayFromBalanceHint(String fee);
+
+  /// No description provided for @rentalPayFromBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar dari Saldo ELNUX'**
+  String get rentalPayFromBalance;
+
+  /// No description provided for @rentalPayInvoiceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice biaya'**
+  String get rentalPayInvoiceLabel;
+
+  /// No description provided for @rentalPayExpiry.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar dalam 15 menit, atau order batal otomatis.'**
+  String get rentalPayExpiry;
+
+  /// No description provided for @rentalPaying.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim pembayaran…'**
+  String get rentalPaying;
+
+  /// No description provided for @rentalPayFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.'**
+  String get rentalPayFailed;
+
+  /// No description provided for @rentalCopyInvoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Invoice'**
+  String get rentalCopyInvoice;
+
+  /// No description provided for @rentalInvoiceCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice disalin'**
+  String get rentalInvoiceCopied;
+
+  /// No description provided for @rentalWaitPayment.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran dikirim — menunggu mesin mengonfirmasi…'**
+  String get rentalWaitPayment;
+
+  /// No description provided for @rentalPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran diterima — mesin membuka channel…'**
+  String get rentalPaid;
+
+  /// No description provided for @rentalOpening.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel sedang dibuka…'**
+  String get rentalOpening;
+
+  /// No description provided for @rentalActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel sewa aktif'**
+  String get rentalActive;
+
+  /// No description provided for @rentalCanReceive.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa terima sampai sekitar {amount}'**
+  String rentalCanReceive(String amount);
+
+  /// No description provided for @rentalRemainingDays.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {days} hari {hours} jam'**
+  String rentalRemainingDays(int days, int hours);
+
+  /// No description provided for @rentalRemainingHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {hours} jam {minutes} mnt'**
+  String rentalRemainingHours(int hours, int minutes);
+
+  /// No description provided for @rentalRemainingMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {minutes} mnt'**
+  String rentalRemainingMinutes(int minutes);
+
+  /// No description provided for @rentalExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Masa sewa habis'**
+  String get rentalExpired;
+
+  /// No description provided for @rentalExpiresOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Berakhir {date}'**
+  String rentalExpiresOn(String date);
+
+  /// No description provided for @rentalChannelLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa {label}'**
+  String rentalChannelLabel(String label);
+
+  /// No description provided for @rentalClosing.
+  ///
+  /// In id, this message translates to:
+  /// **'Masa sewa habis — channel sedang ditutup…'**
+  String get rentalClosing;
+
+  /// No description provided for @rentalDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Sewa selesai — channel sudah ditutup.'**
+  String get rentalDone;
+
+  /// No description provided for @rentalFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Order dibatalkan — biaya tidak dibayar tepat waktu.'**
+  String get rentalFailed;
+
+  /// No description provided for @rentalNewOrder.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Order Baru'**
+  String get rentalNewOrder;
+
+  /// No description provided for @rentalDoneButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get rentalDoneButton;
+
+  /// No description provided for @rentalLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa memuat paket — periksa internet lalu coba lagi.'**
+  String get rentalLoadFailed;
+
+  /// No description provided for @rentalRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get rentalRetry;
+
+  /// No description provided for @rentalTooManyOrders.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak order aktif untuk dompet ini (maks 3).'**
+  String get rentalTooManyOrders;
+
+  /// No description provided for @rentalNoTreasury.
+  ///
+  /// In id, this message translates to:
+  /// **'Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.'**
+  String get rentalNoTreasury;
+
+  /// No description provided for @rentalCtrlError.
+  ///
+  /// In id, this message translates to:
+  /// **'Mesin sewa sedang bermasalah — coba lagi sebentar lagi.'**
+  String get rentalCtrlError;
+
+  /// No description provided for @rentalOrderFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat order sewa.'**
+  String get rentalOrderFailed;
+
+  /// No description provided for @rentalNodeNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — buka dompet dulu.'**
+  String get rentalNodeNotReady;
+
+  /// No description provided for @rentalPollFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa memuat status terbaru — mencoba lagi…'**
+  String get rentalPollFailed;
+
+  /// No description provided for @profileNodeId.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Node Dompet'**
+  String get profileNodeId;
+
+  /// No description provided for @profileNodeIdSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipakai untuk sewa channel & sambung manual antar-HP.'**
+  String get profileNodeIdSubtitle;
+
+  /// No description provided for @profileNodeNotReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet belum berjalan — ID node muncul sesudah dompet jalan.'**
+  String get profileNodeNotReady;
+
   /// No description provided for @home.
   ///
   /// In id, this message translates to:

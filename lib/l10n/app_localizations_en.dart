@@ -260,6 +260,188 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rentalTitle => 'Rent a Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.';
+
+  @override
+  String get rentalCapacity => 'Capacity';
+
+  @override
+  String get rentalDuration => 'Duration';
+
+  @override
+  String get rentalFee => 'Fee';
+
+  @override
+  String rentalDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get rentalRentButton => 'Rent';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Rent — pay $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'No on-chain confirmation wait — the channel is ready to use right after paying.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Stay in the app until the channel is ready';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Do not close ELNUX yet — the channel opens through this phone\'s connection. If the phone disconnects, the service waits until it reconnects.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Stay in the app until the channel is ready — do not close ELNUX yet.';
+
+  @override
+  String get rentalPayTitle => 'Pay the rental fee';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'The $fee fee is paid from your ELNUX balance (off-chain, through an existing channel).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Pay from ELNUX Balance';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Fee invoice';
+
+  @override
+  String get rentalPayExpiry =>
+      'Pay within 15 minutes, or the order cancels automatically.';
+
+  @override
+  String get rentalPaying => 'Sending payment…';
+
+  @override
+  String get rentalPayFailed =>
+      'Payment failed — check your balance and connection, then try again.';
+
+  @override
+  String get rentalCopyInvoice => 'Copy Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice copied';
+
+  @override
+  String get rentalWaitPayment =>
+      'Payment sent — waiting for the service to confirm…';
+
+  @override
+  String get rentalPaid =>
+      'Payment received — the service is opening the channel…';
+
+  @override
+  String get rentalOpening => 'Opening the channel…';
+
+  @override
+  String get rentalActive => 'Rental channel active';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'You can receive up to about $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return '$days days $hours hours left';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return '$hours hours $minutes min left';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String get rentalExpired => 'Rental period over';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Rental $label';
+  }
+
+  @override
+  String get rentalClosing => 'Rental period over — closing the channel…';
+
+  @override
+  String get rentalDone => 'Rental finished — the channel is closed.';
+
+  @override
+  String get rentalFailed => 'Order cancelled — the fee was not paid in time.';
+
+  @override
+  String get rentalNewOrder => 'Create a New Order';
+
+  @override
+  String get rentalDoneButton => 'Done';
+
+  @override
+  String get rentalLoadFailed =>
+      'Could not load packages — check your connection and try again.';
+
+  @override
+  String get rentalRetry => 'Try Again';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Too many active orders for this wallet (max 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Not enough treasury funds for this package — try a smaller one.';
+
+  @override
+  String get rentalCtrlError =>
+      'The rental service is having trouble — try again shortly.';
+
+  @override
+  String get rentalOrderFailed => 'Could not create the rental order.';
+
+  @override
+  String get rentalNodeNotReady =>
+      'Wallet is not running — open the wallet first.';
+
+  @override
+  String get rentalPollFailed => 'Could not load the latest status — retrying…';
+
+  @override
+  String get profileNodeId => 'Wallet Node ID';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Used for channel rentals and manual phone-to-phone connections.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Wallet is not running — the node ID appears once the wallet is running.';
+
+  @override
   String get home => 'Home';
 
   @override

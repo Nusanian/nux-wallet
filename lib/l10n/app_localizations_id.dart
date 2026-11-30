@@ -260,6 +260,188 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get rentalTitle => 'Sewa Channel';
+
+  @override
+  String get rentalSubtitle =>
+      'Pinjam kapasitas terima dari LSP — tanpa modal on-chain, langsung pakai.';
+
+  @override
+  String get rentalCapacity => 'Kapasitas';
+
+  @override
+  String get rentalDuration => 'Durasi';
+
+  @override
+  String get rentalFee => 'Biaya';
+
+  @override
+  String rentalDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get rentalRentButton => 'Sewa';
+
+  @override
+  String rentalRentPayButton(String fee) {
+    return 'Sewa — bayar $fee';
+  }
+
+  @override
+  String get rentalBenefitNoCapital =>
+      'Tanpa modal on-chain — kapasitas channel adalah uang treasury LSP, kamu hanya membayar fee.';
+
+  @override
+  String get rentalBenefitNoWait =>
+      'Tanpa tunggu konfirmasi on-chain — channel langsung pakai sesudah bayar.';
+
+  @override
+  String get rentalStayConnectedTitle =>
+      'Tetap di aplikasi sampai channel siap';
+
+  @override
+  String get rentalStayConnectedBody =>
+      'Jangan tutup ELNUX dulu — channel dibuka lewat koneksi HP ini. Kalau HP terputus, mesin menunggu sampai HP terhubung lagi.';
+
+  @override
+  String get rentalStayConnectedHint =>
+      'Tetap di aplikasi sampai channel siap — jangan tutup ELNUX dulu.';
+
+  @override
+  String get rentalPayTitle => 'Bayar biaya sewa';
+
+  @override
+  String rentalPayFromBalanceHint(String fee) {
+    return 'Biaya $fee dibayar dari saldo ELNUX kamu (off-chain, lewat channel yang sudah ada).';
+  }
+
+  @override
+  String get rentalPayFromBalance => 'Bayar dari Saldo ELNUX';
+
+  @override
+  String get rentalPayInvoiceLabel => 'Invoice biaya';
+
+  @override
+  String get rentalPayExpiry =>
+      'Bayar dalam 15 menit, atau order batal otomatis.';
+
+  @override
+  String get rentalPaying => 'Mengirim pembayaran…';
+
+  @override
+  String get rentalPayFailed =>
+      'Pembayaran gagal — periksa saldo & koneksi, lalu coba lagi.';
+
+  @override
+  String get rentalCopyInvoice => 'Salin Invoice';
+
+  @override
+  String get rentalInvoiceCopied => 'Invoice disalin';
+
+  @override
+  String get rentalWaitPayment =>
+      'Pembayaran dikirim — menunggu mesin mengonfirmasi…';
+
+  @override
+  String get rentalPaid => 'Pembayaran diterima — mesin membuka channel…';
+
+  @override
+  String get rentalOpening => 'Channel sedang dibuka…';
+
+  @override
+  String get rentalActive => 'Channel sewa aktif';
+
+  @override
+  String rentalCanReceive(String amount) {
+    return 'Bisa terima sampai sekitar $amount';
+  }
+
+  @override
+  String rentalRemainingDays(int days, int hours) {
+    return 'Sisa $days hari $hours jam';
+  }
+
+  @override
+  String rentalRemainingHours(int hours, int minutes) {
+    return 'Sisa $hours jam $minutes mnt';
+  }
+
+  @override
+  String rentalRemainingMinutes(int minutes) {
+    return 'Sisa $minutes mnt';
+  }
+
+  @override
+  String get rentalExpired => 'Masa sewa habis';
+
+  @override
+  String rentalExpiresOn(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String rentalChannelLabel(String label) {
+    return 'Sewa $label';
+  }
+
+  @override
+  String get rentalClosing => 'Masa sewa habis — channel sedang ditutup…';
+
+  @override
+  String get rentalDone => 'Sewa selesai — channel sudah ditutup.';
+
+  @override
+  String get rentalFailed =>
+      'Order dibatalkan — biaya tidak dibayar tepat waktu.';
+
+  @override
+  String get rentalNewOrder => 'Buat Order Baru';
+
+  @override
+  String get rentalDoneButton => 'Selesai';
+
+  @override
+  String get rentalLoadFailed =>
+      'Tidak bisa memuat paket — periksa internet lalu coba lagi.';
+
+  @override
+  String get rentalRetry => 'Coba Lagi';
+
+  @override
+  String get rentalTooManyOrders =>
+      'Terlalu banyak order aktif untuk dompet ini (maks 3).';
+
+  @override
+  String get rentalNoTreasury =>
+      'Modal treasury tidak cukup untuk paket ini — coba paket yang lebih kecil.';
+
+  @override
+  String get rentalCtrlError =>
+      'Mesin sewa sedang bermasalah — coba lagi sebentar lagi.';
+
+  @override
+  String get rentalOrderFailed => 'Gagal membuat order sewa.';
+
+  @override
+  String get rentalNodeNotReady => 'Dompet belum berjalan — buka dompet dulu.';
+
+  @override
+  String get rentalPollFailed =>
+      'Tidak bisa memuat status terbaru — mencoba lagi…';
+
+  @override
+  String get profileNodeId => 'ID Node Dompet';
+
+  @override
+  String get profileNodeIdSubtitle =>
+      'Dipakai untuk sewa channel & sambung manual antar-HP.';
+
+  @override
+  String get profileNodeNotReady =>
+      'Dompet belum berjalan — ID node muncul sesudah dompet jalan.';
+
+  @override
   String get home => 'Beranda';
 
   @override

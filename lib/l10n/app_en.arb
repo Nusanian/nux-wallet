@@ -124,6 +124,124 @@
       }
     }
   },
+  "rentalTitle": "Rent a Channel",
+  "rentalSubtitle": "Borrow receiving capacity from the LSP — no on-chain funds needed, ready to use right away.",
+  "rentalCapacity": "Capacity",
+  "rentalDuration": "Duration",
+  "rentalFee": "Fee",
+  "rentalDays": "{days} days",
+  "@rentalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRentButton": "Rent",
+  "rentalRentPayButton": "Rent — pay {fee}",
+  "@rentalRentPayButton": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalBenefitNoCapital": "No on-chain funds needed — the channel capacity is LSP treasury money; you only pay the fee.",
+  "rentalBenefitNoWait": "No on-chain confirmation wait — the channel is ready to use right after paying.",
+  "rentalStayConnectedTitle": "Stay in the app until the channel is ready",
+  "rentalStayConnectedBody": "Do not close ELNUX yet — the channel opens through this phone's connection. If the phone disconnects, the service waits until it reconnects.",
+  "rentalStayConnectedHint": "Stay in the app until the channel is ready — do not close ELNUX yet.",
+  "rentalPayTitle": "Pay the rental fee",
+  "rentalPayFromBalanceHint": "The {fee} fee is paid from your ELNUX balance (off-chain, through an existing channel).",
+  "@rentalPayFromBalanceHint": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalPayFromBalance": "Pay from ELNUX Balance",
+  "rentalPayInvoiceLabel": "Fee invoice",
+  "rentalPayExpiry": "Pay within 15 minutes, or the order cancels automatically.",
+  "rentalPaying": "Sending payment…",
+  "rentalPayFailed": "Payment failed — check your balance and connection, then try again.",
+  "rentalCopyInvoice": "Copy Invoice",
+  "rentalInvoiceCopied": "Invoice copied",
+  "rentalWaitPayment": "Payment sent — waiting for the service to confirm…",
+  "rentalPaid": "Payment received — the service is opening the channel…",
+  "rentalOpening": "Opening the channel…",
+  "rentalActive": "Rental channel active",
+  "rentalCanReceive": "You can receive up to about {amount}",
+  "@rentalCanReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalRemainingDays": "{days} days {hours} hours left",
+  "@rentalRemainingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingHours": "{hours} hours {minutes} min left",
+  "@rentalRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalRemainingMinutes": "{minutes} min left",
+  "@rentalRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rentalExpired": "Rental period over",
+  "rentalExpiresOn": "Ends {date}",
+  "@rentalExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalChannelLabel": "Rental {label}",
+  "@rentalChannelLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalClosing": "Rental period over — closing the channel…",
+  "rentalDone": "Rental finished — the channel is closed.",
+  "rentalFailed": "Order cancelled — the fee was not paid in time.",
+  "rentalNewOrder": "Create a New Order",
+  "rentalDoneButton": "Done",
+  "rentalLoadFailed": "Could not load packages — check your connection and try again.",
+  "rentalRetry": "Try Again",
+  "rentalTooManyOrders": "Too many active orders for this wallet (max 3).",
+  "rentalNoTreasury": "Not enough treasury funds for this package — try a smaller one.",
+  "rentalCtrlError": "The rental service is having trouble — try again shortly.",
+  "rentalOrderFailed": "Could not create the rental order.",
+  "rentalNodeNotReady": "Wallet is not running — open the wallet first.",
+  "rentalPollFailed": "Could not load the latest status — retrying…",
+  "profileNodeId": "Wallet Node ID",
+  "profileNodeIdSubtitle": "Used for channel rentals and manual phone-to-phone connections.",
+  "profileNodeNotReady": "Wallet is not running — the node ID appears once the wallet is running.",
   "home": "Home",
   "history": "History",
   "profile": "Profile",

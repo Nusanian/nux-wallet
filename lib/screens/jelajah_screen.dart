@@ -4,13 +4,20 @@ import 'package:intl/intl.dart';
 
 import '../locale_controller.dart';
 import '../services/jelajah_registry.dart';
+import '../services/lsp_service.dart';
 import '../services/market_info.dart';
+import '../services/rental_orders.dart';
+import '../services/sewa_service.dart';
 import '../theme.dart';
+import '../unit_controller.dart';
 import '../utils/format.dart';
+import '../utils/friendly_error.dart';
+import 'rental_order_screen.dart';
 
 /// Layar Jelajah — pengganti tab Pasar.
 ///
-/// Dua seksi dalam satu halaman bergulir:
+/// Tiga seksi dalam satu halaman bergulir (keputusan NUX
+/// 25 Nov 2026, urutan dikoreksi 04:25):
 ///
 /// 1. **Info Pasar** (baca-saja): harga NUX terakhir dalam IDR dari
 ///    kuotasi langsung CoinPaprika (satu panggilan), perubahan 24
@@ -18,7 +25,13 @@ import '../utils/format.dart';
 ///    pembaruan. Seksi disembunyikan dengan anggun bila sumber
 ///    harga tidak terjangkau — tidak pernah menampilkan angka nol
 ///    atau angka basi tanpa cap waktu.
-/// 2. **Direktori Toko**: daftar toko Mode Toko terkurasi tim dari
+/// 2. **Etalase Sewa Channel** (baru, 30 Nov 2026 — penahanan UI
+///    NUX 25 Nov diangkat 30 Nov 19:31): kartu-kartu paket sewa
+///    dari mesin sewa (harga dari server, bukan hardcode).
+///    Hanya tampil di build testnet — layanan sewa mainnet belum
+///    ada (Fase D langkah 4), jadi di mainnet seksi ini
+///    disembunyikan.
+/// 3. **Direktori Toko**: daftar toko Mode Toko terkurasi tim dari
 ///    berkas registri statis. Kartu toko murni informasi (nama,
 ///    wilayah, jam, catatan, lencana program poin) dengan satu
 ///    tindakan netral: Salin Offer. Tidak ada tombol beli/jual/
@@ -26,7 +39,18 @@ import '../utils/format.dart';
 ///    sesuai pedoman Mode Toko dan hukum Indonesia (kripto adalah
 ///    aset yang diperdagangkan, bukan alat pembayaran).
 class JelajahScreen extends StatefulWidget {
-  const JelajahScreen({super.key});
+  const JelajahScreen({
+    super.key,
+    required this.lspService,
+    this.sewaService,
+    this.rentalStore,
+  });
+
+  final LspService lspService;
+
+  /// Bisa disuntik (tes); bawaan memakai layanan nyata.
+  final SewaService? sewaService;
+  final RentalOrderStore? rentalStore;
 
   @override
   State<JelajahScreen> createState() => _JelajahScreenState();
@@ -36,6 +60,8 @@ class _JelajahScreenState extends State<JelajahScreen> {
   final _registryService = JelajahRegistryService();
   final _marketService = MarketInfoService();
   final _searchController = TextEditingController();
+  late final SewaService _sewa;
+  late final RentalOrderStore _store;
 
   bool _loading = true;
   JelajahRegistryResult _registry =
@@ -44,9 +70,19 @@ class _JelajahScreenState extends State<JelajahScreen> {
   String? _city;
   String _query = '';
 
+  /// Paket sewa dari server (null = belum dimuat / gagal —
+  /// dibedakan lewat [_packagesFailed]).
+  List<SewaPackage>? _packages;
+  bool _packagesFailed = false;
+
+  /// Order sewa dompet ini yang tersimpan lokal.
+  List<RentalRecord> _rentals = const [];
+
   @override
   void initState() {
     super.initState();
+    _sewa = widget.sewaService ?? SewaService();
+    _store = widget.rentalStore ?? RentalOrderStore();
     _muat();
   }
 
@@ -60,13 +96,51 @@ class _JelajahScreenState extends State<JelajahScreen> {
     final hasil = await Future.wait<Object?>([
       _registryService.muat(),
       _marketService.muat(paksaSegar: paksaSegar),
+      if (_sewa.enabled) _sewa.fetchPackages(),
+      _store.load(),
     ]);
     if (!mounted) return;
     setState(() {
       _registry = hasil[0] as JelajahRegistryResult;
       _market = hasil[1] as NuxMarketInfo?;
+      if (_sewa.enabled) {
+        _packages = hasil[2] as List<SewaPackage>?;
+        _packagesFailed = _packages == null;
+      }
+      _rentals = hasil[_sewa.enabled ? 3 : 2] as List<RentalRecord>;
       _loading = false;
     });
+    // Segarkan status order yang belum terminal di latar (best-effort,
+    // jangan menahan muatan halaman): order yang sudah aktif di
+    // server ikut terbarui hitung mundurnya.
+    _segarkanSewaku();
+  }
+
+  /// Tarik status terbaru tiap order sewa yang belum terminal,
+  /// simpan hasilnya. Gagal jaringan = diam (data lokal tetap
+  /// tampil, coba lagi di muat berikutnya).
+  Future<void> _segarkanSewaku() async {
+    if (!_sewa.enabled) return;
+    var berubah = false;
+    for (final record in _rentals) {
+      final step = rentalStepFromStatus(record.status);
+      if (step == RentalStep.done || step == RentalStep.failed) continue;
+      final fresh = await _sewa.fetchOrder(record.orderId);
+      if (fresh != null &&
+          (fresh.status != record.status ||
+              fresh.expiresAt != record.expiresAt ||
+              fresh.userChannelId != record.userChannelId)) {
+        await _store.upsert(
+          RentalRecord.fromOrder(fresh, record.packageLabel),
+        );
+        berubah = true;
+      }
+    }
+    if (berubah && mounted) {
+      final segar = await _store.load();
+      if (!mounted) return;
+      setState(() => _rentals = segar);
+    }
   }
 
   String _jam(DateTime waktu) => DateFormat('HH:mm').format(waktu);
@@ -89,6 +163,10 @@ class _JelajahScreenState extends State<JelajahScreen> {
         children: [
           if (_market != null) ...[
             _kartuPasar(context, _market!),
+            const SizedBox(height: 22),
+          ],
+          if (_sewa.enabled) ...[
+            _seksiSewa(context),
             const SizedBox(height: 22),
           ],
           _kepalaDirektori(context),
@@ -215,6 +293,470 @@ class _JelajahScreenState extends State<JelajahScreen> {
   String _formatIdr(double nilai) {
     if (nilai >= 20) return 'Rp ${formatRupiah(nilai.round())}';
     return 'Rp ${nilai.toStringAsFixed(2).replaceAll('.', ',')}';
+  }
+
+  // ------------------------------------------------------------------
+  // Seksi Sewa Channel (etalase)
+  // ------------------------------------------------------------------
+
+  Widget _seksiSewa(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final sewaku = _rentals
+        .where((r) {
+          final step = rentalStepFromStatus(r.status);
+          return step != RentalStep.done && step != RentalStep.failed;
+        })
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Text(
+                l10n.rentalTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.rentalSubtitle,
+          style: TextStyle(fontSize: 12, color: palette.muted),
+        ),
+        const SizedBox(height: 10),
+        if (sewaku.isNotEmpty) ...[
+          ...sewaku.map((record) => _kartuSewaku(context, record)),
+          const SizedBox(height: 6),
+        ],
+        if (_packages == null && !_packagesFailed)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          )
+        else if (_packagesFailed)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: palette.card,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.rentalLoadFailed,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _muat(paksaSegar: true),
+                  child: Text(l10n.rentalRetry),
+                ),
+              ],
+            ),
+          )
+        else
+          ..._packages!.map((paket) => _kartuPaket(context, paket)),
+      ],
+    );
+  }
+
+  /// Kartu satu sewa yang sedang berjalan — ketuk untuk membuka
+  /// layar order (lanjutkan bayar / pantau / lihat hitung mundur).
+  Widget _kartuSewaku(BuildContext context, RentalRecord record) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final sisa = record.expiresAt == null
+        ? null
+        : rentalRemainingParts(
+            expiresAtEpoch: record.expiresAt!,
+            now: DateTime.now(),
+          );
+    return GestureDetector(
+      onTap: () => _bukaSewaku(context, record),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF34D399).withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: const Color(0xFF34D399).withValues(alpha: 0.35),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.rentalChannelLabel(record.packageLabel),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sisa == null
+                        ? _labelStatusSewa(context, record.status)
+                        : sisa.expired
+                        ? l10n.rentalExpired
+                        : _teksSisa(context, sisa),
+                    style: TextStyle(fontSize: 12, color: palette.muted),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _labelStatusSewa(BuildContext context, String status) {
+    return switch (rentalStepFromStatus(status)) {
+      RentalStep.awaitingPayment => context.l10n.rentalPayTitle,
+      RentalStep.paid => context.l10n.rentalPaid,
+      RentalStep.opening => context.l10n.rentalOpening,
+      RentalStep.active => context.l10n.rentalActive,
+      RentalStep.closing => context.l10n.rentalClosing,
+      RentalStep.done => context.l10n.rentalDone,
+      RentalStep.failed => context.l10n.rentalFailed,
+    };
+  }
+
+  String _teksSisa(
+    BuildContext context,
+    ({int days, int hours, int minutes, bool expired}) sisa,
+  ) {
+    final l10n = context.l10n;
+    if (sisa.days > 0) {
+      return l10n.rentalRemainingDays(sisa.days, sisa.hours);
+    }
+    if (sisa.hours > 0) {
+      return l10n.rentalRemainingHours(sisa.hours, sisa.minutes);
+    }
+    return l10n.rentalRemainingMinutes(sisa.minutes);
+  }
+
+  Future<void> _bukaSewaku(BuildContext context, RentalRecord record) async {
+    final order = SewaOrder(
+      orderId: record.orderId,
+      packageId: record.packageId,
+      buyerNodeId: '',
+      capacityNusan: record.capacityNusan,
+      durationSecs: record.durationSecs,
+      feeNusan: record.feeNusan,
+      invoice: record.invoice,
+      paymentHash: '',
+      status: record.status,
+      userChannelId: record.userChannelId,
+      channelReadyAt: record.channelReadyAt,
+      expiresAt: record.expiresAt,
+      createdAt: record.updatedAtMs ~/ 1000,
+    );
+    final package = SewaPackage(
+      id: record.packageId,
+      label: record.packageLabel,
+      capacityNusan: record.capacityNusan,
+      durationSecs: record.durationSecs,
+      feeNusan: record.feeNusan,
+    );
+    final result = await Navigator.push<RentalOrderResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RentalOrderScreen(
+          order: order,
+          package: package,
+          lspService: widget.lspService,
+          sewaService: _sewa,
+        ),
+      ),
+    );
+    if (result == RentalOrderResult.newOrder) {
+      _bukaDetailPaket(package);
+      return;
+    }
+    await _segarkanSewaku();
+    if (mounted) setState(() {});
+  }
+
+  Widget _kartuPaket(BuildContext context, SewaPackage paket) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  paket.label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                context.formatWalletAmount(
+                  BigInt.from(paket.capacityNusan * 1000),
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${l10n.rentalDays(paket.durationDays)}  ·  '
+            '${l10n.rentalFee}: '
+            '${context.formatWalletAmount(
+              BigInt.from(paket.feeNusan * 1000),
+            )}',
+            style: TextStyle(fontSize: 12, color: palette.muted),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton(
+              onPressed: () => _bukaDetailPaket(paket),
+              child: Text(l10n.rentalRentButton),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Lembar detail paket → tombol Sewa membuat order lalu membuka
+  /// layar menunggu. Galat pembuatan order dipetakan ke pesan
+  /// ramah (bukan mentah server).
+  Future<void> _bukaDetailPaket(SewaPackage paket) async {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final buat = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: palette.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              paket.label,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _barisDetail(
+              sheetCtx,
+              l10n.rentalCapacity,
+              sheetCtx.formatWalletAmount(
+                BigInt.from(paket.capacityNusan * 1000),
+              ),
+            ),
+            _barisDetail(
+              sheetCtx,
+              l10n.rentalDuration,
+              l10n.rentalDays(paket.durationDays),
+            ),
+            _barisDetail(
+              sheetCtx,
+              l10n.rentalFee,
+              sheetCtx.formatWalletAmount(
+                BigInt.from(paket.feeNusan * 1000),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _manfaat(sheetCtx, l10n.rentalBenefitNoCapital),
+            _manfaat(sheetCtx, l10n.rentalBenefitNoWait),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.phone_android_rounded,
+                    size: 18,
+                    color: Color(0xFFF59E0B),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.rentalStayConnectedHint,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(sheetCtx, true),
+                child: Text(
+                  l10n.rentalRentPayButton(
+                    sheetCtx.formatWalletAmount(
+                      BigInt.from(paket.feeNusan * 1000),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (buat != true || !mounted) return;
+    await _buatOrder(paket);
+  }
+
+  Widget _barisDetail(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style:
+                  TextStyle(fontSize: 13, color: context.palette.muted),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _manfaat(BuildContext context, String teks) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.check_rounded,
+              size: 17, color: Color(0xFF34D399)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(teks, style: const TextStyle(fontSize: 13)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _buatOrder(SewaPackage paket) async {
+    final l10n = context.l10n;
+    String? nodeId;
+    try {
+      nodeId = await widget.lspService.ownNodeId();
+    } catch (_) {
+      nodeId = null;
+    }
+    if (nodeId == null || !mounted) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.rentalNodeNotReady)),
+      );
+      return;
+    }
+    SewaOrder order;
+    try {
+      order = await _sewa.createOrder(
+        package: paket,
+        buyerNodeId: nodeId,
+      );
+    } on SewaException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_pesanGalatOrder(e))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    await _store.upsert(RentalRecord.fromOrder(order, paket.label));
+    final result = await Navigator.push<RentalOrderResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RentalOrderScreen(
+          order: order,
+          package: paket,
+          lspService: widget.lspService,
+          sewaService: _sewa,
+        ),
+      ),
+    );
+    if (result == RentalOrderResult.newOrder && mounted) {
+      _bukaDetailPaket(paket);
+      return;
+    }
+    await _segarkanSewaku();
+    if (mounted) setState(() {});
+  }
+
+  String _pesanGalatOrder(SewaException e) {
+    final l10n = context.l10n;
+    return switch (e.code) {
+      'too_many_orders' => l10n.rentalTooManyOrders,
+      'insufficient_treasury' => l10n.rentalNoTreasury,
+      'ctrl_error' => l10n.rentalCtrlError,
+      _ => friendlyError(
+        e,
+        fallback: l10n.rentalOrderFailed,
+        l10n: l10n,
+      ),
+    };
   }
 
   // ------------------------------------------------------------------
