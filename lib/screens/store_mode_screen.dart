@@ -2197,7 +2197,7 @@ class _StoreModeScreenState extends State<StoreModeScreen>
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const StoreSettingsScreen()),
+      MaterialPageRoute(builder: (_) => StoreSettingsScreen()),
     );
     if (!mounted) return;
     final s = await _settingsStore.load();
@@ -2221,6 +2221,8 @@ class _StoreModeScreenState extends State<StoreModeScreen>
           onVoidApproval: () => _requireAdminApproval('sale-void'),
           onVoidSale: _voidSettledSale,
           outletId: _outletId,
+          currentShiftOpenedMs:
+              _openShift?.openedAt.millisecondsSinceEpoch,
         ),
       ),
     );

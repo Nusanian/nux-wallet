@@ -235,7 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jelajahAllCities => 'All cities';
 
   @override
-  String get jelajahPointsProgram => 'Store Mode Points Program';
+  String get jelajahPointsProgram => 'Tokow Points Program';
 
   @override
   String get jelajahCopyOffer => 'Copy Offer';
@@ -845,7 +845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityOpenFailed => 'Couldn\'t open the link.';
 
   @override
-  String get storeMode => 'Store Mode';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
@@ -1107,7 +1107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Open a shift first to build orders and take rupiah payments in Store Mode.';
+      'Open a shift first to build orders and take rupiah payments in Tokow.';
 
   @override
   String get storeShiftOpen => 'Open Shift';
@@ -1267,7 +1267,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeOperatorSetupBody =>
-      'Store Mode now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.';
+      'Tokow now uses operator logins. Create the first owner account: this account manages other operators and approves sensitive actions.';
 
   @override
   String get storeOperatorNameLabel => 'Operator Name';
@@ -1735,10 +1735,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptDate => 'Date';
 
   @override
-  String get storeReceiptBillNo => 'Bill No';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'Order/Outlet';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1782,6 +1782,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeFilterYesterday => 'Yesterday';
+
+  @override
+  String get storeFilterCurrentShift => 'Current Session';
 
   @override
   String get storeReportIncome => 'Income';
@@ -1885,11 +1888,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSettingsCity => 'Store City (receipt header line)';
 
   @override
-  String get storeSettingsShowToken => 'Show Token Number on Receipt';
+  String get storeSettingsShowToken => 'Show Tag Number on Receipt';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Daily queue number on the receipt; restarts from 1 each day.';
+      'Daily tag number on the receipt — can be used as a table number; restarts from 1 each day.';
 
   @override
   String get storeSettingsFooterText => 'Receipt Footer Text';
@@ -1987,7 +1990,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'These terms follow the store\'s points program guidelines. Keep your purchase receipt as proof of points earned and redeemed.';
 
   @override
-  String get storeMigrationTitle => 'Store Mode Updated';
+  String get storeMigrationTitle => 'Tokow Updated';
 
   @override
   String get storeMigrationShiftClosed =>

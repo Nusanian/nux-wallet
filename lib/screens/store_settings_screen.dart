@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,7 +11,7 @@ import 'store_customers_screen.dart';
 import 'store_operators_screen.dart';
 import 'store_point_rules_screen.dart';
 
-/// Layar Pengaturan Toko Mode Toko v2: nama toko (kop struk)
+/// Layar Pengaturan Toko Tokow v2: nama toko (kop struk)
 /// dan parameter program poin nusan milik toko ini.
 ///
 /// Semua angka adalah kebijakan toko sendiri (pedoman miniPOS):
@@ -17,17 +19,28 @@ import 'store_point_rules_screen.dart';
 /// lahir dari belanja rupiah; nilai potongan per poin adalah
 /// aturan diskon saat poin ditukar (BUKAN kurs); batas maksimum
 /// membatasi diskon poin per transaksi. Menyimpan menulis ke
-/// [StoreSettingsStore]; layar Mode Toko membaca ulang
+/// [StoreSettingsStore]; layar Tokow membaca ulang
 /// pengaturan ini saat kembali dari layar ini.
+///
+/// Saklar (program poin, tampilkan nomor tag) dan daftar
+/// metode bayar disimpan SEGERA saat diubah (temuan NUX
+/// 30 Nov 2026: perubahan hilang bila layar ditinggal tanpa
+/// menekan Simpan) — isian teks/angka tetap lewat tombol
+/// Simpan. Penyimpanan segera membaca simpanan terakhir lalu
+/// mengubah satu field saja, jadi coretan teks yang belum
+/// disimpan tidak ikut tertulis.
 class StoreSettingsScreen extends StatefulWidget {
-  const StoreSettingsScreen({super.key});
+  StoreSettingsScreen({super.key, StoreSettingsStore? store})
+    : _store = store ?? StoreSettingsStore();
+
+  final StoreSettingsStore _store;
 
   @override
   State<StoreSettingsScreen> createState() => _StoreSettingsScreenState();
 }
 
 class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
-  final _store = StoreSettingsStore();
+  StoreSettingsStore get _store => widget._store;
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
@@ -99,6 +112,33 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       _tgTokenController.text = settings.telegramBotToken;
       _tgChatController.text = settings.telegramChatId;
       _loading = false;
+    });
+  }
+
+  /// Antre simpan-segera: saklar & metode bayar ditulis
+  /// berurutan supaya dua ketukan cepat tidak saling
+  /// menimpa (baca–ubah–tulis yang kedua melihat hasil
+  /// yang pertama).
+  Future<void> _persistChain = Future.value();
+
+  /// Simpan SEGERA satu perubahan diskrit (saklar / metode
+  /// bayar): baca simpanan terakhir, ubah hanya field yang
+  /// disebut, tulis kembali. Coretan teks/angka di layar
+  /// tidak ikut tertulis — itu jalurnya tombol Simpan.
+  void _persistNow({
+    bool? pointsEnabled,
+    bool? showTokenNumber,
+    List<String>? paymentMethods,
+  }) {
+    _persistChain = _persistChain.then((_) async {
+      final current = await _store.load();
+      await _store.save(
+        current.copyWith(
+          pointsEnabled: pointsEnabled,
+          showTokenNumber: showTokenNumber,
+          paymentMethods: paymentMethods,
+        ),
+      );
     });
   }
 
@@ -249,7 +289,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     ),
                     Switch(
                       value: _pointsEnabled,
-                      onChanged: (v) => setState(() => _pointsEnabled = v),
+                      onChanged: (v) {
+                        setState(() => _pointsEnabled = v);
+                        _persistNow(pointsEnabled: v);
+                      },
                     ),
                   ],
                 ),
@@ -321,7 +364,10 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     ),
                     Switch(
                       value: _showToken,
-                      onChanged: (v) => setState(() => _showToken = v),
+                      onChanged: (v) {
+                        setState(() => _showToken = v);
+                        _persistNow(showTokenNumber: v);
+                      },
                     ),
                   ],
                 ),
@@ -372,8 +418,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     for (final method in _methods)
                       Chip(
                         label: Text(method),
-                        onDeleted: () =>
-                            setState(() => _methods.remove(method)),
+                        onDeleted: () {
+                          final next = List.of(_methods)..remove(method);
+                          setState(() => _methods = next);
+                          _persistNow(paymentMethods: next);
+                        },
                       ),
                   ],
                 ),
@@ -406,6 +455,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                         ]);
                         _methodController.clear();
                         setState(() => _methods = next);
+                        _persistNow(paymentMethods: next);
                       },
                       child: Text(l10n.storePayMethodAdd),
                     ),

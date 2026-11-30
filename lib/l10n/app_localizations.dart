@@ -515,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @jelajahPointsProgram.
   ///
   /// In id, this message translates to:
-  /// **'Program Poin Mode Toko'**
+  /// **'Program Poin Tokow'**
   String get jelajahPointsProgram;
 
   /// No description provided for @jelajahCopyOffer.
@@ -1595,7 +1595,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeMode.
   ///
   /// In id, this message translates to:
-  /// **'Mode Toko'**
+  /// **'Tokow'**
   String get storeMode;
 
   /// No description provided for @storeModeSubtitle.
@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeShiftOpenHint.
   ///
   /// In id, this message translates to:
-  /// **'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.'**
+  /// **'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.'**
   String get storeShiftOpenHint;
 
   /// No description provided for @storeShiftOpen.
@@ -2327,7 +2327,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeOperatorSetupBody.
   ///
   /// In id, this message translates to:
-  /// **'Mode Toko sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.'**
+  /// **'Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.'**
   String get storeOperatorSetupBody;
 
   /// No description provided for @storeOperatorNameLabel.
@@ -3167,13 +3167,13 @@ abstract class AppLocalizations {
   /// No description provided for @storeReceiptBillNo.
   ///
   /// In id, this message translates to:
-  /// **'No. Bill'**
+  /// **'Bill'**
   String get storeReceiptBillNo;
 
   /// No description provided for @storeReceiptTokenNo.
   ///
   /// In id, this message translates to:
-  /// **'Order/Outlet'**
+  /// **'Tag/Outlet'**
   String get storeReceiptTokenNo;
 
   /// No description provided for @storeReceiptItemHeader.
@@ -3259,6 +3259,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kemarin'**
   String get storeFilterYesterday;
+
+  /// No description provided for @storeFilterCurrentShift.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Ini'**
+  String get storeFilterCurrentShift;
 
   /// No description provided for @storeReportIncome.
   ///
@@ -3449,13 +3455,13 @@ abstract class AppLocalizations {
   /// No description provided for @storeSettingsShowToken.
   ///
   /// In id, this message translates to:
-  /// **'Tampilkan Nomor Token di Struk'**
+  /// **'Tampilkan Nomor Tag di Struk'**
   String get storeSettingsShowToken;
 
   /// No description provided for @storeSettingsShowTokenHint.
   ///
   /// In id, this message translates to:
-  /// **'Nomor antrean harian pada struk; mulai dari 1 setiap hari.'**
+  /// **'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.'**
   String get storeSettingsShowTokenHint;
 
   /// No description provided for @storeSettingsFooterText.
@@ -3623,7 +3629,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeMigrationTitle.
   ///
   /// In id, this message translates to:
-  /// **'Mode Toko Diperbarui'**
+  /// **'Tokow Diperbarui'**
   String get storeMigrationTitle;
 
   /// No description provided for @storeMigrationShiftClosed.

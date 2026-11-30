@@ -235,7 +235,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jelajahAllCities => 'Semua kota';
 
   @override
-  String get jelajahPointsProgram => 'Program Poin Mode Toko';
+  String get jelajahPointsProgram => 'Program Poin Tokow';
 
   @override
   String get jelajahCopyOffer => 'Salin Offer';
@@ -846,7 +846,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get communityOpenFailed => 'Tidak dapat membuka tautan.';
 
   @override
-  String get storeMode => 'Mode Toko';
+  String get storeMode => 'Tokow';
 
   @override
   String get storeModeSubtitle =>
@@ -1108,7 +1108,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeShiftOpenHint =>
-      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Mode Toko.';
+      'Buka shift dulu untuk menyusun pesanan dan menerima pembayaran rupiah di Tokow.';
 
   @override
   String get storeShiftOpen => 'Buka Shift';
@@ -1268,7 +1268,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeOperatorSetupBody =>
-      'Mode Toko sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.';
+      'Tokow sekarang memakai login operator. Buat akun owner pertama: akun ini mengelola operator lain dan menyetujui aksi sensitif.';
 
   @override
   String get storeOperatorNameLabel => 'Nama Operator';
@@ -1737,10 +1737,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeReceiptDate => 'Tanggal';
 
   @override
-  String get storeReceiptBillNo => 'No. Bill';
+  String get storeReceiptBillNo => 'Bill';
 
   @override
-  String get storeReceiptTokenNo => 'Order/Outlet';
+  String get storeReceiptTokenNo => 'Tag/Outlet';
 
   @override
   String get storeReceiptItemHeader => 'Item';
@@ -1784,6 +1784,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeFilterYesterday => 'Kemarin';
+
+  @override
+  String get storeFilterCurrentShift => 'Sesi Ini';
 
   @override
   String get storeReportIncome => 'Income';
@@ -1888,11 +1891,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeSettingsCity => 'Kota Toko (baris kop struk)';
 
   @override
-  String get storeSettingsShowToken => 'Tampilkan Nomor Token di Struk';
+  String get storeSettingsShowToken => 'Tampilkan Nomor Tag di Struk';
 
   @override
   String get storeSettingsShowTokenHint =>
-      'Nomor antrean harian pada struk; mulai dari 1 setiap hari.';
+      'Nomor tag harian pada struk — bisa dipakai sebagai nomor meja; mulai dari 1 setiap hari.';
 
   @override
   String get storeSettingsFooterText => 'Teks Penutup Struk';
@@ -1991,7 +1994,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketentuan ini mengikuti pedoman program poin toko. Simpan struk belanja sebagai bukti perolehan dan penukaran poin.';
 
   @override
-  String get storeMigrationTitle => 'Mode Toko Diperbarui';
+  String get storeMigrationTitle => 'Tokow Diperbarui';
 
   @override
   String get storeMigrationShiftClosed =>
