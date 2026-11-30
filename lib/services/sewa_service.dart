@@ -368,6 +368,34 @@ class SewaService {
     }
   }
 
+  /// Daftar order non-terminal milik satu pembeli (node id) —
+  /// jalan masuk order lama yang dibuat sebelum etalase ada,
+  /// tanpa perlu ID order satu-satu. Daftar kosong bila belum
+  /// ada order, server menolak, atau jaringan gagal (fail-open:
+  /// pemanggil mempertahankan simpanan lokal).
+  Future<List<SewaOrder>> fetchOrders(String buyerNodeId) async {
+    if (!enabled) return const [];
+    try {
+      final res = await _client
+          .get(Uri.parse(
+              '$baseUrl/daftar?buyer=${Uri.encodeComponent(buyerNodeId)}'))
+          .timeout(_timeout);
+      if (res.statusCode != 200) return const [];
+      final body = jsonDecode(res.body);
+      if (body is! Map<String, dynamic>) return const [];
+      final orders = body['orders'];
+      if (orders is! List) return const [];
+      return orders
+          .whereType<Map<String, dynamic>>()
+          .map(SewaOrder.fromJson)
+          .whereType<SewaOrder>()
+          .toList();
+    } catch (e) {
+      debugPrint('[sewa] fetchOrders gagal: $e');
+      return const [];
+    }
+  }
+
   SewaException _errorFromResponse(http.Response res) {
     String code = 'unknown';
     try {

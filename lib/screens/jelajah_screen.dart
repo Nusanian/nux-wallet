@@ -117,6 +117,7 @@ class _JelajahScreenState extends State<JelajahScreen> {
     // jangan menahan muatan halaman): order yang sudah aktif di
     // server ikut terbarui hitung mundurnya.
     _segarkanSewaku();
+    _sinkronkanDaftarSewa();
   }
 
   /// Tarik status terbaru tiap order sewa yang belum terminal,
@@ -138,6 +139,40 @@ class _JelajahScreenState extends State<JelajahScreen> {
         );
         berubah = true;
       }
+    }
+    if (berubah && mounted) {
+      final segar = await _store.load();
+      if (!mounted) return;
+      setState(() => _rentals = segar);
+    }
+  }
+
+  /// Tarik daftar order dompet ini dari server lalu simpan yang
+  /// belum ada di Sewaku lokal. Ini yang menampilkan order lama
+  /// (dibuat sebelum etalase ada) tanpa perlu ID satu-satu.
+  /// Best-effort seperti [_segarkanSewaku]: node belum jalan /
+  /// jaringan gagal = diam, coba lagi di muat berikutnya.
+  Future<void> _sinkronkanDaftarSewa() async {
+    if (!_sewa.enabled) return;
+    String nodeId;
+    try {
+      nodeId = await widget.lspService.ownNodeId();
+    } catch (_) {
+      return;
+    }
+    final daftar = await _sewa.fetchOrders(nodeId);
+    if (daftar.isEmpty || !mounted) return;
+    var berubah = false;
+    for (final order in daftar) {
+      if (_rentals.any((r) => r.orderId == order.orderId)) continue;
+      SewaPackage? paket;
+      for (final p in _packages ?? const <SewaPackage>[]) {
+        if (p.id == order.packageId) paket = p;
+      }
+      await _store.upsert(
+        RentalRecord.fromOrder(order, paket?.label ?? order.packageId),
+      );
+      berubah = true;
     }
     if (berubah && mounted) {
       final segar = await _store.load();

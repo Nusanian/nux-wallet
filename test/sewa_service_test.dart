@@ -186,6 +186,55 @@ void main() {
     });
   });
 
+  group('SewaService.fetchOrders', () {
+    test('200 -> daftar order terurai', () async {
+      final client = MockClient(
+        (request) async {
+          expect(request.url.path, '/sewa/daftar');
+          expect(request.url.queryParameters['buyer'], '039b72');
+          return http.Response(
+            '{"orders":['
+            '{"order_id":"sewa-aaa111","package_id":"kecil-7",'
+            '"buyer_node_id":"039b72","capacity_nusan":25000,'
+            '"duration_secs":604800,"fee_nusan":2500,'
+            '"invoice":"lntn2500...","payment_hash":"ab12",'
+            '"status":"awaiting_payment","user_channel_id":null,'
+            '"channel_ready_at":null,"expires_at":1796913007,'
+            '"close_height":null,"created_at":1796308000},'
+            '{"order_id":"sewa-bbb222","package_id":"jumbo-30",'
+            '"buyer_node_id":"039b72","capacity_nusan":1000000000,'
+            '"duration_secs":2592000,"fee_nusan":100000000,'
+            '"invoice":"lntn100m...","payment_hash":"2a05",'
+            '"status":"active","user_channel_id":"287615",'
+            '"channel_ready_at":1795713733,"expires_at":1798305733,'
+            '"close_height":null,"created_at":1795711605}'
+            ']}',
+            200,
+          );
+        },
+      );
+      final service = SewaService(client: client);
+      final orders = await service.fetchOrders('039b72');
+      expect(orders.length, 2);
+      expect(
+        orders.map((o) => o.orderId),
+        ['sewa-aaa111', 'sewa-bbb222'],
+      );
+      expect(orders[1].status, 'active');
+    });
+
+    test('404 / jaringan gagal -> daftar kosong', () async {
+      final notFound = SewaService(
+        client: MockClient((_) async => http.Response('{}', 404)),
+      );
+      expect(await notFound.fetchOrders('039b72'), isEmpty);
+      final noNet = SewaService(
+        client: MockClient((_) async => throw Exception('offline')),
+      );
+      expect(await noNet.fetchOrders('039b72'), isEmpty);
+    });
+  });
+
   group('rentalStepFromStatus', () {
     test('semua status server terpetakan', () {
       expect(rentalStepFromStatus('awaiting_payment'),
