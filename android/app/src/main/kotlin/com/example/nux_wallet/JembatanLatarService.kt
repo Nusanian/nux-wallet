@@ -14,6 +14,12 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+// MAINNET SAJA: namespace mainnet adalah org.nusacoin.elnux sehingga
+// kelas R hasil generate tinggal di paket itu, bukan se-paket dengan
+// berkas ini (com.example.nux_wallet). Tanpa import ini build mainnet
+// gagal "Unresolved reference 'R'" (run 46482865808). JANGAN salin
+// baris ini ke main/testnet — di sana R tetap se-paket.
+import org.nusacoin.elnux.R
 
 // Layanan latar depan jembatan offline (tahap produksi B): menjaga
 // PROSES aplikasi tetap hidup selama sesi offline aktif, supaya
