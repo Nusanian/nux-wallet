@@ -1046,7 +1046,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeLicensePackage1 => 'Lifetime updates';
 
   @override
-  String get storeLicensePackage2 => 'Free feature requests when reasonable';
+  String get storeLicensePackage2 => 'Free feature requests when possible';
 
   @override
   String get storeLicensePackage3 => 'Free consultation for in-store setup';

@@ -1925,7 +1925,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicensePackage2.
   ///
   /// In id, this message translates to:
-  /// **'Free request fitur bila masuk akal'**
+  /// **'Free request fitur bila memungkinkan'**
   String get storeLicensePackage2;
 
   /// No description provided for @storeLicensePackage3.

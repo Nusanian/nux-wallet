@@ -1047,7 +1047,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeLicensePackage1 => 'Update lifetime';
 
   @override
-  String get storeLicensePackage2 => 'Free request fitur bila masuk akal';
+  String get storeLicensePackage2 => 'Free request fitur bila memungkinkan';
 
   @override
   String get storeLicensePackage3 => 'Konsultasi gratis penerapan di toko';
