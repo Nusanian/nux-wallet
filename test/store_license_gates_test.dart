@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nux_wallet/l10n/app_localizations.dart';
+import 'package:nux_wallet/screens/store_bestsellers_screen.dart';
+import 'package:nux_wallet/screens/store_license_screen.dart';
 import 'package:nux_wallet/screens/store_operators_screen.dart';
 import 'package:nux_wallet/screens/store_reports_screen.dart';
 import 'package:nux_wallet/screens/store_settings_screen.dart';
-import 'package:nux_wallet/screens/store_bestsellers_screen.dart';
 import 'package:nux_wallet/services/store_operators.dart';
 import 'package:nux_wallet/services/store_settings.dart';
 import 'package:nux_wallet/theme.dart';
@@ -191,6 +192,39 @@ void main() {
       );
       expect(name.enabled, isTrue);
       expect(footer.enabled, isTrue);
+    });
+  });
+
+  group('Buka kunci dari Pengaturan (1 Des 2026)', () {
+    testWidgets('gratis: tombol tampil; ketuk -> layar lisensi terbuka',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store)),
+      );
+      await _pumpUntilFound(tester, find.text('Buka Kunci Tokow'));
+      await tester.tap(find.text('Buka Kunci Tokow'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoreLicenseScreen), findsOneWidget);
+    });
+
+    testWidgets('berbayar: tidak ada tombol Buka Kunci', (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store, isUnlocked: true)),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      expect(find.text('Buka Kunci Tokow'), findsNothing);
     });
   });
 }

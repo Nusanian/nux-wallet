@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../services/store_settings.dart';
 import '../utils/format.dart';
 import 'store_customers_screen.dart';
+import 'store_license_screen.dart';
 import 'store_operators_screen.dart';
 import 'store_point_rules_screen.dart';
 
@@ -34,7 +35,7 @@ import 'store_point_rules_screen.dart';
 /// kop struk + teks kaki struk) hanya untuk Tokow berbayar —
 /// di versi gratis kedua field itu terkunci (pakai bawaan) dan
 /// Simpan tidak mengubahnya. [isUnlocked] dibawa dari layar
-/// Mode Toko (bawaan false = terkunci, fail-closed).
+/// Mode Toko (bawaan false = batasan gratis berlaku).
 class StoreSettingsScreen extends StatefulWidget {
   StoreSettingsScreen({
     super.key,
@@ -72,6 +73,11 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   bool _pointsEnabled = true;
   bool _showToken = true;
 
+  /// Status berbayar lokal — salinan [widget.isUnlocked] yang bisa
+  /// berubah di layar ini sendiri (buka kunci dari Pengaturan
+  /// langsung membuka field nota, tanpa menunggu kembali ke kasir).
+  bool _unlocked = false;
+
   /// Pajak aktif sebagai bawaan tiap nota (fix ON/OFF —
   /// kasir tetap bisa mengubahnya per nota di halaman
   /// pembayaran). Disimpan segera seperti saklar lain.
@@ -87,6 +93,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _unlocked = widget.isUnlocked;
     // Pratinjau perolehan mengikuti ketikan kasir.
     _stepController.addListener(_refreshPreview);
     _perStepController.addListener(_refreshPreview);
@@ -205,7 +212,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     final settings = StoreSettings(
       // Nota terkunci di versi gratis: nama + kaki struk ikut
       // nilai yang sudah tersimpan, bukan coretan di layar.
-      storeName: widget.isUnlocked
+      storeName: _unlocked
           ? _nameController.text.trim()
           : _loaded.storeName,
       pointsEnabled: _pointsEnabled,
@@ -216,7 +223,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       storeAddress: _addressController.text.trim(),
       storeCity: _cityController.text.trim(),
       showTokenNumber: _showToken,
-      receiptFooterText: widget.isUnlocked
+      receiptFooterText: _unlocked
           ? _footerController.text.trim()
           : _loaded.receiptFooterText,
       adminDiscountThresholdPercent: threshold,
@@ -232,6 +239,21 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.storeSettingsSaved)));
     Navigator.pop(context);
+  }
+
+  /// Buka kunci Tokow dari Pengaturan — langsung ke layar lisensi
+  /// tanpa dialog alasan (konteksnya sudah jelas: pengguna mengetuk
+  /// tombolnya sendiri). Sesudah aktif, field nota langsung terbuka.
+  Future<void> _bukaKunci() async {
+    final activated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StoreLicenseScreen(nodeIdHex: widget.nodeIdHex),
+      ),
+    );
+    if (activated == true && mounted) {
+      setState(() => _unlocked = true);
+    }
   }
 
   Widget _numberField({
@@ -278,14 +300,32 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
               // 4 Nov 2026).
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
               children: [
+                // Buka kunci dari Pengaturan (1 Des 2026): versi
+                // gratis boleh mencoba tanpa lisensi, tapi pengguna
+                // yang mau berbayar tidak harus menunggu sampai
+                // menyentuh batas dulu — tombol ini langsung ke
+                // layar lisensi. Sesudah aktif, field nota di bawah
+                // langsung terbuka di layar ini.
+                if (!_unlocked)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _bukaKunci,
+                        icon: const Icon(Icons.lock_open_rounded),
+                        label: Text(l10n.storeLicenseUnlockNow),
+                      ),
+                    ),
+                  ),
                 TextField(
                   controller: _nameController,
                   // Nota terkunci di versi gratis (nama toko = kop
                   // struk): field nonaktif + alasan di bawahnya.
-                  enabled: widget.isUnlocked,
+                  enabled: _unlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsStoreName,
-                    helperText: widget.isUnlocked
+                    helperText: _unlocked
                         ? null
                         : l10n.storeLicenseFreeReceipt,
                     filled: true,
@@ -427,14 +467,14 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                   controller: _footerController,
                   // Kaki struk terkunci di versi gratis (lihat nama
                   // toko di atas): nonaktif + alasan di helperText.
-                  enabled: widget.isUnlocked,
+                  enabled: _unlocked,
                   decoration: InputDecoration(
                     labelText: l10n.storeSettingsFooterText,
                     hintText: l10n.storeSettingsFooterTextHint,
                     // Instruksi "kosongkan…" pindah ke helperText
                     // yang membungkus — sebagai hint ia terpotong
                     // (44 karakter).
-                    helperText: widget.isUnlocked
+                    helperText: _unlocked
                         ? l10n.storeSettingsFooterTextHelper
                         : l10n.storeLicenseFreeReceipt,
                     filled: true,
@@ -654,7 +694,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => StoreOperatorsScreen(
-                        isUnlocked: widget.isUnlocked,
+                        isUnlocked: _unlocked,
                         nodeIdHex: widget.nodeIdHex,
                       ),
                     ),

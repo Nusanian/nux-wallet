@@ -103,10 +103,12 @@ class StoreLicenseService {
     }
   }
 
-  /// True bila Tokow terbuka untuk dompet ini: ada kode tersimpan
-  /// yang lolos verifikasi atas node id saat ini, ATAU ada
-  /// pembelian Play yang sah. Node id null (dompet belum jalan)
-  /// selalu terkunci.
+  /// True bila dompet ini berhak atas Tokow berbayar: ada kode
+  /// tersimpan yang lolos verifikasi atas node id saat ini, ATAU
+  /// ada pembelian Play yang sah. Tanpa lisensi Tokow tetap
+  /// terbuka dalam batasan versi gratis — nilai ini hanya
+  /// membuka batasan itu, bukan pintu masuknya. Node id null
+  /// (dompet belum jalan) selalu terkunci.
   Future<bool> isUnlocked(String? nodeIdHex) async {
     if (nodeIdHex == null) return false;
     if (await hasPlayPurchase()) return true;
