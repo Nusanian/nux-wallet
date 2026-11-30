@@ -1728,10 +1728,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: Row(
               children: [
-                _tab(0, '\u25C9', context.l10n.home),
-                _tab(1, '\u25CD', context.l10n.market),
-                _tab(2, '\u21BA', context.l10n.history),
-                _tab(3, '\u25CB', context.l10n.profile),
+                _tab(0, Icons.home_rounded, Icons.home_outlined,
+                    context.l10n.home),
+                _tab(1, Icons.storefront_rounded,
+                    Icons.storefront_outlined, context.l10n.market),
+                _tab(2, Icons.history_rounded, Icons.history_outlined,
+                    context.l10n.history),
+                _tab(3, Icons.person_rounded,
+                    Icons.person_outline_rounded, context.l10n.profile),
               ],
             ),
           ),
@@ -1933,7 +1937,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String _hashHex(Iterable<int> bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
-  Widget _tab(int index, String icon, String label) {
+  // Ikon tab: Material *_rounded — isi saat aktif, garis saat tidak
+  // aktif (Set A, NUX 30 Nov 2026). Sebelumnya huruf simbol lingkaran
+  // (\u25C9 \u25CD \u21BA \u25CB) yang tipis dan mirip satu sama lain.
+  Widget _tab(
+    int index,
+    IconData iconFilled,
+    IconData iconOutlined,
+    String label,
+  ) {
     final active = _tabIndex == index;
     return Expanded(
       child: GestureDetector(
@@ -1969,12 +1981,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                icon,
-                style: TextStyle(
-                  fontSize: 20,
-                  color: active ? Colors.white : context.palette.faint,
-                ),
+              Icon(
+                active ? iconFilled : iconOutlined,
+                size: 22,
+                color: active ? Colors.white : context.palette.faint,
               ),
               const SizedBox(height: 3),
               Text(
