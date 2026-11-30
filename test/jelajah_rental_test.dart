@@ -187,5 +187,68 @@ void main() {
       await _pumpUntilFound(tester, find.text('Channel sewa aktif'));
       expect(find.textContaining('Bisa terima sampai sekitar'), findsOneWidget);
     });
+
+    testWidgets('lacak order lama lewat ID -> kartu Sewaku muncul',
+        (tester) async {
+      final expires = DateTime.now()
+              .add(const Duration(days: 29, hours: 4))
+              .millisecondsSinceEpoch ~/
+          1000;
+      final lacak = MockClient((request) async {
+        if (request.url.path == '/sewa/paket') {
+          return http.Response.bytes(
+            utf8.encode(
+              '{"packages":['
+              '{"id":"jumbo-30","label":"Jumbo — 30 hari",'
+              '"capacity_nusan":1000000000,"duration_secs":2592000,'
+              '"fee_nusan":100000000}]}',
+            ),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (request.url.path == '/sewa/sewa/sewa-lama123') {
+          return http.Response.bytes(
+            utf8.encode(
+              '{"order_id":"sewa-lama123","package_id":"jumbo-30",'
+              '"buyer_node_id":"039b72","capacity_nusan":1000000000,'
+              '"duration_secs":2592000,"fee_nusan":100000000,'
+              '"invoice":"lntn100m...","payment_hash":"2a05",'
+              '"status":"active","user_channel_id":"287615",'
+              '"channel_ready_at":$expires,"expires_at":$expires,'
+              '"close_height":null,"created_at":$expires}',
+            ),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{}', 404);
+      });
+      await tester.pumpWidget(
+        _app(
+          JelajahScreen(
+            lspService: LspService(),
+            sewaService: SewaService(client: lacak),
+          ),
+        ),
+      );
+      await _pumpUntilFound(tester, find.text('Jumbo — 30 hari'));
+      final field = find.byWidgetPredicate(
+        (w) =>
+            w is TextField &&
+            w.decoration?.hintText == 'ID order, mis. sewa-…',
+      );
+      expect(field, findsOneWidget);
+      await tester.enterText(field, 'sewa-lama123');
+      await tester.tap(find.text('Lacak'));
+      await _pumpUntilFound(
+        tester,
+        find.text('Sewa Jumbo — 30 hari'),
+      );
+      expect(
+        find.text('Order ditemukan — ditambahkan ke daftar sewa.'),
+        findsOneWidget,
+      );
+    });
   });
 }

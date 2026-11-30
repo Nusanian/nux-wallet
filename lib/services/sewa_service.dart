@@ -346,6 +346,12 @@ class SewaService {
   /// Status order terbaru. Null bila order tidak dikenal (404)
   /// atau jaringan gagal — pemanggil mempertahankan status lama
   /// dan mencoba lagi (polling fail-open).
+  ///
+  /// Bentuk jalurnya `/sewa/sewa/{id}` (baseUrl sudah berakhir
+  /// `/sewa`, ditambah `/sewa/{id}`): nginx `location /sewa/`
+  /// memotong satu awalan `/sewa/` sebelum meneruskan ke mesin,
+  /// yang rutenya `/sewa/{id}` — terverifikasi live 30 Nov 2026
+  /// (GET order jumbo-30 lama mengembalikan 200 di jalur ini).
   Future<SewaOrder?> fetchOrder(String orderId) async {
     if (!enabled) return null;
     try {

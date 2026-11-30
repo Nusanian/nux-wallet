@@ -436,6 +436,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get rentalRetry => 'Coba Lagi';
 
   @override
+  String get rentalTrackTitle =>
+      'Order lama tidak tampil? Lacak dengan ID order.';
+
+  @override
+  String get rentalTrackHint => 'ID order, mis. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Lacak';
+
+  @override
+  String get rentalTrackFound =>
+      'Order ditemukan — ditambahkan ke daftar sewa.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order tidak ditemukan — periksa lagi ID ordernya.';
+
+  @override
   String get rentalTooManyOrders =>
       'Terlalu banyak order aktif untuk dompet ini (maks 3).';
 

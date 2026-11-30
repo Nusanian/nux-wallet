@@ -158,7 +158,11 @@ void main() {
   group('SewaService.fetchOrder', () {
     test('200 -> order terurai lengkap', () async {
       final client = MockClient(
-        (request) async => http.Response(_orderJson, 200),
+        (request) async {
+          // Jalur publik segmen ganda (nginx memotong satu /sewa/).
+          expect(request.url.path, '/sewa/sewa/sewa-abc123');
+          return http.Response(_orderJson, 200);
+        },
       );
       final service = SewaService(client: client);
       final order = await service.fetchOrder('sewa-abc123');

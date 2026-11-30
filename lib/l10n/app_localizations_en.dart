@@ -436,6 +436,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentalRetry => 'Try Again';
 
   @override
+  String get rentalTrackTitle =>
+      'Older order not showing? Find it by order ID.';
+
+  @override
+  String get rentalTrackHint => 'Order ID, e.g. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Find';
+
+  @override
+  String get rentalTrackFound => 'Order found — added to your rentals.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order not found — check the order ID and try again.';
+
+  @override
   String get rentalTooManyOrders =>
       'Too many active orders for this wallet (max 3).';
 

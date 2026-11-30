@@ -848,6 +848,36 @@ abstract class AppLocalizations {
   /// **'Coba Lagi'**
   String get rentalRetry;
 
+  /// No description provided for @rentalTrackTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Order lama tidak tampil? Lacak dengan ID order.'**
+  String get rentalTrackTitle;
+
+  /// No description provided for @rentalTrackHint.
+  ///
+  /// In id, this message translates to:
+  /// **'ID order, mis. sewa-…'**
+  String get rentalTrackHint;
+
+  /// No description provided for @rentalTrackButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lacak'**
+  String get rentalTrackButton;
+
+  /// No description provided for @rentalTrackFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order ditemukan — ditambahkan ke daftar sewa.'**
+  String get rentalTrackFound;
+
+  /// No description provided for @rentalTrackNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order tidak ditemukan — periksa lagi ID ordernya.'**
+  String get rentalTrackNotFound;
+
   /// No description provided for @rentalTooManyOrders.
   ///
   /// In id, this message translates to:
