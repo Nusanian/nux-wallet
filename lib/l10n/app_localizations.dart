@@ -1967,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicenseCodeHint.
   ///
   /// In id, this message translates to:
-  /// **'Tempel kode dari NUX di sini'**
+  /// **'Tempel kode dari TIM di sini'**
   String get storeLicenseCodeHint;
 
   /// No description provided for @storeLicenseActivate.
@@ -2015,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicenseHowBody.
   ///
   /// In id, this message translates to:
-  /// **'1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.'**
+  /// **'1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.'**
   String get storeLicenseHowBody;
 
   /// No description provided for @storeLicensePlaySoon.

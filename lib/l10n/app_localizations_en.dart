@@ -1068,7 +1068,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeLicenseCodeLabel => 'License code';
 
   @override
-  String get storeLicenseCodeHint => 'Paste the code from NUX here';
+  String get storeLicenseCodeHint => 'Paste the code from the team here';
 
   @override
   String get storeLicenseActivate => 'Activate';
@@ -1096,7 +1096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Copy the wallet ID above and send it to NUX.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code NUX sends you in the field above, then tap Activate.';
+      '1. Copy the wallet ID above and send it to the team.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
 
   @override
   String get storeLicensePlaySoon =>

@@ -1069,7 +1069,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeLicenseCodeLabel => 'Kode lisensi';
 
   @override
-  String get storeLicenseCodeHint => 'Tempel kode dari NUX di sini';
+  String get storeLicenseCodeHint => 'Tempel kode dari TIM di sini';
 
   @override
   String get storeLicenseActivate => 'Aktifkan';
@@ -1097,7 +1097,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.';
+      '1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
 
   @override
   String get storeLicensePlaySoon =>
