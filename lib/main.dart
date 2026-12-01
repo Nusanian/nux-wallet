@@ -307,7 +307,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // saat aplikasi sempat ke latar.
       WakelockPlus.enable().catchError((_) {});
       if (!_booting && _bootError == null) {
-        _refreshDashboard();
+        if (!lspService.isRunning) {
+          // Node mati sesudah detached (aplikasi dilepas di latar —
+          // sebagian HP/OS mematikan activity): hidupkan lagi dengan
+          // mode sesi terakhir. Tanpa ini node tetap mati sampai
+          // aplikasi ditutup penuh — dasbor hanya menampilkan angka
+          // lama (fail-open) sementara layar yang butuh node
+          // (Dompet On-chain, Kelola Channel) gagal memuat
+          // (insiden 1 Des 20:55, user tertentu di build 124).
+          // _booting = true dulu: dua init node tidak boleh jalan
+          // bersamaan di storage yang sama.
+          setState(() => _booting = true);
+          _boot(offlineMode: _bootOfflineMode);
+        } else {
+          _refreshDashboard();
+        }
       }
     }
   }
