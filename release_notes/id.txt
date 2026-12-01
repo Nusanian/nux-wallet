@@ -1,7 +1,6 @@
-Perbaikan Mode Offline, Kelola Channel, dan Info Pasar:
-- Chip sesi offline di Beranda kini bisa diketuk → langsung membuka layar Mode Offline
-- Kebijakan privasi kini tampil di aplikasi (WebView) dengan persetujuan sekali — centangan aktif sesudah gulir sampai bawah
-- Kartu channel kini mengikuti satuan tampilan dan menampilkan waktu dibuat ("Dibuka")
-- Mode Offline kini tersedia tanpa gerbang testnet
-- Kartu channel LSP kini menampilkan id node
-- Kurs NUX/IDR di Info Pasar kini diambil langsung dari CoinPaprika dalam satu panggilan
+ELNUX testnet — Sewa, Tokow, dan perbaikan node:
+- Sewa: etalase tampil, ikon tier di kartu plan, daftar order ditarik dari server, lacak order lama lewat ID, nama paket mengikuti bahasa aplikasi
+- Tokow: bisa dibuka tanpa lisensi (versi gratis) + tombol Buka Kunci, chip "Atur Diskon" di pesanan, email kontak di cara beli lisensi
+- Dompet: kolom frasa pemulihan kini hanya-baca (tempel saja), tombol "Bagikan", gerbang lisensi header/footer nota di Pengaturan Printer, lengkapi-otomatis Kategori produk
+- Node: node yatim diperbaiki (dimatikan saat aplikasi ditutup, dibersihkan saat dibuka lagi) dan di-boot ulang saat aplikasi kembali dibuka bila node mati
+- Ikon launcher kini oranye khas testnet, ikon 4 tab bawah baru, nama kelas manifest ditulis lengkap

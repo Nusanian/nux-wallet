@@ -1,7 +1,6 @@
-Offline Mode, Channel Management, and Market Info fixes:
-- The offline session chip on the Home screen is now tappable → it opens the Offline Mode screen directly
-- The privacy policy is now shown inside the app (WebView) with a one-time consent gate — the checkbox activates after scrolling to the bottom
-- Channel cards now follow the display unit and show when they were created ("Opened")
-- Offline Mode is now available without the testnet gate
-- LSP channel cards now show the node id
-- The NUX/IDR rate in Market Info now comes directly from CoinPaprika in a single call
+ELNUX testnet — Rental, Tokow, and node fixes:
+- Rental: showcase visible, tier icons on plan cards, order list pulled from the server, look up old orders by ID, package names follow the app language
+- Tokow: opens without a license (free version) + Unlock button, "Set Discount" chip on orders, contact email in the license purchase guide
+- Wallet: the restore phrase field is now read-only (paste only), "Share" button, license gate for receipt header/footer in Printer Settings, category autocomplete for products
+- Node: orphaned nodes fixed (stopped when the app closes, cleaned up when it opens again) and re-booted when the app resumes if the node died
+- Launcher icon is now testnet orange, new icons on the 4 bottom tabs, manifest class names fully qualified
