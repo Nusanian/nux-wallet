@@ -1142,7 +1142,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
+      '1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
 
   @override
   String get storeLicensePlaySoon =>

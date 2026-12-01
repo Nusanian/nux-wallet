@@ -1140,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Copy the wallet ID above and send it to the team.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
+      '1. Copy the wallet ID above and send it to the team at taobotapp@gmail.com.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
 
   @override
   String get storeLicensePlaySoon =>

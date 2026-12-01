@@ -550,7 +550,7 @@
   "storeLicenseMismatch": "Kode tidak cocok dengan dompet ini — kode terikat pada ID dompet pembeli.",
   "storeLicenseNoKey": "Lisensi belum bisa diverifikasi di build ini — kunci operator belum terpasang.",
   "storeLicenseHowTitle": "Cara beli",
-  "storeLicenseHowBody": "1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.",
+  "storeLicenseHowBody": "1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.",
   "storeLicensePlaySoon": "Pembayaran lewat Play Store menyusul saat ELNUX rilis di Play Store.",
   "storeLicenseFreeProducts": "Versi gratis: maksimal 5 produk — buka kunci untuk tambah lagi.",
   "storeLicenseFreeReports": "Laporan ini hanya untuk Tokow berbayar.",

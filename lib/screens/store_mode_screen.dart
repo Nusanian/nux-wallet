@@ -2917,13 +2917,41 @@ class _StoreModeScreenState extends State<StoreModeScreen>
                     ),
                   ),
                 ),
-                Text(
-                  orderDiscountAmountRp(_lines, _orderDiscount) > 0
-                      ? '−Rp${_fmtRp(orderDiscountAmountRp(_lines, _orderDiscount))}'
-                      : l10n.storeSetDiscount,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                // Chip "Atur Diskon": baris diskon memang bisa diketuk
+                // (InkWell di atas), tapi teks polosnya tidak memberi
+                // tanda — jadikan chip berbingkai aksen + ikon ubah
+                // supaya jelas bisa diketuk, ada diskon maupun belum.
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: const Color(0xFF10B981),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.edit_rounded,
+                        size: 14,
+                        color: Color(0xFF10B981),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        orderDiscountAmountRp(_lines, _orderDiscount) > 0
+                            ? '−Rp${_fmtRp(orderDiscountAmountRp(_lines, _orderDiscount))}'
+                            : l10n.storeSetDiscount,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF10B981),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
