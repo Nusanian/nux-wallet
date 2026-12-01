@@ -1,4 +1,4 @@
-ELNUX mainnet — first release:
-- Everything since build 87: Tokow (renamed Store Mode, license gate, tax free for all tiers), Channel Rental in Explore, production Offline Mode, privacy consent gate, and the NUX/IDR rate direct from CoinPaprika
-- The update channel now goes through GitHub releases
-- The app package is now org.nusacoin.elnux — fresh install; restore your wallet from your phrase if you previously used the testnet build
+ELNUX mainnet — fix for the crash on open:
+- Build 122 crashed on launch (ClassNotFoundException: ElnuxApplication) because the component names in the manifest were relative and followed the new namespace; all four names are now fully qualified
+- Everything else is the same as Build 122: Tokow, Channel Rental in Explore, production Offline Mode, privacy consent gate, and the NUX/IDR rate direct from CoinPaprika
+- Install over the crashing Build 122, no need to uninstall

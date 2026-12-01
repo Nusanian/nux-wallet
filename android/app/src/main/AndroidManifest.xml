@@ -37,11 +37,11 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
     <application
         android:label="ELNUX"
-        android:name=".ElnuxApplication"
+        android:name="com.example.nux_wallet.ElnuxApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round">
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.nux_wallet.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -79,7 +79,7 @@
              tipe connectedDevice wajib cocok dengan izin
              FOREGROUND_SERVICE_CONNECTED_DEVICE di atas. -->
         <service
-            android:name=".JembatanLatarService"
+            android:name="com.example.nux_wallet.JembatanLatarService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
         <!-- Menerima hasil instalasi sesi PackageInstaller OTA:
@@ -88,7 +88,7 @@
              exported=false karena hanya dipicu sistem atas nama
              aplikasi sendiri. -->
         <receiver
-            android:name=".PenerimaStatusPasang"
+            android:name="com.example.nux_wallet.PenerimaStatusPasang"
             android:exported="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

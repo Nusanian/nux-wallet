@@ -1,4 +1,4 @@
-ELNUX mainnet — rilis pertama:
-- Semua perubahan sejak build 87: Tokow (nama baru Mode Toko, gerbang lisensi, pajak gratis semua tier), Sewa Channel di Jelajah, Mode Offline produksi, gerbang privasi, dan kurs NUX/IDR langsung dari CoinPaprika
-- Kanal update kini lewat rilis GitHub
-- Paket aplikasi kini org.nusacoin.elnux — instal baru, pulihkan dompet dari frasa bila sebelumnya memakai build testnet
+ELNUX mainnet — perbaikan crash saat buka:
+- Build 122 crash saat dibuka (ClassNotFoundException: ElnuxApplication) karena nama komponen di manifest ditulis relatif dan ikut namespace baru; kini keempat nama ditulis lengkap
+- Isi lainnya sama dengan Build 122: Tokow, Sewa Channel di Jelajah, Mode Offline produksi, gerbang privasi, kurs NUX/IDR langsung dari CoinPaprika
+- Instal menimpa Build 122 yang crash, tidak perlu uninstall
