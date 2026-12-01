@@ -290,6 +290,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) {
+      // Mesin dilepas (aplikasi ditutup): hentikan node supaya
+      // tidak yatim di proses yang masih hidup. Tanpa ini, buka
+      // berikutnya di proses yang sama membangun node kedua di
+      // storage yang sama dan gagal start — layar "Gagal
+      // menghubungkan node", dan "Coba lagi" + mode offline gagal
+      // juga karena kuncinya masih dipegang node yatim itu
+      // (insiden 1 Des 08:12). Best-effort: tidak ditunggu,
+      // isolate bisa mati sebelum stop selesai.
+      unawaited(lspService.stop());
+    }
     if (state == AppLifecycleState.resumed) {
       // Pastikan wakelock aktif lagi — beberapa perangkat melepasnya
       // saat aplikasi sempat ke latar.
