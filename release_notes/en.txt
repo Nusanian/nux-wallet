@@ -1,5 +1,3 @@
-ELNUX mainnet — fixes & Tokow:
-- Fix orphaned nodes: the node is stopped when the app closes, and half-created nodes are cleaned up when the app opens again
-- Tokow: "Set Discount" chip on orders, and a contact email in the license purchase guide
-- Wallet: the restore phrase field is now read-only (paste only), "Share" button, license gate for receipt header/footer in Printer Settings, and category autocomplete in the Add/Edit Product dialog
+ELNUX mainnet — wallet fix:
+- Fix the "Could not load the on-chain wallet" screen: the node is re-booted when the app resumes if it died after being detached
 - Launcher icon stays mainnet green

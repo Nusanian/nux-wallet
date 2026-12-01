@@ -1,5 +1,3 @@
-ELNUX mainnet — perbaikan & Tokow:
-- Perbaiki node yatim: node dimatikan saat aplikasi ditutup, dan node setengah-jadi dibersihkan saat aplikasi dibuka lagi
-- Tokow: chip "Atur Diskon" di pesanan, dan email kontak di cara beli lisensi
-- Dompet: kolom frasa pemulihan kini hanya-baca (tempel saja), tombol "Bagikan", gerbang lisensi header/footer nota di Pengaturan Printer, dan lengkapi-otomatis Kategori di dialog Tambah/Ubah Produk
+ELNUX mainnet — perbaikan dompet:
+- Perbaiki layar "Tidak dapat memuat dompet on-chain": node dihidupkan ulang saat aplikasi kembali dibuka bila node mati sesudah dilepas
 - Ikon launcher tetap hijau khas mainnet
