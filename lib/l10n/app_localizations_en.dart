@@ -281,6 +281,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rentalTierKecil => 'Small';
+
+  @override
+  String get rentalTierSedang => 'Medium';
+
+  @override
+  String get rentalTierBesar => 'Large';
+
+  @override
+  String get rentalTierRaksasa => 'Giant';
+
+  @override
+  String get rentalTierPaus => 'Whale';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Colossal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legend';
+
+  @override
   String get rentalRentButton => 'Rent';
 
   @override
@@ -407,6 +434,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rentalRetry => 'Try Again';
+
+  @override
+  String get rentalTrackTitle =>
+      'Older order not showing? Find it by order ID.';
+
+  @override
+  String get rentalTrackHint => 'Order ID, e.g. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Find';
+
+  @override
+  String get rentalTrackFound => 'Order found — added to your rentals.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order not found — check the order ID and try again.';
 
   @override
   String get rentalTooManyOrders =>
@@ -817,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreHint =>
-      'Type or paste the phrase, separating each word with a space';
+      'Paste the phrase, separating each word with a space';
 
   @override
   String restoreWordCount(int count) {
@@ -1046,7 +1090,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeLicensePackage1 => 'Lifetime updates';
 
   @override
-  String get storeLicensePackage2 => 'Free feature requests when reasonable';
+  String get storeLicensePackage2 => 'Free feature requests when possible';
 
   @override
   String get storeLicensePackage3 => 'Free consultation for in-store setup';
@@ -1068,7 +1112,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeLicenseCodeLabel => 'License code';
 
   @override
-  String get storeLicenseCodeHint => 'Paste the code from NUX here';
+  String get storeLicenseCodeHint => 'Paste the code from the team here';
 
   @override
   String get storeLicenseActivate => 'Activate';
@@ -1096,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Copy the wallet ID above and send it to NUX.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code NUX sends you in the field above, then tap Activate.';
+      '1. Copy the wallet ID above and send it to the team at taobotapp@gmail.com.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
 
   @override
   String get storeLicensePlaySoon =>
@@ -2142,7 +2186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptFooterDefault => 'Thank You\nPlease Visit Again';
 
   @override
-  String get storeShareReceipt => 'Share Receipt';
+  String get storeShareReceipt => 'Share';
 
   @override
   String get storeReceiptPreviewTitle => 'Receipt';

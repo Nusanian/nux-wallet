@@ -1,5 +1,6 @@
-Tokow, licensing, tax, and Channel Rental:
-- Store Mode is now Tokow: settings save immediately, a "This Session" filter in sales history, and tag numbers
-- Paid Tokow: the license gate is now live with 4 free-tier limits
-- Sales tax: rate and ON/OFF switch, plus per-receipt on/off — free for all tiers
-- Channel Rental: showcase in Explore, a waiting screen, countdown on channel cards, and your own node id in Profile
+ELNUX testnet — Rental, Tokow, and node fixes:
+- Rental: showcase visible, tier icons on plan cards, order list pulled from the server, look up old orders by ID, package names follow the app language
+- Tokow: opens without a license (free version) + Unlock button, "Set Discount" chip on orders, contact email in the license purchase guide
+- Wallet: the restore phrase field is now read-only (paste only), "Share" button, license gate for receipt header/footer in Printer Settings, category autocomplete for products
+- Node: orphaned nodes fixed (stopped when the app closes, cleaned up when it opens again) and re-booted when the app resumes if the node died
+- Launcher icon is now testnet orange, new icons on the 4 bottom tabs, manifest class names fully qualified

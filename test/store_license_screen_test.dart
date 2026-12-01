@@ -129,6 +129,12 @@ void main() {
     expect(popped, isNull);
   });
 
+  testWidgets('cara beli menampilkan email kontak TIM',
+      (tester) async {
+    await _openLicense(tester, nodeId: _nodeId, onPop: (_) {});
+    expect(find.textContaining('taobotapp@gmail.com'), findsOneWidget);
+  });
+
   testWidgets('dompet belum jalan -> kolom nonaktif + penjelasan',
       (tester) async {
     bool? popped;

@@ -14,6 +14,42 @@ import '../utils/format.dart';
 import '../utils/friendly_error.dart';
 import 'rental_order_screen.dart';
 
+/// Ikon tiap tier paket sewa — dekorasi kartu plan (NUX, 1 Des 2026):
+/// ikon mengikuti nama paketnya (tunas → piala). Tier tak dikenal
+/// (paket baru dari server) → ikon tagihan umum, bukan crash.
+IconData rentalTierIcon(String packageId) {
+  return switch (packageId.split('-').first) {
+    'kecil' => Icons.spa_rounded,
+    'sedang' => Icons.eco_rounded,
+    'besar' => Icons.park_rounded,
+    'raksasa' => Icons.terrain_rounded,
+    'paus' => Icons.waves_rounded,
+    'jumbo' => Icons.flight_rounded,
+    'kolosal' => Icons.account_balance_rounded,
+    'titan' => Icons.bolt_rounded,
+    'legenda' => Icons.emoji_events_rounded,
+    _ => Icons.local_offer_rounded,
+  };
+}
+
+/// Lencana kecil ikon tier — aksen hijau yang sama dengan kartu
+/// Sewaku (bukan warna per tier: dekorasi sedikit saja).
+Widget _lencanaTier(String packageId) {
+  return Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: const Color(0xFF34D399).withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Icon(
+      rentalTierIcon(packageId),
+      size: 20,
+      color: const Color(0xFF10B981),
+    ),
+  );
+}
+
 /// Layar Jelajah — pengganti tab Pasar.
 ///
 /// Tiga seksi dalam satu halaman bergulir (keputusan NUX
@@ -60,10 +96,12 @@ class _JelajahScreenState extends State<JelajahScreen> {
   final _registryService = JelajahRegistryService();
   final _marketService = MarketInfoService();
   final _searchController = TextEditingController();
+  final _lacakController = TextEditingController();
   late final SewaService _sewa;
   late final RentalOrderStore _store;
 
   bool _loading = true;
+  bool _melacak = false;
   JelajahRegistryResult _registry =
       const JelajahRegistryResult(stores: []);
   NuxMarketInfo? _market;
@@ -89,6 +127,7 @@ class _JelajahScreenState extends State<JelajahScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _lacakController.dispose();
     super.dispose();
   }
 
@@ -114,6 +153,7 @@ class _JelajahScreenState extends State<JelajahScreen> {
     // jangan menahan muatan halaman): order yang sudah aktif di
     // server ikut terbarui hitung mundurnya.
     _segarkanSewaku();
+    _sinkronkanDaftarSewa();
   }
 
   /// Tarik status terbaru tiap order sewa yang belum terminal,
@@ -141,6 +181,72 @@ class _JelajahScreenState extends State<JelajahScreen> {
       if (!mounted) return;
       setState(() => _rentals = segar);
     }
+  }
+
+  /// Tarik daftar order dompet ini dari server lalu simpan yang
+  /// belum ada di Sewaku lokal. Ini yang menampilkan order lama
+  /// (dibuat sebelum etalase ada) tanpa perlu ID satu-satu.
+  /// Best-effort seperti [_segarkanSewaku]: node belum jalan /
+  /// jaringan gagal = diam, coba lagi di muat berikutnya.
+  Future<void> _sinkronkanDaftarSewa() async {
+    if (!_sewa.enabled) return;
+    String nodeId;
+    try {
+      nodeId = await widget.lspService.ownNodeId();
+    } catch (_) {
+      return;
+    }
+    final daftar = await _sewa.fetchOrders(nodeId);
+    if (daftar.isEmpty || !mounted) return;
+    var berubah = false;
+    for (final order in daftar) {
+      if (_rentals.any((r) => r.orderId == order.orderId)) continue;
+      SewaPackage? paket;
+      for (final p in _packages ?? const <SewaPackage>[]) {
+        if (p.id == order.packageId) paket = p;
+      }
+      await _store.upsert(
+        RentalRecord.fromOrder(order, paket?.label ?? order.packageId),
+      );
+      berubah = true;
+    }
+    if (berubah && mounted) {
+      final segar = await _store.load();
+      if (!mounted) return;
+      setState(() => _rentals = segar);
+    }
+  }
+
+  /// Lacak satu order lama dari server lewat ID-nya lalu simpan
+  /// ke Sewaku lokal. Dipakai untuk order yang dibuat sebelum
+  /// etalase ada (uji backend 26–27 Nov 2026) dan sesudah
+  /// install ulang — dua-duanya tidak pernah tersimpan di HP.
+  Future<void> _lacakOrder() async {
+    final id = _lacakController.text.trim();
+    if (id.isEmpty || _melacak) return;
+    setState(() => _melacak = true);
+    final order = await _sewa.fetchOrder(id);
+    if (!mounted) return;
+    setState(() => _melacak = false);
+    if (order == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.rentalTrackNotFound)),
+      );
+      return;
+    }
+    SewaPackage? paket;
+    for (final p in _packages ?? const <SewaPackage>[]) {
+      if (p.id == order.packageId) paket = p;
+    }
+    await _store.upsert(
+      RentalRecord.fromOrder(order, paket?.label ?? order.packageId),
+    );
+    final segar = await _store.load();
+    if (!mounted) return;
+    setState(() => _rentals = segar);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.rentalTrackFound)),
+    );
   }
 
   String _jam(DateTime waktu) => DateFormat('HH:mm').format(waktu);
@@ -335,6 +441,43 @@ class _JelajahScreenState extends State<JelajahScreen> {
           ...sewaku.map((record) => _kartuSewaku(context, record)),
           const SizedBox(height: 6),
         ],
+        // Lacak order lama dari server lewat ID-nya: order yang
+        // dibuat sebelum etalase ada (uji backend 26–27 Nov 2026)
+        // tidak pernah tersimpan di HP, jadi tidak tampil di
+        // Sewaku — ini jalan masuknya kembali (juga pemulih
+        // sesudah install ulang, yang menghapus simpanan lokal).
+        Text(
+          l10n.rentalTrackTitle,
+          style: TextStyle(fontSize: 12, color: palette.muted),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _lacakController,
+                decoration: InputDecoration(
+                  hintText: l10n.rentalTrackHint,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: _melacak ? null : _lacakOrder,
+              child: Text(l10n.rentalTrackButton),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         if (_packages == null && !_packagesFailed)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -404,7 +547,14 @@ class _JelajahScreenState extends State<JelajahScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.rentalChannelLabel(record.packageLabel),
+                    l10n.rentalChannelLabel(
+                      rentalLocalizedLabel(
+                        l10n,
+                        record.packageId,
+                        record.durationSecs,
+                        record.packageLabel,
+                      ),
+                    ),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -512,9 +662,16 @@ class _JelajahScreenState extends State<JelajahScreen> {
         children: [
           Row(
             children: [
+              _lencanaTier(paket.id),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  paket.label,
+                  rentalLocalizedLabel(
+                    l10n,
+                    paket.id,
+                    paket.durationSecs,
+                    paket.label,
+                  ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -578,12 +735,25 @@ class _JelajahScreenState extends State<JelajahScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              paket.label,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
+            Row(
+              children: [
+                _lencanaTier(paket.id),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    rentalLocalizedLabel(
+                      l10n,
+                      paket.id,
+                      paket.durationSecs,
+                      paket.label,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             _barisDetail(

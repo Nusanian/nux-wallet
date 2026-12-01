@@ -233,7 +233,12 @@ class _RentalOrderScreenState extends State<RentalOrderScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.package.label,
+            rentalLocalizedLabel(
+              l10n,
+              widget.package.id,
+              widget.package.durationSecs,
+              widget.package.label,
+            ),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),

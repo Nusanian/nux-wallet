@@ -29,15 +29,14 @@ import 'screens/offline_spike_screen.dart';
 import 'screens/offline_mode_screen.dart';
 import 'screens/printer_settings_screen.dart';
 import 'screens/privacy_policy_screen.dart';
-import 'screens/store_license_screen.dart';
 import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
-import 'services/store_license.dart';
 import 'services/lsp_service.dart';
+import 'services/store_license.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
 import 'services/path_ready_watcher.dart';
@@ -292,12 +291,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) {
+      // Mesin dilepas (aplikasi ditutup): hentikan node supaya
+      // tidak yatim di proses yang masih hidup. Tanpa ini, buka
+      // berikutnya di proses yang sama membangun node kedua di
+      // storage yang sama dan gagal start — layar "Gagal
+      // menghubungkan node", dan "Coba lagi" + mode offline gagal
+      // juga karena kuncinya masih dipegang node yatim itu
+      // (insiden 1 Des 08:12). Best-effort: tidak ditunggu,
+      // isolate bisa mati sebelum stop selesai.
+      unawaited(lspService.stop());
+    }
     if (state == AppLifecycleState.resumed) {
       // Pastikan wakelock aktif lagi — beberapa perangkat melepasnya
       // saat aplikasi sempat ke latar.
       WakelockPlus.enable().catchError((_) {});
       if (!_booting && _bootError == null) {
-        _refreshDashboard();
+        if (!lspService.isRunning) {
+          // Node mati sesudah detached (aplikasi dilepas di latar —
+          // sebagian HP/OS mematikan activity): hidupkan lagi dengan
+          // mode sesi terakhir. Tanpa ini node tetap mati sampai
+          // aplikasi ditutup penuh — dasbor hanya menampilkan angka
+          // lama (fail-open) sementara layar yang butuh node
+          // (Dompet On-chain, Kelola Channel) gagal memuat
+          // (insiden 1 Des 20:55, user tertentu di build 124).
+          // _booting = true dulu: dua init node tidak boleh jalan
+          // bersamaan di storage yang sama.
+          setState(() => _booting = true);
+          _boot(offlineMode: _bootOfflineMode);
+        } else {
+          _refreshDashboard();
+        }
       }
     }
   }
@@ -1669,39 +1693,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 );
               },
-              // Gerbang lisensi Tokow (sekali bayar, 30 Nov 2026):
-              // tanpa bukti sah (kode lisensi OTA / pembelian Play),
-              // ketukan ini membuka layar paywall, bukan kasir.
-              // Kode tersimpan diverifikasi ulang terhadap node id
-              // dompet setiap kali dibuka — tanpa boolean mentah.
-              onOpenStoreMode: () async {
-                final nodeId = await lspService.ownNodeId();
-                if (!context.mounted) return;
-                if (await StoreLicenseService().isUnlocked(nodeId)) {
-                  if (!context.mounted) return;
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StoreModeScreen(lspService: lspService),
-                    ),
-                  );
-                  return;
-                }
-                if (!context.mounted) return;
-                final activated = await Navigator.push<bool>(
+              // Tokow terbuka tanpa lisensi (keputusan NUX 1 Des 2026):
+              // pengguna boleh mencoba dengan batasan versi gratis
+              // (maks 5 produk, 1 user, nota bawaan, laporan Penjualan
+              // saja). Lisensi hanya membuka batasan itu — paywall
+              // muncul saat batas disentuh, atau dari Pengaturan.
+              onOpenStoreMode: () {
+                Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => StoreLicenseScreen(nodeIdHex: nodeId),
+                    builder: (_) => StoreModeScreen(lspService: lspService),
                   ),
                 );
-                if (activated == true && context.mounted) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StoreModeScreen(lspService: lspService),
-                    ),
-                  );
-                }
               },
             ),
           ],
@@ -1728,10 +1731,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: Row(
               children: [
-                _tab(0, '\u25C9', context.l10n.home),
-                _tab(1, '\u25CD', context.l10n.market),
-                _tab(2, '\u21BA', context.l10n.history),
-                _tab(3, '\u25CB', context.l10n.profile),
+                _tab(0, Icons.home_rounded, Icons.home_outlined,
+                    context.l10n.home),
+                _tab(1, Icons.storefront_rounded,
+                    Icons.storefront_outlined, context.l10n.market),
+                _tab(2, Icons.history_rounded, Icons.history_outlined,
+                    context.l10n.history),
+                _tab(3, Icons.person_rounded,
+                    Icons.person_outline_rounded, context.l10n.profile),
               ],
             ),
           ),
@@ -1933,7 +1940,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String _hashHex(Iterable<int> bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
-  Widget _tab(int index, String icon, String label) {
+  // Ikon tab: Material *_rounded — isi saat aktif, garis saat tidak
+  // aktif (Set A, NUX 30 Nov 2026). Sebelumnya huruf simbol lingkaran
+  // (\u25C9 \u25CD \u21BA \u25CB) yang tipis dan mirip satu sama lain.
+  Widget _tab(
+    int index,
+    IconData iconFilled,
+    IconData iconOutlined,
+    String label,
+  ) {
     final active = _tabIndex == index;
     return Expanded(
       child: GestureDetector(
@@ -1969,12 +1984,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                icon,
-                style: TextStyle(
-                  fontSize: 20,
-                  color: active ? Colors.white : context.palette.faint,
-                ),
+              Icon(
+                active ? iconFilled : iconOutlined,
+                size: 22,
+                color: active ? Colors.white : context.palette.faint,
               ),
               const SizedBox(height: 3),
               Text(
@@ -2462,11 +2475,25 @@ class _ProfilePage extends StatelessWidget {
           ),
           // Baris Printer — buka Pengaturan Printer (pilih printer
           // struk 58mm, uji cetak, teks header/footer struk).
+          // Header/footer adalah pengaturan nota: status lisensi
+          // dibawa ke layar itu, supaya versi gratis tidak bisa
+          // mengubah nota lewat sini (celah 1 Des 2026).
           GestureDetector(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PrinterSettingsScreen()),
-            ),
+            onTap: () async {
+              final nodeId = await lspService.ownNodeId();
+              final unlocked =
+                  await StoreLicenseService().isUnlocked(nodeId);
+              if (!context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PrinterSettingsScreen(
+                    nodeIdHex: nodeId,
+                    isUnlocked: unlocked,
+                  ),
+                ),
+              );
+            },
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
               padding: const EdgeInsets.all(16),

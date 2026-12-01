@@ -281,6 +281,33 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get rentalTierKecil => 'Kecil';
+
+  @override
+  String get rentalTierSedang => 'Sedang';
+
+  @override
+  String get rentalTierBesar => 'Besar';
+
+  @override
+  String get rentalTierRaksasa => 'Raksasa';
+
+  @override
+  String get rentalTierPaus => 'Paus';
+
+  @override
+  String get rentalTierJumbo => 'Jumbo';
+
+  @override
+  String get rentalTierKolosal => 'Kolosal';
+
+  @override
+  String get rentalTierTitan => 'Titan';
+
+  @override
+  String get rentalTierLegenda => 'Legenda';
+
+  @override
   String get rentalRentButton => 'Sewa';
 
   @override
@@ -407,6 +434,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rentalRetry => 'Coba Lagi';
+
+  @override
+  String get rentalTrackTitle =>
+      'Order lama tidak tampil? Lacak dengan ID order.';
+
+  @override
+  String get rentalTrackHint => 'ID order, mis. sewa-…';
+
+  @override
+  String get rentalTrackButton => 'Lacak';
+
+  @override
+  String get rentalTrackFound =>
+      'Order ditemukan — ditambahkan ke daftar sewa.';
+
+  @override
+  String get rentalTrackNotFound =>
+      'Order tidak ditemukan — periksa lagi ID ordernya.';
 
   @override
   String get rentalTooManyOrders =>
@@ -816,8 +861,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan frasa backup dompet yang ingin dipulihkan. Frasa ELNUX berbahasa Inggris, sesuai urutan saat pertama dibuat.';
 
   @override
-  String get restoreHint =>
-      'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi';
+  String get restoreHint => 'Tempel frasa, pisahkan tiap kata dengan spasi';
 
   @override
   String restoreWordCount(int count) {
@@ -1047,7 +1091,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeLicensePackage1 => 'Update lifetime';
 
   @override
-  String get storeLicensePackage2 => 'Free request fitur bila masuk akal';
+  String get storeLicensePackage2 => 'Free request fitur bila memungkinkan';
 
   @override
   String get storeLicensePackage3 => 'Konsultasi gratis penerapan di toko';
@@ -1069,7 +1113,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeLicenseCodeLabel => 'Kode lisensi';
 
   @override
-  String get storeLicenseCodeHint => 'Tempel kode dari NUX di sini';
+  String get storeLicenseCodeHint => 'Tempel kode dari TIM di sini';
 
   @override
   String get storeLicenseActivate => 'Aktifkan';
@@ -1097,7 +1141,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.';
+      '1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
 
   @override
   String get storeLicensePlaySoon =>
@@ -2146,7 +2190,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima Kasih\nSilakan berkunjung kembali';
 
   @override
-  String get storeShareReceipt => 'Bagikan Struk';
+  String get storeShareReceipt => 'Bagikan';
 
   @override
   String get storeReceiptPreviewTitle => 'Struk';

@@ -1,5 +1,6 @@
-Tokow, lisensi, pajak, dan Sewa Channel:
-- Mode Toko kini bernama Tokow: pengaturan tersimpan langsung, filter "Sesi Ini" di riwayat penjualan, dan nomor tag
-- Tokow berbayar: gerbang lisensi kini aktif dengan 4 batas tier gratis
-- Pajak penjualan: tarif dan saklar ON/OFF, plus on/off per nota — gratis untuk semua tier
-- Sewa Channel: etalase di Jelajah, layar tunggu, hitung mundur di kartu channel, dan id node sendiri di Profil
+ELNUX testnet — Sewa, Tokow, dan perbaikan node:
+- Sewa: etalase tampil, ikon tier di kartu plan, daftar order ditarik dari server, lacak order lama lewat ID, nama paket mengikuti bahasa aplikasi
+- Tokow: bisa dibuka tanpa lisensi (versi gratis) + tombol Buka Kunci, chip "Atur Diskon" di pesanan, email kontak di cara beli lisensi
+- Dompet: kolom frasa pemulihan kini hanya-baca (tempel saja), tombol "Bagikan", gerbang lisensi header/footer nota di Pengaturan Printer, lengkapi-otomatis Kategori produk
+- Node: node yatim diperbaiki (dimatikan saat aplikasi ditutup, dibersihkan saat dibuka lagi) dan di-boot ulang saat aplikasi kembali dibuka bila node mati
+- Ikon launcher kini oranye khas testnet, ikon 4 tab bawah baru, nama kelas manifest ditulis lengkap

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nux_wallet/l10n/app_localizations.dart';
+import 'package:nux_wallet/screens/printer_settings_screen.dart';
+import 'package:nux_wallet/screens/store_bestsellers_screen.dart';
+import 'package:nux_wallet/screens/store_license_screen.dart';
 import 'package:nux_wallet/screens/store_operators_screen.dart';
 import 'package:nux_wallet/screens/store_reports_screen.dart';
 import 'package:nux_wallet/screens/store_settings_screen.dart';
-import 'package:nux_wallet/screens/store_bestsellers_screen.dart';
 import 'package:nux_wallet/services/store_operators.dart';
 import 'package:nux_wallet/services/store_settings.dart';
 import 'package:nux_wallet/theme.dart';
@@ -191,6 +194,137 @@ void main() {
       );
       expect(name.enabled, isTrue);
       expect(footer.enabled, isTrue);
+    });
+  });
+
+  group('Buka kunci dari Pengaturan (1 Des 2026)', () {
+    testWidgets('gratis: tombol tampil; ketuk -> layar lisensi terbuka',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store)),
+      );
+      await _pumpUntilFound(tester, find.text('Buka Kunci Tokow'));
+      await tester.tap(find.text('Buka Kunci Tokow'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoreLicenseScreen), findsOneWidget);
+    });
+
+    testWidgets('berbayar: tidak ada tombol Buka Kunci', (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      final store = StoreSettingsStore(database: newTestStoreDatabase());
+      await tester.pumpWidget(
+        _app(StoreSettingsScreen(store: store, isUnlocked: true)),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.labelText == 'Nama Toko',
+        ),
+      );
+      expect(find.text('Buka Kunci Tokow'), findsNothing);
+    });
+  });
+
+  group('Pengaturan Printer: header/footer nota (celah 1 Des 2026)', () {
+    // Layar Printer memuat pengaturan lewat SharedPreferences
+    // (mock di setUp) lalu menanyakan Bluetooth lewat saluran
+    // platform milik sendiri — di tes, Bluetooth dimatikan
+    // supaya _load berhenti sebelum memindai perangkat.
+    Future<void> mockBluetoothMati(WidgetTester tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('nux_wallet/bluetooth_klasik'),
+        (call) async {
+          if (call.method == 'menyala') return false;
+          return null;
+        },
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('nux_wallet/bluetooth_klasik/peristiwa'),
+        (call) async => null,
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('nux_wallet/bluetooth_klasik'),
+          null,
+        );
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('nux_wallet/bluetooth_klasik/peristiwa'),
+          null,
+        );
+      });
+    }
+
+    TextField headerField(WidgetTester tester) =>
+        tester.widget<TextField>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is TextField && w.decoration?.hintText == 'ELNUX',
+          ),
+        );
+
+    TextField footerField(WidgetTester tester) =>
+        tester.widget<TextField>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is TextField &&
+                w.decoration?.hintText == 'Terima kasih',
+          ),
+        );
+
+    testWidgets('gratis: header/footer nonaktif + alasan terkunci',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      await mockBluetoothMati(tester);
+      await tester.pumpWidget(
+        _app(const PrinterSettingsScreen()),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.hintText == 'ELNUX',
+        ),
+      );
+      expect(headerField(tester).enabled, isFalse);
+      expect(footerField(tester).enabled, isFalse);
+      expect(
+        find.text(
+          'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.',
+        ),
+        findsWidgets,
+      );
+      expect(find.text('Buka Kunci Tokow'), findsOneWidget);
+    });
+
+    testWidgets('berbayar: header/footer bisa diubah', (tester) async {
+      tester.view.physicalSize = const Size(800, 9000);
+      addTearDown(tester.view.resetPhysicalSize);
+      await mockBluetoothMati(tester);
+      await tester.pumpWidget(
+        _app(const PrinterSettingsScreen(isUnlocked: true)),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.decoration?.hintText == 'ELNUX',
+        ),
+      );
+      expect(headerField(tester).enabled, isTrue);
+      expect(footerField(tester).enabled, isTrue);
+      expect(
+        find.text(
+          'Pengaturan nota hanya untuk Tokow berbayar — pakai bawaan.',
+        ),
+        findsNothing,
+      );
+      expect(find.text('Buka Kunci Tokow'), findsNothing);
     });
   });
 }

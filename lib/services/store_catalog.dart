@@ -214,7 +214,15 @@ List<String> catalogCategories(List<CatalogItem> items) {
 }
 
 /// Saring katalog menurut kategori untuk saringan kasir:
-/// [category] null/kosong → semua item; selain itu hanya item
+/// Saran isian Kategori dari nama-nama kategori tersimpan:
+/// yang mengandung ketikan (tak peka huruf besar/kecil);
+/// ketikan kosong → semua nama tersimpan. Ketik bebas tetap
+/// boleh — saran hanya menjaga ejaan seragam antar produk.
+Iterable<String> suggestCategoryNames(List<String> saved, String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return saved;
+  return saved.where((c) => c.toLowerCase().contains(q));
+}
 /// yang kategorinya sama (trim, tak peka huruf — konsisten
 /// dengan [catalogCategories]).
 List<CatalogItem> filterCatalogByCategory(

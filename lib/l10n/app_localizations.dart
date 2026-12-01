@@ -590,6 +590,60 @@ abstract class AppLocalizations {
   /// **'{days} hari'**
   String rentalDays(int days);
 
+  /// No description provided for @rentalTierKecil.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecil'**
+  String get rentalTierKecil;
+
+  /// No description provided for @rentalTierSedang.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get rentalTierSedang;
+
+  /// No description provided for @rentalTierBesar.
+  ///
+  /// In id, this message translates to:
+  /// **'Besar'**
+  String get rentalTierBesar;
+
+  /// No description provided for @rentalTierRaksasa.
+  ///
+  /// In id, this message translates to:
+  /// **'Raksasa'**
+  String get rentalTierRaksasa;
+
+  /// No description provided for @rentalTierPaus.
+  ///
+  /// In id, this message translates to:
+  /// **'Paus'**
+  String get rentalTierPaus;
+
+  /// No description provided for @rentalTierJumbo.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumbo'**
+  String get rentalTierJumbo;
+
+  /// No description provided for @rentalTierKolosal.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolosal'**
+  String get rentalTierKolosal;
+
+  /// No description provided for @rentalTierTitan.
+  ///
+  /// In id, this message translates to:
+  /// **'Titan'**
+  String get rentalTierTitan;
+
+  /// No description provided for @rentalTierLegenda.
+  ///
+  /// In id, this message translates to:
+  /// **'Legenda'**
+  String get rentalTierLegenda;
+
   /// No description provided for @rentalRentButton.
   ///
   /// In id, this message translates to:
@@ -793,6 +847,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba Lagi'**
   String get rentalRetry;
+
+  /// No description provided for @rentalTrackTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Order lama tidak tampil? Lacak dengan ID order.'**
+  String get rentalTrackTitle;
+
+  /// No description provided for @rentalTrackHint.
+  ///
+  /// In id, this message translates to:
+  /// **'ID order, mis. sewa-…'**
+  String get rentalTrackHint;
+
+  /// No description provided for @rentalTrackButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lacak'**
+  String get rentalTrackButton;
+
+  /// No description provided for @rentalTrackFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order ditemukan — ditambahkan ke daftar sewa.'**
+  String get rentalTrackFound;
+
+  /// No description provided for @rentalTrackNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Order tidak ditemukan — periksa lagi ID ordernya.'**
+  String get rentalTrackNotFound;
 
   /// No description provided for @rentalTooManyOrders.
   ///
@@ -1499,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi'**
+  /// **'Tempel frasa, pisahkan tiap kata dengan spasi'**
   String get restoreHint;
 
   /// No description provided for @restoreWordCount.
@@ -1925,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicensePackage2.
   ///
   /// In id, this message translates to:
-  /// **'Free request fitur bila masuk akal'**
+  /// **'Free request fitur bila memungkinkan'**
   String get storeLicensePackage2;
 
   /// No description provided for @storeLicensePackage3.
@@ -1967,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicenseCodeHint.
   ///
   /// In id, this message translates to:
-  /// **'Tempel kode dari NUX di sini'**
+  /// **'Tempel kode dari TIM di sini'**
   String get storeLicenseCodeHint;
 
   /// No description provided for @storeLicenseActivate.
@@ -2015,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicenseHowBody.
   ///
   /// In id, this message translates to:
-  /// **'1. Salin ID dompet di atas dan kirim ke NUX.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim NUX di kolom atas, lalu ketuk Aktifkan.'**
+  /// **'1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.'**
   String get storeLicenseHowBody;
 
   /// No description provided for @storeLicensePlaySoon.
@@ -3875,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeShareReceipt.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan Struk'**
+  /// **'Bagikan'**
   String get storeShareReceipt;
 
   /// No description provided for @storeReceiptPreviewTitle.

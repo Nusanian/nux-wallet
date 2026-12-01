@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../l10n/app_localizations.dart';
 
 /// Paket sewa channel dari mesin sewa (`GET /paket`).
 class SewaPackage {
@@ -199,16 +200,44 @@ RentalStep rentalStepFromStatus(String status) {
   );
 }
 
+/// Nama paket sewa mengikuti bahasa aplikasi (NUX, 30 Nov 2026).
+///
+/// Server mengirim `id` stabil ("kecil-7") + label berbahasa
+/// Indonesia; label yang tampil dirangkai dari nama tier lokal +
+/// durasi lokal ("Small — 7 days"). Tier tak dikenal (paket baru
+/// dari server) → label server sebagai cadangan, bukan crash.
+String rentalLocalizedLabel(
+  AppLocalizations l10n,
+  String packageId,
+  int durationSecs,
+  String fallbackLabel,
+) {
+  final tier = switch (packageId.split('-').first) {
+    'kecil' => l10n.rentalTierKecil,
+    'sedang' => l10n.rentalTierSedang,
+    'besar' => l10n.rentalTierBesar,
+    'raksasa' => l10n.rentalTierRaksasa,
+    'paus' => l10n.rentalTierPaus,
+    'jumbo' => l10n.rentalTierJumbo,
+    'kolosal' => l10n.rentalTierKolosal,
+    'titan' => l10n.rentalTierTitan,
+    'legenda' => l10n.rentalTierLegenda,
+    _ => null,
+  };
+  if (tier == null) return fallbackLabel;
+  return '$tier — ${l10n.rentalDays(durationSecs ~/ 86400)}';
+}
+
 /// Klien HTTP mesin sewa channel ELNUX.
 ///
-/// Endpoint publik `https://lsp.taobot.org/sewa` (rancangan §10)
-/// melayani TESTNET (mesin di 127.0.0.1:18020). Layanan sewa
-/// mainnet BELUM ADA — butuh swap binary LSP ke ctrl-API + start
-/// layanan mainnet (Fase D langkah 4) + keputusan routing publik.
-/// Karena itu di build mainnet layanan ini NONAKTIF
-/// ([enabled] false) dan etalase disembunyikan — jangan tampilkan
-/// tombol Sewa yang tidak bisa jalan. Mengaktifkan mainnet = start
-/// layanan mainnet + arahkan [baseUrl] ke jalurnya (satu tempat).
+/// Endpoint publik `https://lsp.taobot.org/sewa` melayani TESTNET
+/// (mesin di 127.0.0.1:18020); `https://lsp.taobot.org/sewa-mainnet`
+/// melayani MAINNET (mesin di 127.0.0.1:18021, live 1 Des 2026).
+/// Etalase tampil di kedua kulit (keputusan NUX 1 Des 2026 —
+/// pengumuman publik mainnet menunggu treasury 3.000 NUX
+/// terkonfirmasi; sebelum itu jangan ada order beneran: order
+/// `paid` yang treasury-nya belum terisi parkir tanpa jalan
+/// keluar mandiri sampai channel bisa dibuka).
 class SewaService {
   SewaService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -216,8 +245,11 @@ class SewaService {
 
   static const String testnetBaseUrl = 'https://lsp.taobot.org/sewa';
 
+  static const String mainnetBaseUrl =
+      'https://lsp.taobot.org/sewa-mainnet';
+
   static String get baseUrl =>
-      AppConfig.isTestnet ? testnetBaseUrl : '';
+      AppConfig.isTestnet ? testnetBaseUrl : mainnetBaseUrl;
 
   bool get enabled => baseUrl.isNotEmpty;
 
@@ -317,6 +349,12 @@ class SewaService {
   /// Status order terbaru. Null bila order tidak dikenal (404)
   /// atau jaringan gagal — pemanggil mempertahankan status lama
   /// dan mencoba lagi (polling fail-open).
+  ///
+  /// Bentuk jalurnya `/sewa/sewa/{id}` (baseUrl sudah berakhir
+  /// `/sewa`, ditambah `/sewa/{id}`): nginx `location /sewa/`
+  /// memotong satu awalan `/sewa/` sebelum meneruskan ke mesin,
+  /// yang rutenya `/sewa/{id}` — terverifikasi live 30 Nov 2026
+  /// (GET order jumbo-30 lama mengembalikan 200 di jalur ini).
   Future<SewaOrder?> fetchOrder(String orderId) async {
     if (!enabled) return null;
     try {
@@ -330,6 +368,34 @@ class SewaService {
     } catch (e) {
       debugPrint('[sewa] fetchOrder gagal: $e');
       return null;
+    }
+  }
+
+  /// Daftar order non-terminal milik satu pembeli (node id) —
+  /// jalan masuk order lama yang dibuat sebelum etalase ada,
+  /// tanpa perlu ID order satu-satu. Daftar kosong bila belum
+  /// ada order, server menolak, atau jaringan gagal (fail-open:
+  /// pemanggil mempertahankan simpanan lokal).
+  Future<List<SewaOrder>> fetchOrders(String buyerNodeId) async {
+    if (!enabled) return const [];
+    try {
+      final res = await _client
+          .get(Uri.parse(
+              '$baseUrl/daftar?buyer=${Uri.encodeComponent(buyerNodeId)}'))
+          .timeout(_timeout);
+      if (res.statusCode != 200) return const [];
+      final body = jsonDecode(res.body);
+      if (body is! Map<String, dynamic>) return const [];
+      final orders = body['orders'];
+      if (orders is! List) return const [];
+      return orders
+          .whereType<Map<String, dynamic>>()
+          .map(SewaOrder.fromJson)
+          .whereType<SewaOrder>()
+          .toList();
+    } catch (e) {
+      debugPrint('[sewa] fetchOrders gagal: $e');
+      return const [];
     }
   }
 

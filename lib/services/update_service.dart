@@ -4,9 +4,8 @@
 /// Alur:
 ///
 /// 1. [UpdateService.cek] mengunduh `update.json` dari kanal rilis
-///    kulit yang sedang berjalan (testnet: rilis GitHub repo ini;
-///    mainnet: VPS sendiri sampai pengumuman publik — lihat
-///    [_urlUpdateMainnet]), menanyakan jalur APK terpasang + ABI
+///    kulit yang sedang berjalan (testnet dan mainnet: rilis GitHub
+///    repo ini — lihat [_urlUpdateTestnet]/[_urlUpdateMainnet]), menanyakan jalur APK terpasang + ABI
 ///    lewat MethodChannel ke sisi native, menghitung SHA-256 APK
 ///    terpasang di isolate, lalu membandingkannya dengan hash di
 ///    `update.json`. Hash berbeda = ada versi baru. Deteksi berbasis
@@ -246,17 +245,19 @@ class UpdateService {
       'https://github.com/Nusanian/nux-wallet'
       '/releases/download/update-testnet/update.json';
 
-  /// Kanal mainnet: VPS sendiri sampai NUX mengumumkan rilis
-  /// publik (keputusan 2 Nov 2026). Nilainya TIDAK di-commit:
-  /// workflow kulit mainnet mengganti placeholder ini dari secret
-  /// `UPDATE_MAINNET_URL` hanya di dalam runner saat build —
-  /// pola yang sama dengan token LSP mainnet. Selama placeholder
-  /// belum terganti, kanal mainnet nonaktif dan pemeriksaan
-  /// menghasilkan [UpdateCheckStatus.disabled].
-  static const String _urlUpdateMainnet = 'ISI_URL_UPDATE_MAINNET';
+  /// Kanal mainnet: rilis GitHub repo ini (publik), sama seperti
+  /// testnet — keputusan NUX 1 Des 2026 (sebelumnya VPS sendiri
+  /// sampai pengumuman publik, keputusan 2 Nov 2026 — dicabut).
+  /// Tag tetap `update-mainnet` adalah rilis penunjuk yang hanya
+  /// berisi update.json terbaru; URL unduh APK di dalamnya menunjuk
+  /// ke rilis berversi `build-mainnet-<run>`. Diterbitkan + dipangkas
+  /// (sisa 2 terbaru) oleh workflow kulit mainnet.
+  static const String _urlUpdateMainnet =
+      'https://github.com/Nusanian/nux-wallet'
+      '/releases/download/update-mainnet/update.json';
 
-  static bool get _kanalAktif =>
-      AppConfig.isTestnet || !_urlUpdateMainnet.startsWith('ISI_URL_UPDATE');
+  /// Kedua kanal selalu aktif — URL-nya ter-commit di repo (publik).
+  static bool get _kanalAktif => true;
 
   static String get _urlUpdateJson =>
       AppConfig.isTestnet ? _urlUpdateTestnet : _urlUpdateMainnet;
