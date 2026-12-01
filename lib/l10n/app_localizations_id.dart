@@ -861,8 +861,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan frasa backup dompet yang ingin dipulihkan. Frasa ELNUX berbahasa Inggris, sesuai urutan saat pertama dibuat.';
 
   @override
-  String get restoreHint =>
-      'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi';
+  String get restoreHint => 'Tempel frasa, pisahkan tiap kata dengan spasi';
 
   @override
   String restoreWordCount(int count) {
@@ -2191,7 +2190,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima Kasih\nSilakan berkunjung kembali';
 
   @override
-  String get storeShareReceipt => 'Bagikan Struk';
+  String get storeShareReceipt => 'Bagikan';
 
   @override
   String get storeReceiptPreviewTitle => 'Struk';

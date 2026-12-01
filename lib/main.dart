@@ -36,6 +36,7 @@ import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
 import 'services/lsp_service.dart';
+import 'services/store_license.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
 import 'services/path_ready_watcher.dart';
@@ -2460,11 +2461,25 @@ class _ProfilePage extends StatelessWidget {
           ),
           // Baris Printer — buka Pengaturan Printer (pilih printer
           // struk 58mm, uji cetak, teks header/footer struk).
+          // Header/footer adalah pengaturan nota: status lisensi
+          // dibawa ke layar itu, supaya versi gratis tidak bisa
+          // mengubah nota lewat sini (celah 1 Des 2026).
           GestureDetector(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PrinterSettingsScreen()),
-            ),
+            onTap: () async {
+              final nodeId = await lspService.ownNodeId();
+              final unlocked =
+                  await StoreLicenseService().isUnlocked(nodeId);
+              if (!context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PrinterSettingsScreen(
+                    nodeIdHex: nodeId,
+                    isUnlocked: unlocked,
+                  ),
+                ),
+              );
+            },
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
               padding: const EdgeInsets.all(16),

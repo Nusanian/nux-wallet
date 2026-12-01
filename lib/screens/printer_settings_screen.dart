@@ -7,6 +7,7 @@ import '../locale_controller.dart';
 import '../services/bluetooth_klasik.dart';
 import '../services/print_service.dart';
 import '../theme.dart';
+import 'store_license_screen.dart';
 
 /// Tebakan nama printer dari pola umum printer thermal — hanya
 /// untuk urutan/ikon di daftar, tidak pernah menyembunyikan
@@ -34,8 +35,20 @@ bool looksLikePrinter(String name) {
 /// nyalakan Bluetooth dan pasangkan printer baru dari dalam
 /// aplikasi bila belum ada, uji cetak, dan atur teks
 /// header/footer struk (dipakai juga nanti oleh mini POS).
+///
+/// Header/footer adalah pengaturan nota: di versi gratis Tokow
+/// keduanya TERKUNCI (pakai bawaan) sama seperti di Pengaturan
+/// Toko — layar ini menerima [isUnlocked] dari pemanggil, dan
+/// tombol Buka Kunci di bawah membuka layar lisensi; sesudah
+/// aktif, kedua kolom langsung terbuka di layar ini.
 class PrinterSettingsScreen extends StatefulWidget {
-  const PrinterSettingsScreen({super.key});
+  const PrinterSettingsScreen({super.key, this.nodeIdHex, this.isUnlocked = false});
+
+  /// Node id dompet — dipakai layar lisensi saat buka kunci.
+  final String? nodeIdHex;
+
+  /// True bila dompet ini berhak atas Tokow berbayar.
+  final bool isUnlocked;
 
   @override
   State<PrinterSettingsScreen> createState() => _PrinterSettingsScreenState();
@@ -57,9 +70,14 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
   final _headerController = TextEditingController();
   final _footerController = TextEditingController();
 
+  /// Status berbayar lokal — salinan [widget.isUnlocked] yang bisa
+  /// berubah menjadi true di layar ini sesudah buka kunci.
+  bool _unlocked = false;
+
   @override
   void initState() {
     super.initState();
+    _unlocked = widget.isUnlocked;
     _load();
   }
 
@@ -192,6 +210,22 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
     );
     setState(() => _settings = next);
     await PrintService.saveSettings(next);
+  }
+
+  /// Buka kunci Tokow dari Pengaturan Printer — langsung ke layar
+  /// lisensi tanpa dialog alasan (konteksnya sudah jelas:
+  /// pengguna mengetuk tombolnya sendiri). Sesudah aktif, kolom
+  /// header/footer di bawah langsung terbuka.
+  Future<void> _bukaKunci() async {
+    final activated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StoreLicenseScreen(nodeIdHex: widget.nodeIdHex),
+      ),
+    );
+    if (activated == true && mounted) {
+      setState(() => _unlocked = true);
+    }
   }
 
   Future<void> _testPrint() async {
@@ -425,6 +459,24 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                     ),
                   const SizedBox(height: 22),
                 ],
+                // Buka kunci dari Pengaturan Printer: header/footer
+                // struk adalah pengaturan nota — terkunci di versi
+                // gratis (pakai bawaan). Pilih printer dan uji cetak
+                // di atas tetap bebas; hanya kedua kolom di bawah
+                // yang digembok. Sesudah aktif, keduanya langsung
+                // terbuka di layar ini.
+                if (!_unlocked)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _bukaKunci,
+                        icon: const Icon(Icons.lock_open_rounded),
+                        label: Text(l10n.storeLicenseUnlockNow),
+                      ),
+                    ),
+                  ),
                 Text(
                   l10n.printerHeader,
                   style: const TextStyle(
@@ -441,11 +493,20 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                 TextField(
                   controller: _headerController,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+                  // Nota terkunci di versi gratis: kolom nonaktif +
+                  // alasan di bawahnya. Pengaman simpan di onChanged
+                  // (kolom nonaktif tidak memicu onChanged, tapi
+                  // jangan andalkan itu saja).
+                  enabled: _unlocked,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
                     hintText: 'ELNUX',
+                    helperText: _unlocked
+                        ? null
+                        : l10n.storeLicenseFreeReceipt,
                   ),
                   onChanged: (value) {
+                    if (!_unlocked) return;
                     _settings = _settings.copyWith(headerText: value);
                     PrintService.saveSettings(_settings);
                   },
@@ -467,11 +528,16 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                 TextField(
                   controller: _footerController,
                   maxLines: 2,
+                  enabled: _unlocked,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
                     hintText: l10n.receiptDefaultFooter,
+                    helperText: _unlocked
+                        ? null
+                        : l10n.storeLicenseFreeReceipt,
                   ),
                   onChanged: (value) {
+                    if (!_unlocked) return;
                     _settings = _settings.copyWith(footerText: value);
                     PrintService.saveSettings(_settings);
                   },

@@ -443,7 +443,7 @@
   "restoreWallet": "Pemulihan Dompet",
   "restoreSubtitle": "Pulihkan dompet dari frasa backup",
   "restoreIntro": "Masukkan frasa backup dompet yang ingin dipulihkan. Frasa ELNUX berbahasa Inggris, sesuai urutan saat pertama dibuat.",
-  "restoreHint": "Ketik atau tempel frasa, pisahkan tiap kata dengan spasi",
+  "restoreHint": "Tempel frasa, pisahkan tiap kata dengan spasi",
   "restoreWordCount": "{count} kata",
   "restoreInvalidCount": "Jumlah kata harus 12, 15, 18, 21, atau 24 (frasa ELNUX 12 kata).",
   "restoreInvalidWords": "Frasa tidak valid — periksa ejaan dan urutan kata.",
@@ -1120,7 +1120,7 @@
     }
   },
   "storeReceiptFooterDefault": "Terima Kasih\nSilakan berkunjung kembali",
-  "storeShareReceipt": "Bagikan Struk",
+  "storeShareReceipt": "Bagikan",
   "storeReceiptPreviewTitle": "Struk",
   "storeShareReceiptFailed": "Tidak dapat membuat gambar struk.",
   "storeCustomerNameLabel": "Nama Pelanggan (opsional)",

@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi'**
+  /// **'Tempel frasa, pisahkan tiap kata dengan spasi'**
   String get restoreHint;
 
   /// No description provided for @restoreWordCount.
@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeShareReceipt.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan Struk'**
+  /// **'Bagikan'**
   String get storeShareReceipt;
 
   /// No description provided for @storeReceiptPreviewTitle.

@@ -31,6 +31,7 @@ import '../utils/store_migration.dart';
 import '../utils/store_mode_logic.dart';
 import '../utils/store_receipt.dart';
 import '../utils/store_report.dart';
+import '../widgets/category_autocomplete_field.dart';
 import 'scan_screen.dart';
 import 'store_customers_screen.dart';
 import 'store_operator_gate.dart';
@@ -5206,17 +5207,16 @@ class _CatalogManagerSheetState extends State<_CatalogManagerSheet> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  // Kategori — autocomplete dari kategori yang
+                  // sudah tersimpan (catalogCategories): ketik
+                  // bebas tetap boleh (kategori baru), tapi saran
+                  // dari yang sudah ada menjaga ejaan seragam
+                  // antar produk (kategori = kunci pengelompokan
+                  // laporan).
+                  CategoryAutocompleteField(
                     controller: categoryCtl,
-                    decoration: InputDecoration(
-                      labelText: l10n.storeProductCategory,
-                      filled: true,
-                      fillColor: ctx.palette.cardAlt,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+                    savedCategories: catalogCategories(_items),
+                    labelText: l10n.storeProductCategory,
                   ),
                   const SizedBox(height: 14),
                   Align(

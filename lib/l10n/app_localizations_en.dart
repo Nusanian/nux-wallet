@@ -861,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreHint =>
-      'Type or paste the phrase, separating each word with a space';
+      'Paste the phrase, separating each word with a space';
 
   @override
   String restoreWordCount(int count) {
@@ -2186,7 +2186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptFooterDefault => 'Thank You\nPlease Visit Again';
 
   @override
-  String get storeShareReceipt => 'Share Receipt';
+  String get storeShareReceipt => 'Share';
 
   @override
   String get storeReceiptPreviewTitle => 'Receipt';
