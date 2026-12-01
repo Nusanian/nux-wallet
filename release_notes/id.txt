@@ -1,4 +1,5 @@
-ELNUX mainnet — perbaikan crash saat buka:
-- Build 122 crash saat dibuka (ClassNotFoundException: ElnuxApplication) karena nama komponen di manifest ditulis relatif dan ikut namespace baru; kini keempat nama ditulis lengkap
-- Isi lainnya sama dengan Build 122: Tokow, Sewa Channel di Jelajah, Mode Offline produksi, gerbang privasi, kurs NUX/IDR langsung dari CoinPaprika
-- Instal menimpa Build 122 yang crash, tidak perlu uninstall
+ELNUX mainnet — perbaikan & Tokow:
+- Perbaiki node yatim: node dimatikan saat aplikasi ditutup, dan node setengah-jadi dibersihkan saat aplikasi dibuka lagi
+- Tokow: chip "Atur Diskon" di pesanan, dan email kontak di cara beli lisensi
+- Dompet: kolom frasa pemulihan kini hanya-baca (tempel saja), tombol "Bagikan", gerbang lisensi header/footer nota di Pengaturan Printer, dan lengkapi-otomatis Kategori di dialog Tambah/Ubah Produk
+- Ikon launcher tetap hijau khas mainnet

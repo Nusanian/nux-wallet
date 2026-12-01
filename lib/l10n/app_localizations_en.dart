@@ -861,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreHint =>
-      'Type or paste the phrase, separating each word with a space';
+      'Paste the phrase, separating each word with a space';
 
   @override
   String restoreWordCount(int count) {
@@ -1140,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Copy the wallet ID above and send it to the team.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
+      '1. Copy the wallet ID above and send it to the team at taobotapp@gmail.com.\n2. Pay Rp300,000 by transfer/QRIS.\n3. Paste the license code the team sends you in the field above, then tap Activate.';
 
   @override
   String get storeLicensePlaySoon =>
@@ -2186,7 +2186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeReceiptFooterDefault => 'Thank You\nPlease Visit Again';
 
   @override
-  String get storeShareReceipt => 'Share Receipt';
+  String get storeShareReceipt => 'Share';
 
   @override
   String get storeReceiptPreviewTitle => 'Receipt';

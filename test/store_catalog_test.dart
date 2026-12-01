@@ -143,6 +143,25 @@ void main() {
     });
   });
 
+  group('suggestCategoryNames', () {
+    const saved = ['Alat Tulis', 'makanan', 'Minuman'];
+
+    test('ketikan kosong -> semua tersimpan', () {
+      expect(suggestCategoryNames(saved, ''), saved);
+      expect(suggestCategoryNames(saved, '   '), saved);
+    });
+
+    test('saring tak peka huruf, cocok sebagian kata', () {
+      expect(suggestCategoryNames(saved, 'min'), ['Minuman']);
+      expect(suggestCategoryNames(saved, 'MAK'), ['makanan']);
+      expect(suggestCategoryNames(saved, 'a'), saved);
+    });
+
+    test('tidak ada yang cocok -> kosong', () {
+      expect(suggestCategoryNames(saved, 'camilan'), isEmpty);
+    });
+  });
+
   group('store', () {
     test('roundtrip lewat basis data SQLite', () async {
       SharedPreferences.setMockInitialValues({});

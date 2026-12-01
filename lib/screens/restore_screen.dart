@@ -8,7 +8,8 @@ import '../utils/friendly_error.dart';
 
 /// Layar Restore Phrase — pulihkan dompet dari frasa backup BIP39.
 ///
-/// Alur: ketik/tempel frasa → validasi lokal (jumlah kata + checksum
+/// Alur: tempel frasa (kolom hanya-baca; ketik langsung tidak
+/// efektif untuk 12/24 kata) → validasi lokal (jumlah kata + checksum
 /// BIP39) → dialog konfirmasi penghapusan dompet aktif → [onRestore]
 /// mengeksekusi (hentikan node, hapus berkas dompet aktif, tulis
 /// seed turunan frasa, boot ulang). Layar ini TIDAK menyentuh berkas
@@ -145,9 +146,12 @@ class _RestoreScreenState extends State<RestoreScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            // Input frasa
+            // Input frasa — hanya-baca: ketik langsung tidak efektif
+            // untuk 12/24 kata; frasa masuk lewat tombol Tempel (atau
+            // tempel panjang di kolom, yang tetap berfungsi saat readOnly).
             TextField(
               controller: _phraseController,
+              readOnly: true,
               maxLines: 5,
               minLines: 3,
               enabled: !_working,

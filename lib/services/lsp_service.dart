@@ -25,6 +25,26 @@ class LspService {
   /// (tanpa internet). Lihat parameter offlineMode di init().
   bool get isOfflineMode => _offlineMode;
 
+  /// Lepas node yang tersisa (berjalan atau setengah-jadi) sebelum
+  /// membangun yang baru. Tanpa ini, init() ulang sesudah start()
+  /// gagal meninggalkan node setengah-jadi (_node terisi,
+  /// _running false) yang mengunci storage — dan boot ulang
+  /// ("Coba lagi" / mode offline) gagal dengan galat yang sama,
+  /// karena stop() biasa menolak membersihkannya (mensyaratkan
+  /// _running). stop() pada node yang belum sempat start melempar
+  /// NotRunning — ditelan; melepas referensinya sudah cukup.
+  Future<void> _dropNode() async {
+    final node = _node;
+    _node = null;
+    _running = false;
+    if (node == null) return;
+    try {
+      await node.stop();
+    } catch (_) {
+      // Belum sempat start / sudah berhenti — abaikan.
+    }
+  }
+
   Future<void> init({
     required List<int> seedBytes,
     required String storagePath,
@@ -40,6 +60,11 @@ class LspService {
     // aman dipanggil ulang saat retry. Tanpa ini aplikasi berhenti
     // dengan StateError "flutter_rust_bridge has not been initialized".
     await Frb.verifyInit();
+    // Bersihkan node sisa dari init() sebelumnya yang gagal di
+    // tengah jalan (lihat _dropNode) — dilakukan PALING AWAL,
+    // sebelum apa pun yang bisa melempar (DNS, build, start),
+    // supaya boot ulang selalu mulai dari keadaan bersih.
+    await _dropNode();
     // lspAddress format "host:port" — host boleh hostname (mis.
     // lsp.taobot.org) atau IPv4 dotted. Hostname di-resolve ke IPv4 dulu
     // supaya memakai jalur SocketAddress.tcpIpV4 yang sudah terbukti di
@@ -133,7 +158,15 @@ class LspService {
     final configuredBuilder = builder.setEntropySeedBytes(seedBytes: seedBytes);
 
     _node = await configuredBuilder.build();
-    await _node!.start();
+    try {
+      await _node!.start();
+    } catch (_) {
+      // Start gagal (mis. electrum tidak terjangkau): jangan
+      // tinggalkan node setengah-jadi yang mengunci storage —
+      // boot ulang sesudahnya harus mulai dari keadaan bersih.
+      await _dropNode();
+      rethrow;
+    }
     _running = true;
   }
 

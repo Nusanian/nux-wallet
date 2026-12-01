@@ -861,8 +861,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan frasa backup dompet yang ingin dipulihkan. Frasa ELNUX berbahasa Inggris, sesuai urutan saat pertama dibuat.';
 
   @override
-  String get restoreHint =>
-      'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi';
+  String get restoreHint => 'Tempel frasa, pisahkan tiap kata dengan spasi';
 
   @override
   String restoreWordCount(int count) {
@@ -1142,7 +1141,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeLicenseHowBody =>
-      '1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
+      '1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.';
 
   @override
   String get storeLicensePlaySoon =>
@@ -2191,7 +2190,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima Kasih\nSilakan berkunjung kembali';
 
   @override
-  String get storeShareReceipt => 'Bagikan Struk';
+  String get storeShareReceipt => 'Bagikan';
 
   @override
   String get storeReceiptPreviewTitle => 'Struk';

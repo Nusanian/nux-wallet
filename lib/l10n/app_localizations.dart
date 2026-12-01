@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketik atau tempel frasa, pisahkan tiap kata dengan spasi'**
+  /// **'Tempel frasa, pisahkan tiap kata dengan spasi'**
   String get restoreHint;
 
   /// No description provided for @restoreWordCount.
@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeLicenseHowBody.
   ///
   /// In id, this message translates to:
-  /// **'1. Salin ID dompet di atas dan kirim ke TIM.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.'**
+  /// **'1. Salin ID dompet di atas dan kirim ke TIM lewat email taobotapp@gmail.com.\n2. Bayar Rp300.000 via transfer/QRIS.\n3. Tempel kode lisensi yang dikirim TIM di kolom atas, lalu ketuk Aktifkan.'**
   String get storeLicenseHowBody;
 
   /// No description provided for @storeLicensePlaySoon.
@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeShareReceipt.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan Struk'**
+  /// **'Bagikan'**
   String get storeShareReceipt;
 
   /// No description provided for @storeReceiptPreviewTitle.
