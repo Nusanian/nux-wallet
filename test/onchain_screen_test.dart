@@ -294,8 +294,8 @@ void main() {
       ];
     final progress = _FakeDepositProgressService()..tipHeight = 102;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsOneWidget);
-    expect(find.text('Konfirmasi 3/6'), findsOneWidget);
+    expect(find.text('Deposit masuk'), findsOneWidget);
+    expect(find.text('Konfirmasi 3/6 • sudah bisa dipakai'), findsOneWidget);
     expect(find.textContaining('+1.500'), findsOneWidget);
     expect(
       find.text(
@@ -343,7 +343,7 @@ void main() {
       ];
     final progress = _FakeDepositProgressService()..tipHeight = 105;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsNothing);
+    expect(find.text('Deposit masuk'), findsNothing);
   });
 
   testWidgets('tidak ada deposit tertunda: tidak ada seksi', (tester) async {
@@ -351,7 +351,7 @@ void main() {
     final fake = _DepositFakeLspService()..payments = const [];
     final progress = _FakeDepositProgressService()..tipHeight = 102;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsNothing);
+    expect(find.text('Deposit masuk'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
@@ -374,7 +374,7 @@ void main() {
     await _pumpScreenManual(tester, service: fake, progress: progress);
     expect(find.text('aaaa11'), findsOneWidget);
     expect(find.text('bbbb22'), findsOneWidget);
-    expect(find.text('Konfirmasi 2/6'), findsOneWidget);
+    expect(find.text('Konfirmasi 2/6 • sudah bisa dipakai'), findsOneWidget);
     expect(find.text('0/6 — menunggu blok pertama'), findsOneWidget);
   });
 
@@ -403,12 +403,12 @@ void main() {
       ];
     final progress = _FakeDepositProgressService()..tipHeight = 100;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Konfirmasi 1/6'), findsOneWidget);
+    expect(find.text('Konfirmasi 1/6 • sudah bisa dipakai'), findsOneWidget);
     progress.tipHeight = 103;
     await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Konfirmasi 4/6'), findsOneWidget);
+    expect(find.text('Konfirmasi 4/6 • sudah bisa dipakai'), findsOneWidget);
   });
 
   testWidgets('pengambilan ujung gagal: baris tampil tanpa angka', (

@@ -383,13 +383,13 @@ abstract class AppLocalizations {
   /// No description provided for @onchainPendingTitle.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu konfirmasi'**
+  /// **'Deposit masuk'**
   String get onchainPendingTitle;
 
   /// No description provided for @onchainDepositConfirmations.
   ///
   /// In id, this message translates to:
-  /// **'Konfirmasi {done}/{required}'**
+  /// **'Konfirmasi {done}/{required} • sudah bisa dipakai'**
   String onchainDepositConfirmations(int done, int required);
 
   /// No description provided for @onchainDepositWaitingFirst.

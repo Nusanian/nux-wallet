@@ -64,8 +64,8 @@
   "onchainCopied": "Alamat disalin",
   "onchainLoadFailed": "Gagal memuat dompet on-chain",
   "onchainNewAddress": "Alamat baru",
-  "onchainPendingTitle": "Menunggu konfirmasi",
-  "onchainDepositConfirmations": "Konfirmasi {done}/{required}",
+  "onchainPendingTitle": "Deposit masuk",
+  "onchainDepositConfirmations": "Konfirmasi {done}/{required} • sudah bisa dipakai",
   "@onchainDepositConfirmations": {
     "placeholders": {
       "done": {

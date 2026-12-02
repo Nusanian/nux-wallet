@@ -161,11 +161,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get onchainNewAddress => 'Alamat baru';
 
   @override
-  String get onchainPendingTitle => 'Menunggu konfirmasi';
+  String get onchainPendingTitle => 'Deposit masuk';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
-    return 'Konfirmasi $done/$required';
+    return 'Konfirmasi $done/$required • sudah bisa dipakai';
   }
 
   @override

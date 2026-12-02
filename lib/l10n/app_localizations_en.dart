@@ -162,11 +162,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainNewAddress => 'New address';
 
   @override
-  String get onchainPendingTitle => 'Waiting for confirmation';
+  String get onchainPendingTitle => 'Incoming deposits';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
-    return 'Confirmation $done/$required';
+    return 'Confirmation $done/$required • ready to use';
   }
 
   @override

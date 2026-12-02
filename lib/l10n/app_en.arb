@@ -64,8 +64,8 @@
   "onchainCopied": "Address copied",
   "onchainLoadFailed": "Could not load the on-chain wallet",
   "onchainNewAddress": "New address",
-  "onchainPendingTitle": "Waiting for confirmation",
-  "onchainDepositConfirmations": "Confirmation {done}/{required}",
+  "onchainPendingTitle": "Incoming deposits",
+  "onchainDepositConfirmations": "Confirmation {done}/{required} • ready to use",
   "@onchainDepositConfirmations": {
     "placeholders": {
       "done": {
