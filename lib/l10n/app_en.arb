@@ -65,7 +65,8 @@
   "onchainLoadFailed": "Could not load the on-chain wallet",
   "onchainNewAddress": "New address",
   "onchainPendingTitle": "Incoming deposits",
-  "onchainDepositConfirmations": "Confirmation {done}/{required} • ready to use",
+  "onchainPendingHint": "Usable from 1 confirmation; 6 confirmations recommended.",
+  "onchainDepositConfirmations": "Confirmation {done}/{required}",
   "@onchainDepositConfirmations": {
     "placeholders": {
       "done": {

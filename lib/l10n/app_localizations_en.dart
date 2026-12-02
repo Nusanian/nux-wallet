@@ -165,8 +165,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainPendingTitle => 'Incoming deposits';
 
   @override
+  String get onchainPendingHint =>
+      'Usable from 1 confirmation; 6 confirmations recommended.';
+
+  @override
   String onchainDepositConfirmations(int done, int required) {
-    return 'Confirmation $done/$required • ready to use';
+    return 'Confirmation $done/$required';
   }
 
   @override

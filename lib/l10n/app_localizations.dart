@@ -386,10 +386,16 @@ abstract class AppLocalizations {
   /// **'Deposit masuk'**
   String get onchainPendingTitle;
 
+  /// No description provided for @onchainPendingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.'**
+  String get onchainPendingHint;
+
   /// No description provided for @onchainDepositConfirmations.
   ///
   /// In id, this message translates to:
-  /// **'Konfirmasi {done}/{required} • sudah bisa dipakai'**
+  /// **'Konfirmasi {done}/{required}'**
   String onchainDepositConfirmations(int done, int required);
 
   /// No description provided for @onchainDepositWaitingFirst.

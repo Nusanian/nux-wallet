@@ -164,8 +164,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get onchainPendingTitle => 'Deposit masuk';
 
   @override
+  String get onchainPendingHint =>
+      'Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.';
+
+  @override
   String onchainDepositConfirmations(int done, int required) {
-    return 'Konfirmasi $done/$required • sudah bisa dipakai';
+    return 'Konfirmasi $done/$required';
   }
 
   @override

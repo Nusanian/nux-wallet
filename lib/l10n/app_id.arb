@@ -65,7 +65,8 @@
   "onchainLoadFailed": "Gagal memuat dompet on-chain",
   "onchainNewAddress": "Alamat baru",
   "onchainPendingTitle": "Deposit masuk",
-  "onchainDepositConfirmations": "Konfirmasi {done}/{required} • sudah bisa dipakai",
+  "onchainPendingHint": "Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.",
+  "onchainDepositConfirmations": "Konfirmasi {done}/{required}",
   "@onchainDepositConfirmations": {
     "placeholders": {
       "done": {

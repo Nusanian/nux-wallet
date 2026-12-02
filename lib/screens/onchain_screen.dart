@@ -296,6 +296,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
                 color: context.palette.label,
               ),
             ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.onchainPendingHint,
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.muted),
+            ),
             const SizedBox(height: 8),
             for (final deposit in _pendingDeposits)
               _depositCard(context, deposit, amount),
