@@ -1424,6 +1424,24 @@ abstract class AppLocalizations {
   /// **'Bisa dikirim via jalur langsung: {amount}'**
   String sendableLineDirect(String amount);
 
+  /// No description provided for @receivableLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa diterima: {amount}'**
+  String receivableLine(String amount);
+
+  /// No description provided for @receiveExceedsReceivable.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal ini melebihi daya terimamu ({receivable}). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).'**
+  String receiveExceedsReceivable(String receivable);
+
+  /// No description provided for @receiveExceedsReceivableSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal ini melebihi daya terimamu ({receivable}). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.'**
+  String receiveExceedsReceivableSmall(String receivable);
+
   /// No description provided for @sendInsufficientBalance.
   ///
   /// In id, this message translates to:

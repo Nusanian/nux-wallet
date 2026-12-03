@@ -768,6 +768,21 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'Bisa diterima: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.';
+  }
+
+  @override
   String get sendInsufficientBalance =>
       'Saldo tidak cukup untuk membayar invoice ini.';
 

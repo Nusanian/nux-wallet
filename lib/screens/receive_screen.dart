@@ -125,6 +125,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// belum terukur (panel berperilaku seperti sebelumnya).
   bool? _staticActive;
 
+  /// Ruang terima (kapasitas terima usable, msat) yang terakhir
+  /// terukur — angka "Bisa diterima" di layar ini. null = belum
+  /// terukur (atau konteks offline, yang tidak diukur — lihat
+  /// [_probeStaticGate]). Diukur ulang di titik yang sama dengan
+  /// gerbang Kode Bayar Statis, jadi angkanya selalu segar
+  /// sesudah pembayaran diterima.
+  BigInt? _receivableMsat;
+
   /// Konteks Terima offline sesi ini (dinilai segar setiap
   /// kali dibaca — niat sesi jembatan bisa berubah selama
   /// aplikasi terbuka): invoice dipaksa Bolt11 biasa dan Kode
@@ -193,6 +201,11 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// mengubah hasil ukurnya, dan panel harus menyala tanpa user
   /// keluar-masuk layar.
   ///
+  /// Pengukuran yang sama mengisi [_receivableMsat] — angka
+  /// "Bisa diterima" di atas kolom nominal. Satu bacaan untuk
+  /// dua keperluan, supaya gerbang dan angka tampilan tidak
+  /// pernah berselisih.
+  ///
   /// Kegagalan baca TIDAK mengunci panel: kesalahan sesaat node
   /// tidak boleh mematikan kode yang sebenarnya bisa dibayar.
   /// Hasil ukur dibiarkan apa adanya (null = belum terukur =
@@ -203,8 +216,11 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     try {
       final cap = await widget.lspService.usableInboundCapacityMsat();
       if (!mounted) return;
-      setState(() => _staticActive =
-          staticCodeIsActive(usableInboundCapacityMsat: cap));
+      setState(() {
+        _staticActive =
+            staticCodeIsActive(usableInboundCapacityMsat: cap);
+        _receivableMsat = cap;
+      });
       // Panel sedang terbuka dan gerbang baru saja menyala:
       // siapkan offer-nya sekarang juga.
       if (_staticOpen &&
@@ -792,6 +808,71 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                     context.formatWalletConversion(parsed),
                     style: TextStyle(
                         fontSize: 13, color: context.palette.muted),
+                  ),
+                );
+              },
+            ),
+            // Baris "Bisa diterima" — cerminan "Bisa dikirim" di
+            // layar Kirim: ruang terima usable saat ini, supaya
+            // user awam melihat batasnya sebelum membuat invoice
+            // (kasus 3 Des 2026: invoice 15.000 dibuat padahal
+            // ruang tinggal ~7.000, lalu pembayaran gagal di LSP
+            // tanpa penjelasan). Hanya konteks online: di konteks
+            // offline yang berlaku hanya channel langsung dan
+            // angka total ini menyesatkan.
+            if (_receivableMsat != null && !_konteksOffline) ...[
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.receivableLine(
+                    context.formatWalletAmount(_receivableMsat!)),
+                style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.label),
+              ),
+            ],
+            // Peringatan sebelum invoice dibuat: nominal yang
+            // melebihi ruang terima. Online, invoice tetap bisa
+            // dibuat — jalurnya jatuh ke JIT (jalur baru, biaya
+            // 0,5%) — kecuali di bawah minimum kelahiran 1.000
+            // nusan, yang tidak bisa dibuatkan jalur baru.
+            // Kotak amber yang sama dengan penjaga invoice
+            // sendiri di layar Kirim.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _amountController,
+              builder: (context, value, _) {
+                if (_konteksOffline) return const SizedBox.shrink();
+                final parsed = parseAmountInputToMsat(value.text,
+                    UnitController.unit.value,
+                    locale: LocaleController.locale.value.languageCode);
+                if (parsed == null ||
+                    !receiveExceedsReceivable(
+                      amountMsat: parsed,
+                      receivableMsat: _receivableMsat,
+                    )) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Text(
+                      parsed < BigInt.from(1000000)
+                          ? context.l10n.receiveExceedsReceivableSmall(
+                              context.formatWalletAmount(_receivableMsat!))
+                          : context.l10n.receiveExceedsReceivable(
+                              context.formatWalletAmount(_receivableMsat!)),
+                      style: TextStyle(
+                          fontSize: 13, color: context.palette.label),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 );
               },

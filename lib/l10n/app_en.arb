@@ -383,6 +383,30 @@
       }
     }
   },
+  "receivableLine": "You can receive: {amount}",
+  "@receivableLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivable": "This amount is more than you can currently receive ({receivable}). The invoice can still be made — a new receiving channel will be opened for you (0.5% fee).",
+  "@receiveExceedsReceivable": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivableSmall": "This amount is more than you can currently receive ({receivable}). A new receiving channel can only be opened for 1,000 nusan or more.",
+  "@receiveExceedsReceivableSmall": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
   "sendInsufficientBalance": "Your balance is not enough to pay this invoice.",
   "sendOwnInvoice": "This is your own invoice. You can't pay an invoice you created — ask someone else for theirs.",
   "sendReserveNote": "This amount can't be sent yet. Of your balance, {reserve} is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: {sendable}.",

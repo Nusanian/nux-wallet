@@ -949,6 +949,24 @@ ReceiveInvoiceRoute chooseReceiveInvoiceRoute({
       : ReceiveInvoiceRoute.jit;
 }
 
+/// Apakah nominal [amountMsat] melebihi ruang terima
+/// [receivableMsat] — bahan peringatan layar Terima sebelum
+/// invoice dibuat (kasus 3 Des 2026: user awam membuat invoice
+/// 15.000 nusan padahal ruang terimanya tinggal ~7.000, dan
+/// pembayaran gagal di LSP tanpa penjelasan). True hanya bila
+/// kedua angka diketahui dan nominal lebih besar; null di
+/// salah satu sisi berarti "belum terukur" — layar diam saja,
+/// bukan menebak. Angka yang sama dipakai pemilihan jalur di
+/// [chooseReceiveInvoiceRoute], jadi peringatan dan jalur
+/// selalu sepakat tentang ruang yang tersedia.
+bool receiveExceedsReceivable({
+  required BigInt? amountMsat,
+  required BigInt? receivableMsat,
+}) {
+  if (amountMsat == null || receivableMsat == null) return false;
+  return amountMsat > receivableMsat;
+}
+
 /// Gerbang Kode Bayar Statis (offer Bolt12) di layar Terima:
 /// kode hanya bisa dibayar bila node punya kapasitas terima
 /// usable. Invoice yang diterbitkan untuk sebuah offer menyusun

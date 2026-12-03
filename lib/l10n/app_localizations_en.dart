@@ -767,6 +767,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'You can receive: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). The invoice can still be made — a new receiving channel will be opened for you (0.5% fee).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). A new receiving channel can only be opened for 1,000 nusan or more.';
+  }
+
+  @override
   String get sendInsufficientBalance =>
       'Your balance is not enough to pay this invoice.';
 

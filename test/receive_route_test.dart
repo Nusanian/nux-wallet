@@ -126,6 +126,68 @@ void main() {
     });
   });
 
+  group('receiveExceedsReceivable', () {
+    test('nominal di bawah ruang: tidak melebihi', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: BigInt.from(7000000),
+          receivableMsat: BigInt.from(7000000),
+        ),
+        isFalse,
+      );
+    });
+
+    test('nominal sama persis dengan ruang: tidak melebihi', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: BigInt.from(15000000),
+          receivableMsat: BigInt.from(15000000),
+        ),
+        isFalse,
+      );
+    });
+
+    test('kasus 3 Des 2026: invoice 15.000, ruang ~7.000: melebihi', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: BigInt.from(15000000),
+          receivableMsat: BigInt.from(7000000),
+        ),
+        isTrue,
+      );
+    });
+
+    test('ruang nol: nominal berapa pun melebihi', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: BigInt.from(1000000),
+          receivableMsat: BigInt.zero,
+        ),
+        isTrue,
+      );
+    });
+
+    test('nominal belum terisi: tidak melebihi', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: null,
+          receivableMsat: BigInt.from(7000000),
+        ),
+        isFalse,
+      );
+    });
+
+    test('ruang belum terukur: tidak melebihi (diam, bukan menebak)', () {
+      expect(
+        receiveExceedsReceivable(
+          amountMsat: BigInt.from(15000000),
+          receivableMsat: null,
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('receiveIsOfflineContext', () {
     test('boot normal tanpa sesi jembatan: bukan konteks offline', () {
       expect(
