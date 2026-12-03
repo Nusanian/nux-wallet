@@ -1430,6 +1430,12 @@ abstract class AppLocalizations {
   /// **'Saldo tidak cukup untuk membayar invoice ini.'**
   String get sendInsufficientBalance;
 
+  /// No description provided for @sendOwnInvoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.'**
+  String get sendOwnInvoice;
+
   /// No description provided for @sendReserveNote.
   ///
   /// In id, this message translates to:
@@ -1675,6 +1681,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membagikan log. Coba lagi.'**
   String get shareLogFailed;
+
+  /// No description provided for @shareLogChoiceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan log yang mana?'**
+  String get shareLogChoiceTitle;
+
+  /// No description provided for @shareLogChoiceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.'**
+  String get shareLogChoiceBody;
+
+  /// No description provided for @shareLogRedacted.
+  ///
+  /// In id, this message translates to:
+  /// **'Disensor (disarankan)'**
+  String get shareLogRedacted;
+
+  /// No description provided for @shareLogFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Lengkap (untuk pengembang)'**
+  String get shareLogFull;
 
   /// No description provided for @printer.
   ///

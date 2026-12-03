@@ -42,6 +42,7 @@ import 'services/offline_mode_utils.dart';
 import 'services/path_ready_watcher.dart';
 import 'services/csv_export.dart';
 import 'services/history_filter.dart';
+import 'services/log_redaction.dart';
 import 'services/privacy_consent.dart';
 import 'services/update_service.dart';
 import 'services/wallet_seed_store.dart';
@@ -952,6 +953,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Bagikan berkas log node jaringan aktif (ldk_node.log) lewat share
+  /// sheet sistem — pola Phoenix: user sendiri yang memicu dari tab
+  /// Profil, aplikasi hanya MEMBACA berkas yang sudah ada. Jalur
+  /// diresolusi PERSIS seperti _boot: app support dir + nama storage
+  /// per network. Yang dibagikan adalah SALINAN di cache — berkas
+  /// asli tidak diubah, dipindah, atau ditambah data apa pun. Log
+  /// belum ada/kosong → pesan ringkas; kegagalan lain → pesan
+  /// ramah tanpa detail teknis.
+  ///
+  /// SEBELUM dibagikan, user memilih: **Disensor (bawaan)** atau
+  /// **Lengkap (untuk pengembang)**. Log mentah memuat pengenal
+  /// yang mengaitkan log ke dompet & pembayaran pemiliknya (ID node,
+  /// hash pembayaran, txid, alamat on-chain, IP peer) — aman
+  /// dikirim privat ke pengembang, tetapi tidak untuk ditempel di
+  /// tempat publik. Pilihan bawaan menyensor pengenal itu
+  /// ([redactNodeLog]) dan membiarkan waktu, teks error, dan
+  /// nominal tetap terbaca; pilihan lengkap membagikan salinan
+  /// mentah apa adanya, dengan nama berkas `-lengkap` supaya
+  /// keduanya tidak tertukar di luar aplikasi. Dialog ditutup
+  /// tanpa memilih → batal, tidak ada yang dibagikan.
   Future<void> _shareNodeLog() async {
     try {
       final dir = await getApplicationSupportDirectory();
@@ -967,6 +988,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
         return;
       }
+      if (!mounted) return;
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(context.l10n.shareLogChoiceTitle),
+          content: Text(context.l10n.shareLogChoiceBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(context.l10n.shareLogFull),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+              ),
+              child: Text(context.l10n.shareLogRedacted),
+            ),
+          ],
+        ),
+      );
+      if (choice == null || !mounted) return;
       final now = DateTime.now();
       String two(int v) => v.toString().padLeft(2, '0');
       final stamp =
@@ -974,8 +1018,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           '-${two(now.hour)}${two(now.minute)}${two(now.second)}';
       final network = AppConfig.isTestnet ? 'testnet' : 'mainnet';
       final cacheDir = await getTemporaryDirectory();
-      final copyFile = File('${cacheDir.path}/elnux-log-$network-$stamp.log');
-      await logFile.copy(copyFile.path);
+      final copyFile = File(
+        choice
+            ? '${cacheDir.path}/elnux-log-$network-$stamp.log'
+            : '${cacheDir.path}/elnux-log-$network-$stamp-lengkap.log',
+      );
+      if (choice) {
+        final raw = await logFile.readAsString();
+        await copyFile.writeAsString(redactNodeLog(raw));
+      } else {
+        await logFile.copy(copyFile.path);
+      }
       await SharePlus.instance.share(
         ShareParams(files: [XFile(copyFile.path)]),
       );

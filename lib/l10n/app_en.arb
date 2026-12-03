@@ -384,6 +384,7 @@
     }
   },
   "sendInsufficientBalance": "Your balance is not enough to pay this invoice.",
+  "sendOwnInvoice": "This is your own invoice. You can't pay an invoice you created — ask someone else for theirs.",
   "sendReserveNote": "This amount can't be sent yet. Of your balance, {reserve} is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: {sendable}.",
   "@sendReserveNote": {
     "placeholders": {
@@ -466,6 +467,10 @@
   "shareLogSubtitle": "Send the node's technical log when something goes wrong",
   "shareLogUnavailable": "The log isn't available yet.",
   "shareLogFailed": "Couldn't share the log. Try again.",
+  "shareLogChoiceTitle": "Which log should I share?",
+  "shareLogChoiceBody": "The redacted log hides node IDs, payment hashes, txids, addresses, and IP addresses — safe to share with anyone. The full log contains everything — only send it to a developer you trust.",
+  "shareLogRedacted": "Redacted (recommended)",
+  "shareLogFull": "Full (for developers)",
   "printer": "Printer",
   "printerSubtitle": "Receipt printer, test print, header & footer",
   "printerSettings": "Printer Settings",

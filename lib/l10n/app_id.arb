@@ -384,6 +384,7 @@
     }
   },
   "sendInsufficientBalance": "Saldo tidak cukup untuk membayar invoice ini.",
+  "sendOwnInvoice": "Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.",
   "sendReserveNote": "Jumlah ini belum bisa dikirim. Dari saldomu, {reserve} selalu disisakan sebagai cadangan pengaman jalur — tetap milikmu, bukan potongan, dan kembali utuh bila jalur ditutup. Yang bisa dikirim saat ini: {sendable}.",
   "@sendReserveNote": {
     "placeholders": {
@@ -466,6 +467,10 @@
   "shareLogSubtitle": "Kirim catatan teknis node saat ada kendala",
   "shareLogUnavailable": "Log belum tersedia.",
   "shareLogFailed": "Gagal membagikan log. Coba lagi.",
+  "shareLogChoiceTitle": "Bagikan log yang mana?",
+  "shareLogChoiceBody": "Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.",
+  "shareLogRedacted": "Disensor (disarankan)",
+  "shareLogFull": "Lengkap (untuk pengembang)",
   "printer": "Printer",
   "printerSubtitle": "Printer struk, uji cetak, header & footer",
   "printerSettings": "Pengaturan Printer",

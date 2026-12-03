@@ -107,6 +107,21 @@ class _SendScreenState extends State<SendScreen> {
   /// yang sama yang dinilai pemeriksaan pra-bayar & dialog.
   BigInt? _bolt11AmountMsat;
 
+  /// ID node dompet ini (hex 66 karakter) — bahan penjaga
+  /// invoice-sendiri: invoice yang penerimanya node ini tidak
+  /// bisa dibayar (node tidak bisa merutekan pembayaran ke
+  /// dirinya sendiri). Dimuat sekali di initState; null = belum
+  /// terbaca / gagal baca → penjaga tidak aktif (fail-open),
+  /// alur bayar lama tetap jalan dan node menjadi penentu akhir.
+  String? _ownNodeIdHex;
+
+  /// True bila invoice Bolt11 di kolom kode saat ini diterbitkan
+  /// oleh dompet ini sendiri (penerima == [_ownNodeIdHex]).
+  /// Dihitung ulang [_syncOfferInfo] setiap isi kolom berubah;
+  /// kotak penjelas tampil selama true dan tombol Bayar menolak
+  /// dengan pesan yang sama.
+  bool _isOwnInvoice = false;
+
   bool _loading = false;
   String? _error;
   bool _paid = false;
@@ -210,6 +225,25 @@ class _SendScreenState extends State<SendScreen> {
     super.initState();
     _invoiceController.addListener(_syncOfferInfo);
     _refreshSendable();
+    _loadOwnNodeId();
+  }
+
+  /// Muat ID node dompet ini untuk penjaga invoice-sendiri.
+  /// Gagal baca (node belum jalan) ditelan diam-diam: penjaga
+  /// tidak aktif dan layar berfungsi seperti sebelumnya. Sesudah
+  /// ID terbaca, sinkronisasi invoice diulang supaya kotak
+  /// penjaga tampil bila kolom sudah terisi invoice sendiri
+  /// sebelum ID-nya tiba.
+  Future<void> _loadOwnNodeId() async {
+    try {
+      final id = await widget.lspService.ownNodeId();
+      if (!mounted) return;
+      setState(() => _ownNodeIdHex = id);
+      _offerInfoText = '';
+      _syncOfferInfo();
+    } catch (_) {
+      // Abaikan — lihat keterangan di atas.
+    }
   }
 
   @override
@@ -256,11 +290,23 @@ class _SendScreenState extends State<SendScreen> {
     final info = isBolt12Offer(text) ? parseOfferInfo(text) : null;
     final bolt11Amount =
         info == null ? parseBolt11AmountMsat(text) : null;
-    if ((info != _offerInfo || bolt11Amount != _bolt11AmountMsat) &&
+    // Penjaga invoice-sendiri: penerima invoice Bolt11 dibaca
+    // dari tag 'n' (lihat parseBolt11Info) dan dibandingkan
+    // dengan ID node dompet ini. Invoice tanpa tag 'n' atau ID
+    // node yang belum terbaca → penjaga tidak aktif (fail-open).
+    final ownInvoice = info == null &&
+        isOwnInvoice(
+          payeeHex: parseBolt11Info(text)?.payeeHex,
+          ownNodeIdHex: _ownNodeIdHex,
+        );
+    if ((info != _offerInfo ||
+            bolt11Amount != _bolt11AmountMsat ||
+            ownInvoice != _isOwnInvoice) &&
         mounted) {
       setState(() {
         _offerInfo = info;
         _bolt11AmountMsat = bolt11Amount;
+        _isOwnInvoice = ownInvoice;
       });
     }
   }
@@ -424,6 +470,25 @@ class _SendScreenState extends State<SendScreen> {
     }
     if (!invoice.startsWith('ln')) {
       setState(() => _error = context.l10n.invalidInvoice);
+      return;
+    }
+    // Penjaga invoice-sendiri: invoice yang penerimanya dompet
+    // ini ditolak DI SINI dengan penjelasan — node tidak bisa
+    // merutekan pembayaran ke dirinya sendiri, jadi percobaan
+    // apa pun pasti gagal tanpa rute (temuan lapangan 3 Des
+    // 2026: user awam menempel invoice "tes" buatannya sendiri
+    // lalu heran kenapa gagal). Dihitung ulang dari teks saat
+    // ini (bukan dari state [_isOwnInvoice]) supaya tidak
+    // bergantung pada sinkronisasi kolom; kotaknya ikut
+    // dinyalakan bila belum tampil.
+    if (isOwnInvoice(
+      payeeHex: parseBolt11Info(invoice)?.payeeHex,
+      ownNodeIdHex: _ownNodeIdHex,
+    )) {
+      setState(() {
+        _error = context.l10n.sendOwnInvoice;
+        _isOwnInvoice = true;
+      });
       return;
     }
     // Pemeriksaan pra-bayar: nominal dibaca dari awalan invoice,
@@ -1168,6 +1233,29 @@ class _SendScreenState extends State<SendScreen> {
                 ),
               ],
             ),
+            // Penjaga invoice-sendiri: kotak amber yang sama
+            // polanya dengan kotak cadangan — tampil begitu
+            // kolom terisi invoice yang diterbitkan dompet ini,
+            // supaya user awam tahu SEBELUM menekan Bayar.
+            if (_isOwnInvoice) ...[
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Text(
+                  context.l10n.sendOwnInvoice,
+                  style: TextStyle(
+                      fontSize: 13, color: context.palette.label),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
             // Panel nominal invoice Bolt11 — tampil bila nominal
             // terbaca dari invoice di kolom kode: jumlah yang akan
             // dikirim dalam satuan aktif + konversi ke satuan

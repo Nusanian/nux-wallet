@@ -772,6 +772,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Saldo tidak cukup untuk membayar invoice ini.';
 
   @override
+  String get sendOwnInvoice =>
+      'Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.';
+
+  @override
   String sendReserveNote(String reserve, String sendable) {
     return 'Jumlah ini belum bisa dikirim. Dari saldomu, $reserve selalu disisakan sebagai cadangan pengaman jalur — tetap milikmu, bukan potongan, dan kembali utuh bila jalur ditutup. Yang bisa dikirim saat ini: $sendable.';
   }
@@ -913,6 +917,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Gagal membagikan log. Coba lagi.';
+
+  @override
+  String get shareLogChoiceTitle => 'Bagikan log yang mana?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.';
+
+  @override
+  String get shareLogRedacted => 'Disensor (disarankan)';
+
+  @override
+  String get shareLogFull => 'Lengkap (untuk pengembang)';
 
   @override
   String get printer => 'Printer';

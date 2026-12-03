@@ -1,7 +1,7 @@
 /// Pembaca info dasar invoice BOLT11 (payment hash + masa berlaku
-/// + deskripsi).
+/// + deskripsi + penerima).
 ///
-/// ELNUX perlu tiga hal dari sebuah invoice:
+/// ELNUX perlu empat hal dari sebuah invoice:
 ///
 /// 1. **payment hash** — untuk mencocokkan invoice tersimpan dengan
 ///    catatan pembayaran di node (PaymentKind_Bolt11/Jit menyimpan
@@ -16,9 +16,19 @@
 ///    Field 'h' (hash deskripsi) TIDAK bisa dikembalikan menjadi
 ///    teks, jadi invoice yang hanya membawa 'h' terbaca tanpa
 ///    deskripsi.
+/// 4. **penerima** (tag 'n') — pubkey terkompresi (33 byte) node
+///    yang menerbitkan invoice; dipakai layar Kirim untuk
+///    mengenali invoice milik sendiri (membayar invoice sendiri
+///    tidak bisa dirutekan node — layar menolaknya dengan
+///    penjelasan, bukan membiarkannya gagal tanpa rute).
+///    Invoice tanpa tag 'n' terbaca tanpa penerima (null):
+///    penerimanya adalah penanda tangan invoice, yang tidak bisa
+///    dipulihkan decoder ini tanpa verifikasi tanda tangan —
+///    pemanggil memperlakukannya sebagai "tidak diketahui"
+///    (fail-open: penjaga invoice-sendiri tidak aktif).
 ///
 /// Ini BUKAN decoder lengkap dan TIDAK memverifikasi tanda tangan
-/// invoice: fungsinya hanya membaca tiga field di atas. Checksum
+/// invoice: fungsinya hanya membaca empat field di atas. Checksum
 /// bech32 tetap diverifikasi — invoice yang checksum-nya rusak
 /// dianggap tidak valid dan fungsi mengembalikan null (fail-open:
 /// pemanggil cukup tidak menautkan invoice tersimpan, tanpa error
@@ -40,13 +50,42 @@ class Bolt11Info {
   final DateTime expiresAt;
   final String? description;
 
+  /// Pubkey terkompresi penerima (hex 66 karakter) dari tag 'n';
+  /// null bila invoice tidak membawa tag itu (lihat keterangan
+  /// di atas — bukan berarti tanpa penerima, hanya tidak terbaca
+  /// decoder ini).
+  final String? payeeHex;
+
   const Bolt11Info({
     required this.paymentHashHex,
     required this.expiresAt,
     this.description,
+    this.payeeHex,
   });
 
   bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
+}
+
+/// True bila invoice yang ditempel/dipindai di layar Kirim
+/// diterbitkan oleh dompet ini sendiri: penerima ([payeeHex])
+/// sama dengan ID node dompet ([ownNodeIdHex]).
+///
+/// Hanya true bila keduanya terbaca dan sama (perbandingan
+/// tanpa peduli huruf besar-kecil): bila salah satunya tidak
+/// diketahui (null/kosong), jawabannya false — penjaga
+/// invoice-sendiri tidak aktif (fail-open), alur bayar lama
+/// tetap jalan dan node menjadi penentu akhir.
+bool isOwnInvoice({
+  required String? payeeHex,
+  required String? ownNodeIdHex,
+}) {
+  if (payeeHex == null ||
+      ownNodeIdHex == null ||
+      payeeHex.isEmpty ||
+      ownNodeIdHex.isEmpty) {
+    return false;
+  }
+  return payeeHex.toLowerCase() == ownNodeIdHex.toLowerCase();
 }
 
 const _bech32Charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
@@ -84,6 +123,7 @@ Bolt11Info? parseBolt11Info(String invoice) {
   String? paymentHashHex;
   int? expirySecs;
   String? description;
+  String? payeeHex;
   var i = 7;
   while (i + 3 <= payload.length) {
     final type = payload[i];
@@ -115,6 +155,18 @@ Bolt11Info? parseBolt11Info(String invoice) {
       final bytes = _wordsToBytesTolerant(data);
       final text = utf8.decode(bytes, allowMalformed: true).trim();
       if (text.isNotEmpty) description = text;
+    } else if (type == 19 && payeeHex == null) {
+      // 'n' = payee: 53 kata 5-bit → 33 byte pubkey terkompresi.
+      // Hanya diterima bila bentuknya sah (awalan 02/03) —
+      // tag rusak tidak boleh menjadi dasar penjaga
+      // invoice-sendiri (lihat [isOwnInvoice]).
+      final bytes = _convertBits(data, 5, 8, pad: false);
+      if (bytes != null &&
+          bytes.length == 33 &&
+          (bytes[0] == 0x02 || bytes[0] == 0x03)) {
+        payeeHex =
+            bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+      }
     }
   }
   if (paymentHashHex == null) return null;
@@ -125,6 +177,7 @@ Bolt11Info? parseBolt11Info(String invoice) {
     paymentHashHex: paymentHashHex,
     expiresAt: expiresAt,
     description: description,
+    payeeHex: payeeHex,
   );
 }
 

@@ -771,6 +771,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your balance is not enough to pay this invoice.';
 
   @override
+  String get sendOwnInvoice =>
+      'This is your own invoice. You can\'t pay an invoice you created — ask someone else for theirs.';
+
+  @override
   String sendReserveNote(String reserve, String sendable) {
     return 'This amount can\'t be sent yet. Of your balance, $reserve is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: $sendable.';
   }
@@ -914,6 +918,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Couldn\'t share the log. Try again.';
+
+  @override
+  String get shareLogChoiceTitle => 'Which log should I share?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'The redacted log hides node IDs, payment hashes, txids, addresses, and IP addresses — safe to share with anyone. The full log contains everything — only send it to a developer you trust.';
+
+  @override
+  String get shareLogRedacted => 'Redacted (recommended)';
+
+  @override
+  String get shareLogFull => 'Full (for developers)';
 
   @override
   String get printer => 'Printer';
