@@ -379,9 +379,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (_paymentsPrimed && freshIn.isNotEmpty) {
         CoinAlert.play();
         // Tag rute langsung untuk pembayaran masuk yang BARU
-        // terdeteksi selama konteks offline (boot offline / sesi
-        // jembatan aktif): LSP tidak terjangkau dalam konteks
-        // itu, jadi pembayaran ini pasti tiba lewat channel
+        // terdeteksi selama konteks offline (boot offline /
+        // perangkat jembatan tertaut): LSP tidak terjangkau dalam
+        // konteks itu, jadi pembayaran ini pasti tiba lewat channel
         // langsung. Node tidak mencatat channel jalur pembayaran
         // — kedatangan dalam konteks inilah satu-satunya bukti,
         // dicatat sekarang atau hilang. Muat pertama tidak
@@ -389,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         // dibuktikan lagi.
         if (receiveIsOfflineContext(
           bootedOffline: lspService.isOfflineMode,
-          bridgeSessionActive: offlineBridge.sessionActive,
+          bridgeLinked: offlineBridge.isLinked,
         )) {
           for (final p in payments) {
             if (!freshIn.contains(_paymentKey(p))) continue;

@@ -782,6 +782,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get receiveOfflineActiveLinked =>
+      'Offline Mode is on and connected — invoices are created through the direct channel, without instant channels (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Offline Mode is on — looking for a nearby device. Turn it off in the Offline Mode screen when not in use.';
+
+  @override
   String get sendInsufficientBalance =>
       'Your balance is not enough to pay this invoice.';
 

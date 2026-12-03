@@ -134,13 +134,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   BigInt? _receivableMsat;
 
   /// Konteks Terima offline sesi ini (dinilai segar setiap
-  /// kali dibaca — niat sesi jembatan bisa berubah selama
+  /// kali dibaca — tautan jembatan bisa berubah selama
   /// aplikasi terbuka): invoice dipaksa Bolt11 biasa dan Kode
   /// Bayar Statis disembunyikan. Lihat [receiveIsOfflineContext]
   /// untuk alasan lengkapnya.
   bool get _konteksOffline => receiveIsOfflineContext(
         bootedOffline: widget.lspService.isOfflineMode,
-        bridgeSessionActive: widget.bridge?.sessionActive ?? false,
+        bridgeLinked: widget.bridge?.isLinked ?? false,
       );
 
   @override
@@ -758,6 +758,33 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                 ],
               ),
             ),
+            // Label Mode Offline (fleksibel): tampil hanya bila
+            // sesi jembatan offline sedang aktif — tertaut maupun
+            // sedang mencari. Tanpa sesi, layar ini bersih seperti
+            // biasa. Dua kalimat: tertaut = invoice lewat jalur
+            // langsung; mencari = invoice normal, sesi bisa
+            // dimatikan bila tidak dipakai.
+            if (widget.bridge?.sessionActive == true) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Text(
+                  widget.bridge?.isLinked == true
+                      ? context.l10n.receiveOfflineActiveLinked
+                      : context.l10n.receiveOfflineActiveSearching,
+                  style:
+                      TextStyle(fontSize: 13, color: context.palette.label),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             // Amount input
             Text(context.l10n.amountLabel,

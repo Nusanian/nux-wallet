@@ -189,34 +189,34 @@ void main() {
   });
 
   group('receiveIsOfflineContext', () {
-    test('boot normal tanpa sesi jembatan: bukan konteks offline', () {
+    test('boot normal tanpa tautan jembatan: bukan konteks offline', () {
+      // Kasus 3 Des 2026: sesi jembatan aktif tapi BELUM tertaut
+      // (bridgeLinked false) bukan konteks offline — niat sesi
+      // (sessionActive) tidak diteruskan ke predikat ini; pemanggil
+      // wajib meneruskan isLinked, bukan sessionActive.
       expect(
-        receiveIsOfflineContext(
-            bootedOffline: false, bridgeSessionActive: false),
+        receiveIsOfflineContext(bootedOffline: false, bridgeLinked: false),
         isFalse,
       );
     });
 
     test('boot offline saja: konteks offline', () {
       expect(
-        receiveIsOfflineContext(
-            bootedOffline: true, bridgeSessionActive: false),
+        receiveIsOfflineContext(bootedOffline: true, bridgeLinked: false),
         isTrue,
       );
     });
 
-    test('sesi jembatan aktif saja: konteks offline', () {
+    test('jembatan tertaut saja: konteks offline', () {
       expect(
-        receiveIsOfflineContext(
-            bootedOffline: false, bridgeSessionActive: true),
+        receiveIsOfflineContext(bootedOffline: false, bridgeLinked: true),
         isTrue,
       );
     });
 
     test('keduanya: konteks offline', () {
       expect(
-        receiveIsOfflineContext(
-            bootedOffline: true, bridgeSessionActive: true),
+        receiveIsOfflineContext(bootedOffline: true, bridgeLinked: true),
         isTrue,
       );
     });

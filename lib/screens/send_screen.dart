@@ -598,16 +598,16 @@ class _SendScreenState extends State<SendScreen> {
     }
   }
 
-  /// Konteks langsung saat ini: node boot offline atau sesi
-  /// jembatan offline aktif. Pembayaran yang dikirim dari
-  /// konteks ini pasti berjalan lewat channel langsung (LSP
+  /// Konteks langsung saat ini: node boot offline atau
+  /// perangkat jembatan offline tertaut. Pembayaran yang dikirim
+  /// dari konteks ini pasti berjalan lewat channel langsung (LSP
   /// tidak terjangkau), jadi hash-nya dicatat bertag direct
   /// untuk Riwayat (lihat PaymentTagStore) — node sendiri tidak
   /// mencatat channel jalur pembayaran. Predikat konteksnya sama
   /// dengan yang dipakai layar Terima.
   bool get _directContext => receiveIsOfflineContext(
         bootedOffline: widget.lspService.isOfflineMode,
-        bridgeSessionActive: widget.bridge?.sessionActive ?? false,
+        bridgeLinked: widget.bridge?.isLinked ?? false,
       );
 
   /// Pemeriksaan pra-bayar bersama untuk invoice Bolt11 dan

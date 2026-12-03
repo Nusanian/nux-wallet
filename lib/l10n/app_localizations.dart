@@ -1442,6 +1442,18 @@ abstract class AppLocalizations {
   /// **'Nominal ini melebihi daya terimamu ({receivable}). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.'**
   String receiveExceedsReceivableSmall(String receivable);
 
+  /// No description provided for @receiveOfflineActiveLinked.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).'**
+  String get receiveOfflineActiveLinked;
+
+  /// No description provided for @receiveOfflineActiveSearching.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.'**
+  String get receiveOfflineActiveSearching;
+
   /// No description provided for @sendInsufficientBalance.
   ///
   /// In id, this message translates to:

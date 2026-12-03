@@ -407,6 +407,8 @@
       }
     }
   },
+  "receiveOfflineActiveLinked": "Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).",
+  "receiveOfflineActiveSearching": "Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.",
   "sendInsufficientBalance": "Saldo tidak cukup untuk membayar invoice ini.",
   "sendOwnInvoice": "Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.",
   "sendReserveNote": "Jumlah ini belum bisa dikirim. Dari saldomu, {reserve} selalu disisakan sebagai cadangan pengaman jalur — tetap milikmu, bukan potongan, dan kembali utuh bila jalur ditutup. Yang bisa dikirim saat ini: {sendable}.",

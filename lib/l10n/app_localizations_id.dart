@@ -783,6 +783,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get receiveOfflineActiveLinked =>
+      'Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.';
+
+  @override
   String get sendInsufficientBalance =>
       'Saldo tidak cukup untuk membayar invoice ini.';
 

@@ -407,6 +407,8 @@
       }
     }
   },
+  "receiveOfflineActiveLinked": "Offline Mode is on and connected — invoices are created through the direct channel, without instant channels (JIT).",
+  "receiveOfflineActiveSearching": "Offline Mode is on — looking for a nearby device. Turn it off in the Offline Mode screen when not in use.",
   "sendInsufficientBalance": "Your balance is not enough to pay this invoice.",
   "sendOwnInvoice": "This is your own invoice. You can't pay an invoice you created — ask someone else for theirs.",
   "sendReserveNote": "This amount can't be sent yet. Of your balance, {reserve} is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: {sendable}.",

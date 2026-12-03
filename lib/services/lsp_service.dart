@@ -987,9 +987,21 @@ bool staticCodeIsActive({
 
 /// Konteks Terima offline: benar bila sesi berjalan dari boot
 /// offline ([bootedOffline] — node dibangun tanpa LSPS2 sama
-/// sekali) atau niat sesi jembatan offline sedang hidup
-/// ([bridgeSessionActive] — lawan bicara adalah perangkat di
+/// sekali) atau perangkat jembatan offline sedang BENAR-BENAR
+/// tertaut ([bridgeLinked] — lawan bicara adalah perangkat di
 /// sebelah lewat channel langsung).
+///
+/// Niat sesi saja (OfflineBridgeService.sessionActive) TIDAK
+/// cukup: niat itu disimpan dan dipulihkan tiap aplikasi dibuka,
+/// dan hanya mati lewat tombol stop eksplisit — niat yang
+/// tertinggal memaksa semua invoice jadi biasa dan melewati
+/// lantai JIT padahal HP online (terbukti lapangan 3 Des 2026:
+/// sesi Mode Offline ON tanpa peer, invoice 15.000 dan 4.000
+/// gagal padahal ruang ~7.000 lalu ~2.000; sesudah sesi di-stop,
+/// 4.000 masuk lewat JIT, bersih 3.980). Tanpa tautan, tidak ada
+/// perangkat offline yang bisa dibayar/dibayari, jadi konteks
+/// offline tidak berlaku. Pola yang sama sudah dipakai layar
+/// Kirim (offline-linked menuntut sessionActive DAN isLinked).
 ///
 /// Pada konteks ini layar Terima memaksa invoice Bolt11 biasa
 /// dan menyembunyikan Kode Bayar Statis (offer Bolt12): invoice
@@ -1005,6 +1017,6 @@ bool staticCodeIsActive({
 /// mode Bolt12 dua-mode di tingkat LDK.
 bool receiveIsOfflineContext({
   required bool bootedOffline,
-  required bool bridgeSessionActive,
+  required bool bridgeLinked,
 }) =>
-    bootedOffline || bridgeSessionActive;
+    bootedOffline || bridgeLinked;
