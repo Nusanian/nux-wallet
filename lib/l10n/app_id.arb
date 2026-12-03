@@ -1477,6 +1477,17 @@
       }
     }
   },
+  "reserveLine": "Dicadangkan: {amount}",
+  "@reserveLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveInfoTitle": "Cadangan pengaman jalur",
+  "reserveInfoBody": "Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.",
+  "reserveInfoClose": "Mengerti",
   "channelStatusReady": "Siap",
   "channelStatusPeerDown": "Siap (peer tidak tersambung)",
   "channelStatusPending": "Menunggu konfirmasi",

@@ -31,6 +31,7 @@ ChannelDetails _channel(
   int outboundMsat = 24000000,
   int inboundMsat = 1000000,
   int channelValueSats = 25000,
+  int? reserveSats,
   OutPoint? fundingTxo,
   int? confirmations,
   int? confirmationsRequired,
@@ -54,6 +55,8 @@ ChannelDetails _channel(
     isOutbound: isOutbound,
     isChannelReady: channelReady ?? usable,
     isUsable: usable,
+    unspendablePunishmentReserve:
+        reserveSats == null ? null : BigInt.from(reserveSats),
     counterpartyUnspendablePunishmentReserve: BigInt.from(1000),
     nextOutboundHtlcLimitMsat: BigInt.zero,
     nextOutboundHtlcMinimumMsat: BigInt.zero,
@@ -1244,6 +1247,55 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Ruang terima: 0 nusan'), findsOneWidget);
+    });
+
+    testWidgets('kartu channel menampilkan cadangan + dialog '
+        'penjelasan saat diketuk', (tester) async {
+      await _pumpScreen(
+        tester,
+        service: _FakeLspService(
+          channels: [
+            _channel(
+              AppConfig.lspNodeId,
+              outboundMsat: 10995000,
+              inboundMsat: 14005000,
+              reserveSats: 1000,
+              fundingTxo: _fundingTxo('dd' * 32),
+              confirmations: 6,
+              confirmationsRequired: 6,
+            ),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // Saldo keluar 10.995 nusan + reserve 1.000 nusan.
+      expect(find.text('Dicadangkan: 1.000 nusan'), findsOneWidget);
+      await tester.tap(find.text('Dicadangkan: 1.000 nusan'));
+      await tester.pump();
+      expect(find.text('Cadangan pengaman jalur'), findsOneWidget);
+      expect(find.textContaining('tetap milikmu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('kartu channel tanpa cadangan: baris cadangan '
+        'disembunyikan', (tester) async {
+      await _pumpScreen(
+        tester,
+        service: _FakeLspService(
+          channels: [
+            _channel(
+              AppConfig.lspNodeId,
+              inboundMsat: 14005000,
+              fundingTxo: _fundingTxo('dd' * 32),
+              confirmations: 6,
+              confirmationsRequired: 6,
+            ),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // Pabrik channel tes tanpa reserveSats: cadangan null → 0.
+      expect(find.textContaining('Dicadangkan:'), findsNothing);
     });
 
     testWidgets('kartu channel menampilkan waktu dibuat dari waktu '

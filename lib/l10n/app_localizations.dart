@@ -5030,6 +5030,30 @@ abstract class AppLocalizations {
   /// **'Ruang terima: {amount}'**
   String channelReceiveRoom(String amount);
 
+  /// No description provided for @reserveLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Dicadangkan: {amount}'**
+  String reserveLine(String amount);
+
+  /// No description provided for @reserveInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan pengaman jalur'**
+  String get reserveInfoTitle;
+
+  /// No description provided for @reserveInfoBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.'**
+  String get reserveInfoBody;
+
+  /// No description provided for @reserveInfoClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get reserveInfoClose;
+
   /// No description provided for @channelStatusReady.
   ///
   /// In id, this message translates to:

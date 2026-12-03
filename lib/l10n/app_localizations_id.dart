@@ -2815,6 +2815,21 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String reserveLine(String amount) {
+    return 'Dicadangkan: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Cadangan pengaman jalur';
+
+  @override
+  String get reserveInfoBody =>
+      'Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.';
+
+  @override
+  String get reserveInfoClose => 'Mengerti';
+
+  @override
   String get channelStatusReady => 'Siap';
 
   @override

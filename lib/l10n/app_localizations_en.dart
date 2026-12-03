@@ -2810,6 +2810,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reserveLine(String amount) {
+    return 'Reserved: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Channel safety reserve';
+
+  @override
+  String get reserveInfoBody =>
+      'Every channel keeps a reserve — at least 1,000 nusan, or 1% of the channel\'s capacity, whichever is larger. This reserve is a safety deposit: if one side tries to cheat by broadcasting an old channel state, the wronged side can claim the cheater\'s reserve. It stays yours, it is not a fee, and it returns in full when the channel closes.';
+
+  @override
+  String get reserveInfoClose => 'Got it';
+
+  @override
   String get channelStatusReady => 'Ready';
 
   @override

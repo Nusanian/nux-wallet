@@ -16,6 +16,7 @@ import '../utils/bolt12_info.dart';
 import '../utils/coin_alert.dart';
 import '../utils/format.dart';
 import '../utils/friendly_error.dart';
+import '../widgets/reserve_info_dialog.dart';
 import 'scan_screen.dart';
 
 /// Normalisasi hasil scan QR menjadi teks invoice siap pakai:
@@ -220,6 +221,14 @@ class _SendScreenState extends State<SendScreen> {
   BigInt _linkedPeerBalanceMsat = BigInt.zero;
   BigInt _linkedPeerReserveMsat = BigInt.zero;
 
+  /// Cadangan tertahan gabungan (msat) dari SEMUA channel usable
+  /// — pasangan angka baris "Dicadangkan" di bawah "Bisa
+  /// dikirim". Dihitung ulang bersama [_refreshSendable] dari
+  /// channel yang sama dengan angka kirim gabungan, supaya
+  /// barisnya konsisten walau layar disegarkan sesudahnya.
+  /// Null selama belum terbaca.
+  BigInt? _reserveMsat;
+
   @override
   void initState() {
     super.initState();
@@ -335,6 +344,12 @@ class _SendScreenState extends State<SendScreen> {
           ? null
           : usableOutboundCapacityToPeer(channels, linkedId);
       final peerBalance = peerChannelBalanceAndReserve(channels, linkedId);
+      // Cadangan gabungan: jumlah cadangan per channel usable —
+      // cakupan yang sama dengan angka kirim gabungan.
+      var reserve = BigInt.zero;
+      for (final c in channels) {
+        if (c.isUsable) reserve += channelReserveMsatOf(c);
+      }
       setState(() {
         _balanceMsat = balance;
         _meltedSendableMsat = melted;
@@ -343,6 +358,7 @@ class _SendScreenState extends State<SendScreen> {
         _linkedDisplaySendableMsat = linkedDisplay;
         _linkedPeerBalanceMsat = peerBalance.balanceMsat;
         _linkedPeerReserveMsat = peerBalance.reserveMsat;
+        _reserveMsat = reserve;
         _hasUsableChannel = channels.any((c) => c.isUsable);
       });
     } catch (_) {
@@ -1017,6 +1033,12 @@ class _SendScreenState extends State<SendScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Cadangan yang dipasangkan dengan baris "Bisa dikirim" yang
+    // tampil: lingkup peer saat pembatasan aktif, gabungan bila
+    // tidak.
+    final reserveRowMsat = _linkedDisplaySendableMsat != null
+        ? _linkedPeerReserveMsat
+        : _reserveMsat;
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.sendTitle),
@@ -1079,6 +1101,34 @@ class _SendScreenState extends State<SendScreen> {
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     color: context.palette.label),
+              ),
+            ],
+            // Baris cadangan di bawah "Bisa dikirim": angka yang
+            // tertahan dari saldomu — bisa diketuk untuk
+            // penjelasan kenapa cadangan harus ada.
+            // Disembunyikan bila nol.
+            if (reserveRowMsat != null &&
+                reserveRowMsat > BigInt.zero) ...[
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => showReserveInfoDialog(context),
+                borderRadius: BorderRadius.circular(6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.l10n.reserveLine(
+                        context.formatWalletAmount(reserveRowMsat),
+                      ),
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          color: context.palette.muted),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.info_outline,
+                        size: 14, color: context.palette.muted),
+                  ],
+                ),
               ),
             ],
             // Saldo ada tetapi nol yang bisa dikirim (seluruhnya

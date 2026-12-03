@@ -807,6 +807,21 @@ BigInt totalUsableInboundCapacityMsat(List<ChannelDetails> channels) {
 BigInt usableInboundCapacityMsatOf(ChannelDetails channel) =>
     channel.isUsable ? channel.inboundCapacityMsat : BigInt.zero;
 
+/// Cadangan pengaman (msat) yang benar-benar tertahan dari saldo
+/// milik sendiri pada SATU channel.
+///
+/// Selisih [countedChannelBalanceMsat] dengan kapasitas keluar:
+/// cadangan hanya dihitung sebatas kapasitas keluar channel itu,
+/// jadi pada channel bersaldo nol cadangannya nol (bukan saldo
+/// hantu) — definisi yang sama dengan cadangan
+/// [peerChannelBalanceAndReserve]. Dipakai baris "Dicadangkan"
+/// kartu channel Kelola Channel dan baris cadangan layar Kirim.
+/// Tidak digating [ChannelDetails.isUsable]: cadangan adalah
+/// bagian dari saldo, bukan kapasitas — channel yang peer-nya
+/// sedang tidak tersambung tetap menahan cadangan yang sama.
+BigInt channelReserveMsatOf(ChannelDetails channel) =>
+    countedChannelBalanceMsat(channel) - channel.outboundCapacityMsat;
+
 /// Total kapasitas kirim (msat) dari channel yang usable.
 ///
 /// Pasangan [totalUsableInboundCapacityMsat] untuk arah keluar.

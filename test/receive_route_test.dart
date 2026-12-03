@@ -5,7 +5,12 @@ import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:ldk_node/src/generated/lib.dart';
 import 'package:nux_wallet/services/lsp_service.dart';
 
-ChannelDetails _channel({required bool usable, required int inboundMsat}) {
+ChannelDetails _channel({
+  required bool usable,
+  required int inboundMsat,
+  int outboundMsat = 0,
+  int? reserveSats,
+}) {
   return ChannelDetails(
     channelId: ChannelId(
         data: U8Array32(Uint8List.fromList(List.filled(32, 1)))),
@@ -14,11 +19,13 @@ ChannelDetails _channel({required bool usable, required int inboundMsat}) {
     userChannelId:
         UserChannelId(data: Uint8List.fromList(List.filled(16, 0))),
     feerateSatPer1000Weight: 1000,
-    outboundCapacityMsat: BigInt.zero,
+    outboundCapacityMsat: BigInt.from(outboundMsat),
     inboundCapacityMsat: BigInt.from(inboundMsat),
     isOutbound: false,
     isChannelReady: usable,
     isUsable: usable,
+    unspendablePunishmentReserve:
+        reserveSats == null ? null : BigInt.from(reserveSats),
     counterpartyUnspendablePunishmentReserve: BigInt.from(1000),
     nextOutboundHtlcLimitMsat: BigInt.zero,
     nextOutboundHtlcMinimumMsat: BigInt.zero,
@@ -75,6 +82,48 @@ void main() {
       expect(
         usableInboundCapacityMsatOf(
           _channel(usable: false, inboundMsat: 9000000),
+        ),
+        BigInt.zero,
+      );
+    });
+  });
+
+  group('channelReserveMsatOf', () {
+    test('cadangan = saldo terhitung dikurangi kapasitas keluar', () {
+      // Saldo keluar 10.995 nusan, reserve 1.000 nusan (kasus
+      // channel JIT tangkapan layar NUX 3 Des 2026).
+      expect(
+        channelReserveMsatOf(
+          _channel(
+            usable: true,
+            inboundMsat: 14005000,
+            outboundMsat: 10995000,
+            reserveSats: 1000,
+          ),
+        ),
+        BigInt.from(1000000),
+      );
+    });
+
+    test('cadangan dibatasi kapasitas keluar channel', () {
+      // Reserve 1.000 nusan tetapi saldo keluar tinggal 500.
+      expect(
+        channelReserveMsatOf(
+          _channel(
+            usable: true,
+            inboundMsat: 1000000,
+            outboundMsat: 500000,
+            reserveSats: 1000,
+          ),
+        ),
+        BigInt.from(500000),
+      );
+    });
+
+    test('channel bersaldo nol: cadangan nol, bukan saldo hantu', () {
+      expect(
+        channelReserveMsatOf(
+          _channel(usable: true, inboundMsat: 1000000),
         ),
         BigInt.zero,
       );
