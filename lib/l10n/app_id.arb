@@ -64,7 +64,8 @@
   "onchainCopied": "Alamat disalin",
   "onchainLoadFailed": "Gagal memuat dompet on-chain",
   "onchainNewAddress": "Alamat baru",
-  "onchainPendingTitle": "Menunggu konfirmasi",
+  "onchainPendingTitle": "Deposit masuk",
+  "onchainPendingHint": "Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.",
   "onchainDepositConfirmations": "Konfirmasi {done}/{required}",
   "@onchainDepositConfirmations": {
     "placeholders": {
@@ -382,7 +383,34 @@
       }
     }
   },
+  "receivableLine": "Bisa diterima: {amount}",
+  "@receivableLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivable": "Nominal ini melebihi daya terimamu ({receivable}). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).",
+  "@receiveExceedsReceivable": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivableSmall": "Nominal ini melebihi daya terimamu ({receivable}). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.",
+  "@receiveExceedsReceivableSmall": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOfflineActiveLinked": "Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).",
+  "receiveOfflineActiveSearching": "Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.",
   "sendInsufficientBalance": "Saldo tidak cukup untuk membayar invoice ini.",
+  "sendOwnInvoice": "Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.",
   "sendReserveNote": "Jumlah ini belum bisa dikirim. Dari saldomu, {reserve} selalu disisakan sebagai cadangan pengaman jalur — tetap milikmu, bukan potongan, dan kembali utuh bila jalur ditutup. Yang bisa dikirim saat ini: {sendable}.",
   "@sendReserveNote": {
     "placeholders": {
@@ -465,6 +493,10 @@
   "shareLogSubtitle": "Kirim catatan teknis node saat ada kendala",
   "shareLogUnavailable": "Log belum tersedia.",
   "shareLogFailed": "Gagal membagikan log. Coba lagi.",
+  "shareLogChoiceTitle": "Bagikan log yang mana?",
+  "shareLogChoiceBody": "Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.",
+  "shareLogRedacted": "Disensor (disarankan)",
+  "shareLogFull": "Lengkap (untuk pengembang)",
   "printer": "Printer",
   "printerSubtitle": "Printer struk, uji cetak, header & footer",
   "printerSettings": "Pengaturan Printer",
@@ -1437,6 +1469,25 @@
   "channelsLoadFailed": "Gagal memuat channel",
   "channelCapacity": "Kapasitas",
   "channelYourBalance": "Saldo kamu",
+  "channelReceiveRoom": "Ruang terima: {amount}",
+  "@channelReceiveRoom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveLine": "Dicadangkan: {amount}",
+  "@reserveLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveInfoTitle": "Cadangan pengaman jalur",
+  "reserveInfoBody": "Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.",
+  "reserveInfoClose": "Mengerti",
   "channelStatusReady": "Siap",
   "channelStatusPeerDown": "Siap (peer tidak tersambung)",
   "channelStatusPending": "Menunggu konfirmasi",

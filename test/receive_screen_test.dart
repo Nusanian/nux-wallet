@@ -73,8 +73,11 @@ void main() {
       expect(find.text('Kode Bayar Statis'), findsNothing);
     });
 
-    testWidgets('sesi jembatan aktif: catatan tampil', (tester) async {
-      final bridge = OfflineBridgeService()..sessionActive = true;
+    testWidgets('jembatan tertaut: catatan tampil', (tester) async {
+      final bridge = OfflineBridgeService()
+        ..sessionActive = true
+        ..phase = OfflineBridgePhase.linked
+        ..linkedEndpointId = 'uji-endpoint';
       await tester.pumpWidget(
         _app(ReceiveScreen(lspService: _FakeLspService(), bridge: bridge)),
       );
@@ -88,6 +91,27 @@ void main() {
       );
       expect(find.text('Kode Bayar Statis'), findsNothing);
     });
+
+    testWidgets(
+      'sesi jembatan aktif tapi belum tertaut (kasus 3 Des 2026): catatan tidak tampil, tombol kode tampil',
+      (tester) async {
+        // Niat sesi saja (ON tanpa peer) bukan konteks offline:
+        // lantai JIT tetap jalan, Kode Bayar Statis tetap ada.
+        final bridge = OfflineBridgeService()..sessionActive = true;
+        await tester.pumpWidget(
+          _app(ReceiveScreen(lspService: _FakeLspService(), bridge: bridge)),
+        );
+        await _pumpManual(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Kode Bayar Statis'), findsOneWidget);
+        expect(
+          find.text(
+            'Kode Bayar Statis tidak bisa dipakai tanpa internet — terima lewat invoice di atas.',
+          ),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets('online: tombol kode tampil, catatan tidak ada', (
       tester,

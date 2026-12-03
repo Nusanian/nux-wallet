@@ -1,3 +1,6 @@
-ELNUX mainnet — perbaikan dompet:
-- Perbaiki layar "Tidak dapat memuat dompet on-chain": node dihidupkan ulang saat aplikasi kembali dibuka bila node mati sesudah dilepas
+ELNUX mainnet — dompet on-chain, Terima, dan cadangan:
+- Dompet on-chain: deposit masuk sudah bisa dipakai sejak 1 konfirmasi; petunjuk gaya NusaCore menyarankan 6 konfirmasi
+- Terima: tampilkan 'Bisa diterima' + peringatan bila nominal melebihi ruang terima; ruang terima per channel tampil di Kelola Channel
+- Kirim & Kelola Channel: baris Dicadangkan + dialog cadangan; Bagikan Log punya pilihan Disensor (bawaan) / Lengkap + penjaga invoice-sendiri
+- Konteks offline jembatan menuntut tautan hidup + label Mode Offline di layar Terima
 - Ikon launcher tetap hijau khas mainnet

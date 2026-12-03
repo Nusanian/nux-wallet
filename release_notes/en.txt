@@ -1,3 +1,6 @@
-ELNUX mainnet — wallet fix:
-- Fix the "Could not load the on-chain wallet" screen: the node is re-booted when the app resumes if it died after being detached
+ELNUX mainnet — on-chain wallet, Receive, and reserves:
+- On-chain wallet: incoming deposits are spendable from 1 confirmation; NusaCore-style guidance recommends 6 confirmations
+- Receive: shows 'Receivable' + a warning when the amount exceeds receivable space; per-channel receivable space shown in Manage Channels
+- Send & Manage Channels: Reserved row + reserve dialog; Share Log offers Redacted (default) / Full + an own-invoice guard
+- Offline bridge context requires a live link + Mode Offline label on the Receive screen
 - Launcher icon stays mainnet green

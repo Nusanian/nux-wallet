@@ -161,7 +161,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get onchainNewAddress => 'Alamat baru';
 
   @override
-  String get onchainPendingTitle => 'Menunggu konfirmasi';
+  String get onchainPendingTitle => 'Deposit masuk';
+
+  @override
+  String get onchainPendingHint =>
+      'Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
@@ -764,8 +768,35 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'Bisa diterima: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.';
+  }
+
+  @override
+  String get receiveOfflineActiveLinked =>
+      'Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.';
+
+  @override
   String get sendInsufficientBalance =>
       'Saldo tidak cukup untuk membayar invoice ini.';
+
+  @override
+  String get sendOwnInvoice =>
+      'Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.';
 
   @override
   String sendReserveNote(String reserve, String sendable) {
@@ -909,6 +940,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Gagal membagikan log. Coba lagi.';
+
+  @override
+  String get shareLogChoiceTitle => 'Bagikan log yang mana?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.';
+
+  @override
+  String get shareLogRedacted => 'Disensor (disarankan)';
+
+  @override
+  String get shareLogFull => 'Lengkap (untuk pengembang)';
 
   @override
   String get printer => 'Printer';
@@ -2764,6 +2808,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get channelYourBalance => 'Saldo kamu';
+
+  @override
+  String channelReceiveRoom(String amount) {
+    return 'Ruang terima: $amount';
+  }
+
+  @override
+  String reserveLine(String amount) {
+    return 'Dicadangkan: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Cadangan pengaman jalur';
+
+  @override
+  String get reserveInfoBody =>
+      'Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.';
+
+  @override
+  String get reserveInfoClose => 'Mengerti';
 
   @override
   String get channelStatusReady => 'Siap';

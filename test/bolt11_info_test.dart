@@ -44,6 +44,70 @@ void main() {
     });
   });
 
+  group('parseBolt11Info payee', () {
+    // Invoice sintetis 150u (deskripsi "tes") dengan tag 'n',
+    // dirakit dari payload boneka + checksum bech32 yang sah
+    // (encoder independen — pola yang sama dengan tes nominal
+    // di bawah). Penerima boneka: 02 + 32 byte 0x22; hash: 32
+    // byte 0x11; timestamp 1796000000, expiry baku 3600 detik.
+    test('tag n terbaca sebagai payeeHex', () {
+      const invoice =
+          'lnnu150u1p4sejgqpp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsnp4qg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zydq9w3jhxuth7sz';
+      final info = parseBolt11Info(invoice);
+      expect(info, isNotNull);
+      expect(info!.payeeHex,
+          '022222222222222222222222222222222222222222222222222222222222222222');
+      expect(info.paymentHashHex,
+          '1111111111111111111111111111111111111111111111111111111111111111');
+      expect(info.description, 'tes');
+      expect(info.expiresAt.millisecondsSinceEpoch, 1796003600 * 1000);
+    });
+
+    test('tanpa tag n: payeeHex null, hash + deskripsi tetap terbaca',
+        () {
+      const invoice =
+          'lnnu150u1p4sejgqpp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsdq9w3jhx6kf62e';
+      final info = parseBolt11Info(invoice);
+      expect(info, isNotNull);
+      expect(info!.payeeHex, isNull);
+      expect(info.paymentHashHex,
+          '1111111111111111111111111111111111111111111111111111111111111111');
+      expect(info.description, 'tes');
+    });
+
+    test('invoice uji lama (tanpa tag n) → payeeHex null', () {
+      expect(parseBolt11Info(_invoice)!.payeeHex, isNull);
+    });
+  });
+
+  group('isOwnInvoice', () {
+    const own = '02a3c442a933b1f0a630d56151e84a19f17b662541b2e305a3878b8255c572981a';
+    test('penerima sama dengan node sendiri → true', () {
+      expect(isOwnInvoice(payeeHex: own, ownNodeIdHex: own), isTrue);
+      // Perbandingan tanpa peduli huruf besar-kecil.
+      expect(
+          isOwnInvoice(
+              payeeHex: own.toUpperCase(), ownNodeIdHex: own),
+          isTrue);
+    });
+
+    test('penerima lain → false', () {
+      expect(
+          isOwnInvoice(
+              payeeHex:
+                  '034bb60b490473398771e093fc7503cace2865fffa93bf096b59efef51d1bf29c4',
+              ownNodeIdHex: own),
+          isFalse);
+    });
+
+    test('salah satu tidak diketahui → false (fail-open)', () {
+      expect(isOwnInvoice(payeeHex: null, ownNodeIdHex: own), isFalse);
+      expect(isOwnInvoice(payeeHex: own, ownNodeIdHex: null), isFalse);
+      expect(isOwnInvoice(payeeHex: '', ownNodeIdHex: own), isFalse);
+      expect(isOwnInvoice(payeeHex: own, ownNodeIdHex: ''), isFalse);
+    });
+  });
+
   group('parseBolt11AmountMsat', () {
     test('invoice asli 50u: 5.000.000 msat', () {
       // Invoice uji yang sama dengan grup di atas: awalan lntn50u

@@ -294,7 +294,11 @@ void main() {
       ];
     final progress = _FakeDepositProgressService()..tipHeight = 102;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsOneWidget);
+    expect(find.text('Deposit masuk'), findsOneWidget);
+    expect(
+      find.text('Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.'),
+      findsOneWidget,
+    );
     expect(find.text('Konfirmasi 3/6'), findsOneWidget);
     expect(find.textContaining('+1.500'), findsOneWidget);
     expect(
@@ -343,7 +347,7 @@ void main() {
       ];
     final progress = _FakeDepositProgressService()..tipHeight = 105;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsNothing);
+    expect(find.text('Deposit masuk'), findsNothing);
   });
 
   testWidgets('tidak ada deposit tertunda: tidak ada seksi', (tester) async {
@@ -351,7 +355,7 @@ void main() {
     final fake = _DepositFakeLspService()..payments = const [];
     final progress = _FakeDepositProgressService()..tipHeight = 102;
     await _pumpScreenManual(tester, service: fake, progress: progress);
-    expect(find.text('Menunggu konfirmasi'), findsNothing);
+    expect(find.text('Deposit masuk'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 

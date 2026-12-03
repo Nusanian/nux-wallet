@@ -383,8 +383,14 @@ abstract class AppLocalizations {
   /// No description provided for @onchainPendingTitle.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu konfirmasi'**
+  /// **'Deposit masuk'**
   String get onchainPendingTitle;
+
+  /// No description provided for @onchainPendingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.'**
+  String get onchainPendingHint;
 
   /// No description provided for @onchainDepositConfirmations.
   ///
@@ -1418,11 +1424,47 @@ abstract class AppLocalizations {
   /// **'Bisa dikirim via jalur langsung: {amount}'**
   String sendableLineDirect(String amount);
 
+  /// No description provided for @receivableLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa diterima: {amount}'**
+  String receivableLine(String amount);
+
+  /// No description provided for @receiveExceedsReceivable.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal ini melebihi daya terimamu ({receivable}). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).'**
+  String receiveExceedsReceivable(String receivable);
+
+  /// No description provided for @receiveExceedsReceivableSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal ini melebihi daya terimamu ({receivable}). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.'**
+  String receiveExceedsReceivableSmall(String receivable);
+
+  /// No description provided for @receiveOfflineActiveLinked.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).'**
+  String get receiveOfflineActiveLinked;
+
+  /// No description provided for @receiveOfflineActiveSearching.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.'**
+  String get receiveOfflineActiveSearching;
+
   /// No description provided for @sendInsufficientBalance.
   ///
   /// In id, this message translates to:
   /// **'Saldo tidak cukup untuk membayar invoice ini.'**
   String get sendInsufficientBalance;
+
+  /// No description provided for @sendOwnInvoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.'**
+  String get sendOwnInvoice;
 
   /// No description provided for @sendReserveNote.
   ///
@@ -1669,6 +1711,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membagikan log. Coba lagi.'**
   String get shareLogFailed;
+
+  /// No description provided for @shareLogChoiceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan log yang mana?'**
+  String get shareLogChoiceTitle;
+
+  /// No description provided for @shareLogChoiceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.'**
+  String get shareLogChoiceBody;
+
+  /// No description provided for @shareLogRedacted.
+  ///
+  /// In id, this message translates to:
+  /// **'Disensor (disarankan)'**
+  String get shareLogRedacted;
+
+  /// No description provided for @shareLogFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Lengkap (untuk pengembang)'**
+  String get shareLogFull;
 
   /// No description provided for @printer.
   ///
@@ -4957,6 +5023,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Saldo kamu'**
   String get channelYourBalance;
+
+  /// No description provided for @channelReceiveRoom.
+  ///
+  /// In id, this message translates to:
+  /// **'Ruang terima: {amount}'**
+  String channelReceiveRoom(String amount);
+
+  /// No description provided for @reserveLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Dicadangkan: {amount}'**
+  String reserveLine(String amount);
+
+  /// No description provided for @reserveInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan pengaman jalur'**
+  String get reserveInfoTitle;
+
+  /// No description provided for @reserveInfoBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.'**
+  String get reserveInfoBody;
+
+  /// No description provided for @reserveInfoClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get reserveInfoClose;
 
   /// No description provided for @channelStatusReady.
   ///

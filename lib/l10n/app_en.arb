@@ -64,7 +64,8 @@
   "onchainCopied": "Address copied",
   "onchainLoadFailed": "Could not load the on-chain wallet",
   "onchainNewAddress": "New address",
-  "onchainPendingTitle": "Waiting for confirmation",
+  "onchainPendingTitle": "Incoming deposits",
+  "onchainPendingHint": "Usable from 1 confirmation; 6 confirmations recommended.",
   "onchainDepositConfirmations": "Confirmation {done}/{required}",
   "@onchainDepositConfirmations": {
     "placeholders": {
@@ -382,7 +383,34 @@
       }
     }
   },
+  "receivableLine": "You can receive: {amount}",
+  "@receivableLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivable": "This amount is more than you can currently receive ({receivable}). The invoice can still be made — a new receiving channel will be opened for you (0.5% fee).",
+  "@receiveExceedsReceivable": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveExceedsReceivableSmall": "This amount is more than you can currently receive ({receivable}). A new receiving channel can only be opened for 1,000 nusan or more.",
+  "@receiveExceedsReceivableSmall": {
+    "placeholders": {
+      "receivable": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOfflineActiveLinked": "Offline Mode is on and connected — invoices are created through the direct channel, without instant channels (JIT).",
+  "receiveOfflineActiveSearching": "Offline Mode is on — looking for a nearby device. Turn it off in the Offline Mode screen when not in use.",
   "sendInsufficientBalance": "Your balance is not enough to pay this invoice.",
+  "sendOwnInvoice": "This is your own invoice. You can't pay an invoice you created — ask someone else for theirs.",
   "sendReserveNote": "This amount can't be sent yet. Of your balance, {reserve} is always kept aside as a safety reserve for your payment channel — it stays yours, it is not a fee, and it returns in full if the channel is closed. You can currently send: {sendable}.",
   "@sendReserveNote": {
     "placeholders": {
@@ -465,6 +493,10 @@
   "shareLogSubtitle": "Send the node's technical log when something goes wrong",
   "shareLogUnavailable": "The log isn't available yet.",
   "shareLogFailed": "Couldn't share the log. Try again.",
+  "shareLogChoiceTitle": "Which log should I share?",
+  "shareLogChoiceBody": "The redacted log hides node IDs, payment hashes, txids, addresses, and IP addresses — safe to share with anyone. The full log contains everything — only send it to a developer you trust.",
+  "shareLogRedacted": "Redacted (recommended)",
+  "shareLogFull": "Full (for developers)",
   "printer": "Printer",
   "printerSubtitle": "Receipt printer, test print, header & footer",
   "printerSettings": "Printer Settings",
@@ -1437,6 +1469,25 @@
   "channelsLoadFailed": "Failed to load channels",
   "channelCapacity": "Capacity",
   "channelYourBalance": "Your balance",
+  "channelReceiveRoom": "Receive room: {amount}",
+  "@channelReceiveRoom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveLine": "Reserved: {amount}",
+  "@reserveLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveInfoTitle": "Channel safety reserve",
+  "reserveInfoBody": "Every channel keeps a reserve — at least 1,000 nusan, or 1% of the channel's capacity, whichever is larger. This reserve is a safety deposit: if one side tries to cheat by broadcasting an old channel state, the wronged side can claim the cheater's reserve. It stays yours, it is not a fee, and it returns in full when the channel closes.",
+  "reserveInfoClose": "Got it",
   "channelStatusReady": "Ready",
   "channelStatusPeerDown": "Ready (peer not connected)",
   "channelStatusPending": "Awaiting confirmations",

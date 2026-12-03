@@ -795,6 +795,33 @@ BigInt totalUsableInboundCapacityMsat(List<ChannelDetails> channels) {
   return total;
 }
 
+/// Ruang terima (msat) SATU channel — kapasitas masuk yang
+/// benar-benar bisa dipakai sekarang.
+///
+/// Pasangan per-channel [totalUsableInboundCapacityMsat]: channel
+/// yang belum usable (belum channel-ready atau peer tidak
+/// tersambung) memberi nol — pembayaran tidak bisa mendarat lewat
+/// channel seperti itu. Dipakai baris "Ruang terima" kartu channel
+/// Kelola Channel; jumlah semua kartu sama dengan angka
+/// "Bisa diterima" layar Terima.
+BigInt usableInboundCapacityMsatOf(ChannelDetails channel) =>
+    channel.isUsable ? channel.inboundCapacityMsat : BigInt.zero;
+
+/// Cadangan pengaman (msat) yang benar-benar tertahan dari saldo
+/// milik sendiri pada SATU channel.
+///
+/// Selisih [countedChannelBalanceMsat] dengan kapasitas keluar:
+/// cadangan hanya dihitung sebatas kapasitas keluar channel itu,
+/// jadi pada channel bersaldo nol cadangannya nol (bukan saldo
+/// hantu) — definisi yang sama dengan cadangan
+/// [peerChannelBalanceAndReserve]. Dipakai baris "Dicadangkan"
+/// kartu channel Kelola Channel dan baris cadangan layar Kirim.
+/// Tidak digating [ChannelDetails.isUsable]: cadangan adalah
+/// bagian dari saldo, bukan kapasitas — channel yang peer-nya
+/// sedang tidak tersambung tetap menahan cadangan yang sama.
+BigInt channelReserveMsatOf(ChannelDetails channel) =>
+    countedChannelBalanceMsat(channel) - channel.outboundCapacityMsat;
+
 /// Total kapasitas kirim (msat) dari channel yang usable.
 ///
 /// Pasangan [totalUsableInboundCapacityMsat] untuk arah keluar.
@@ -949,6 +976,24 @@ ReceiveInvoiceRoute chooseReceiveInvoiceRoute({
       : ReceiveInvoiceRoute.jit;
 }
 
+/// Apakah nominal [amountMsat] melebihi ruang terima
+/// [receivableMsat] — bahan peringatan layar Terima sebelum
+/// invoice dibuat (kasus 3 Des 2026: user awam membuat invoice
+/// 15.000 nusan padahal ruang terimanya tinggal ~7.000, dan
+/// pembayaran gagal di LSP tanpa penjelasan). True hanya bila
+/// kedua angka diketahui dan nominal lebih besar; null di
+/// salah satu sisi berarti "belum terukur" — layar diam saja,
+/// bukan menebak. Angka yang sama dipakai pemilihan jalur di
+/// [chooseReceiveInvoiceRoute], jadi peringatan dan jalur
+/// selalu sepakat tentang ruang yang tersedia.
+bool receiveExceedsReceivable({
+  required BigInt? amountMsat,
+  required BigInt? receivableMsat,
+}) {
+  if (amountMsat == null || receivableMsat == null) return false;
+  return amountMsat > receivableMsat;
+}
+
 /// Gerbang Kode Bayar Statis (offer Bolt12) di layar Terima:
 /// kode hanya bisa dibayar bila node punya kapasitas terima
 /// usable. Invoice yang diterbitkan untuk sebuah offer menyusun
@@ -969,9 +1014,21 @@ bool staticCodeIsActive({
 
 /// Konteks Terima offline: benar bila sesi berjalan dari boot
 /// offline ([bootedOffline] — node dibangun tanpa LSPS2 sama
-/// sekali) atau niat sesi jembatan offline sedang hidup
-/// ([bridgeSessionActive] — lawan bicara adalah perangkat di
+/// sekali) atau perangkat jembatan offline sedang BENAR-BENAR
+/// tertaut ([bridgeLinked] — lawan bicara adalah perangkat di
 /// sebelah lewat channel langsung).
+///
+/// Niat sesi saja (OfflineBridgeService.sessionActive) TIDAK
+/// cukup: niat itu disimpan dan dipulihkan tiap aplikasi dibuka,
+/// dan hanya mati lewat tombol stop eksplisit — niat yang
+/// tertinggal memaksa semua invoice jadi biasa dan melewati
+/// lantai JIT padahal HP online (terbukti lapangan 3 Des 2026:
+/// sesi Mode Offline ON tanpa peer, invoice 15.000 dan 4.000
+/// gagal padahal ruang ~7.000 lalu ~2.000; sesudah sesi di-stop,
+/// 4.000 masuk lewat JIT, bersih 3.980). Tanpa tautan, tidak ada
+/// perangkat offline yang bisa dibayar/dibayari, jadi konteks
+/// offline tidak berlaku. Pola yang sama sudah dipakai layar
+/// Kirim (offline-linked menuntut sessionActive DAN isLinked).
 ///
 /// Pada konteks ini layar Terima memaksa invoice Bolt11 biasa
 /// dan menyembunyikan Kode Bayar Statis (offer Bolt12): invoice
@@ -987,6 +1044,6 @@ bool staticCodeIsActive({
 /// mode Bolt12 dua-mode di tingkat LDK.
 bool receiveIsOfflineContext({
   required bool bootedOffline,
-  required bool bridgeSessionActive,
+  required bool bridgeLinked,
 }) =>
-    bootedOffline || bridgeSessionActive;
+    bootedOffline || bridgeLinked;

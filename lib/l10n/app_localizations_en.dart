@@ -162,7 +162,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainNewAddress => 'New address';
 
   @override
-  String get onchainPendingTitle => 'Waiting for confirmation';
+  String get onchainPendingTitle => 'Incoming deposits';
+
+  @override
+  String get onchainPendingHint =>
+      'Usable from 1 confirmation; 6 confirmations recommended.';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
@@ -763,8 +767,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'You can receive: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). The invoice can still be made — a new receiving channel will be opened for you (0.5% fee).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). A new receiving channel can only be opened for 1,000 nusan or more.';
+  }
+
+  @override
+  String get receiveOfflineActiveLinked =>
+      'Offline Mode is on and connected — invoices are created through the direct channel, without instant channels (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Offline Mode is on — looking for a nearby device. Turn it off in the Offline Mode screen when not in use.';
+
+  @override
   String get sendInsufficientBalance =>
       'Your balance is not enough to pay this invoice.';
+
+  @override
+  String get sendOwnInvoice =>
+      'This is your own invoice. You can\'t pay an invoice you created — ask someone else for theirs.';
 
   @override
   String sendReserveNote(String reserve, String sendable) {
@@ -910,6 +941,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Couldn\'t share the log. Try again.';
+
+  @override
+  String get shareLogChoiceTitle => 'Which log should I share?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'The redacted log hides node IDs, payment hashes, txids, addresses, and IP addresses — safe to share with anyone. The full log contains everything — only send it to a developer you trust.';
+
+  @override
+  String get shareLogRedacted => 'Redacted (recommended)';
+
+  @override
+  String get shareLogFull => 'Full (for developers)';
 
   @override
   String get printer => 'Printer';
@@ -2759,6 +2803,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelYourBalance => 'Your balance';
+
+  @override
+  String channelReceiveRoom(String amount) {
+    return 'Receive room: $amount';
+  }
+
+  @override
+  String reserveLine(String amount) {
+    return 'Reserved: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Channel safety reserve';
+
+  @override
+  String get reserveInfoBody =>
+      'Every channel keeps a reserve — at least 1,000 nusan, or 1% of the channel\'s capacity, whichever is larger. This reserve is a safety deposit: if one side tries to cheat by broadcasting an old channel state, the wronged side can claim the cheater\'s reserve. It stays yours, it is not a fee, and it returns in full when the channel closes.';
+
+  @override
+  String get reserveInfoClose => 'Got it';
 
   @override
   String get channelStatusReady => 'Ready';

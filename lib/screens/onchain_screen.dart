@@ -59,7 +59,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
     super.dispose();
   }
 
-  /// Muat deposit yang masih menunggu konfirmasi: riwayat dari
+  /// Muat deposit yang belum mencapai 6/6: riwayat dari
   /// node + tinggi ujung dari electrs. Gagal-terbuka penuh —
   /// kegagalan di sini tidak boleh merusak layar saldo: daftar
   /// terakhir tetap tampil (atau kosong bila belum pernah ada).
@@ -280,7 +280,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
               '${amount(overview.timelockSats)} $unit'
                   '${overview.timelockHeight == null ? '' : ' • ${l10n.balanceTimelockUnlocks(overview.timelockHeight!)}'}',
             ),
-          // Deposit yang masih menunggu konfirmasi — satu baris
+          // Deposit yang belum mencapai 6/6 — satu baris
           // per deposit, dengan progres x/6. Bagian ini HILANG
           // seluruhnya bila tidak ada deposit tertunda (tanpa
           // pesan keadaan kosong): deposit yang mencapai 6/6
@@ -295,6 +295,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
                 fontWeight: FontWeight.w600,
                 color: context.palette.label,
               ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.onchainPendingHint,
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.muted),
             ),
             const SizedBox(height: 8),
             for (final deposit in _pendingDeposits)
