@@ -795,6 +795,18 @@ BigInt totalUsableInboundCapacityMsat(List<ChannelDetails> channels) {
   return total;
 }
 
+/// Ruang terima (msat) SATU channel — kapasitas masuk yang
+/// benar-benar bisa dipakai sekarang.
+///
+/// Pasangan per-channel [totalUsableInboundCapacityMsat]: channel
+/// yang belum usable (belum channel-ready atau peer tidak
+/// tersambung) memberi nol — pembayaran tidak bisa mendarat lewat
+/// channel seperti itu. Dipakai baris "Ruang terima" kartu channel
+/// Kelola Channel; jumlah semua kartu sama dengan angka
+/// "Bisa diterima" layar Terima.
+BigInt usableInboundCapacityMsatOf(ChannelDetails channel) =>
+    channel.isUsable ? channel.inboundCapacityMsat : BigInt.zero;
+
 /// Total kapasitas kirim (msat) dari channel yang usable.
 ///
 /// Pasangan [totalUsableInboundCapacityMsat] untuk arah keluar.

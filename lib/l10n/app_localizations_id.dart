@@ -2810,6 +2810,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelYourBalance => 'Saldo kamu';
 
   @override
+  String channelReceiveRoom(String amount) {
+    return 'Ruang terima: $amount';
+  }
+
+  @override
   String get channelStatusReady => 'Siap';
 
   @override

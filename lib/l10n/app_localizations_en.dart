@@ -2805,6 +2805,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelYourBalance => 'Your balance';
 
   @override
+  String channelReceiveRoom(String amount) {
+    return 'Receive room: $amount';
+  }
+
+  @override
   String get channelStatusReady => 'Ready';
 
   @override

@@ -1469,6 +1469,14 @@
   "channelsLoadFailed": "Gagal memuat channel",
   "channelCapacity": "Kapasitas",
   "channelYourBalance": "Saldo kamu",
+  "channelReceiveRoom": "Ruang terima: {amount}",
+  "@channelReceiveRoom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "channelStatusReady": "Siap",
   "channelStatusPeerDown": "Siap (peer tidak tersambung)",
   "channelStatusPending": "Menunggu konfirmasi",

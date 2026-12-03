@@ -5024,6 +5024,12 @@ abstract class AppLocalizations {
   /// **'Saldo kamu'**
   String get channelYourBalance;
 
+  /// No description provided for @channelReceiveRoom.
+  ///
+  /// In id, this message translates to:
+  /// **'Ruang terima: {amount}'**
+  String channelReceiveRoom(String amount);
+
   /// No description provided for @channelStatusReady.
   ///
   /// In id, this message translates to:

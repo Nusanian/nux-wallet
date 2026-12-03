@@ -1469,6 +1469,14 @@
   "channelsLoadFailed": "Failed to load channels",
   "channelCapacity": "Capacity",
   "channelYourBalance": "Your balance",
+  "channelReceiveRoom": "Receive room: {amount}",
+  "@channelReceiveRoom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "channelStatusReady": "Ready",
   "channelStatusPeerDown": "Ready (peer not connected)",
   "channelStatusPending": "Awaiting confirmations",

@@ -61,6 +61,26 @@ void main() {
     });
   });
 
+  group('usableInboundCapacityMsatOf', () {
+    test('channel usable: ruang terima = inbound-nya', () {
+      expect(
+        usableInboundCapacityMsatOf(
+          _channel(usable: true, inboundMsat: 14005000),
+        ),
+        BigInt.from(14005000),
+      );
+    });
+
+    test('channel belum usable: ruang terima nol walau inbound ada', () {
+      expect(
+        usableInboundCapacityMsatOf(
+          _channel(usable: false, inboundMsat: 9000000),
+        ),
+        BigInt.zero,
+      );
+    });
+  });
+
   group('chooseReceiveInvoiceRoute', () {
     test('amountless: tetap JIT walau kapasitas besar', () {
       expect(

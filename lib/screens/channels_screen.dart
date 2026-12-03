@@ -1560,6 +1560,19 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
             style:
                 TextStyle(fontSize: 12.5, color: context.palette.muted),
           ),
+          // Ruang terima (sisa kapasitas masuk) per channel: angka
+          // yang sama dengan kontribusi channel ini ke "Bisa
+          // diterima" layar Terima — nol pada channel yang belum
+          // usable (belum siap / peer tidak tersambung), karena
+          // pembayaran tidak bisa mendarat lewat channel itu.
+          const SizedBox(height: 4),
+          Text(
+            l10n.channelReceiveRoom(
+              context.formatWalletAmount(usableInboundCapacityMsatOf(ch)),
+            ),
+            style:
+                TextStyle(fontSize: 12.5, color: context.palette.muted),
+          ),
           // Waktu dibuat (dari waktu blok transaksi pendanaan):
           // tampil bila sudah diambil; disembunyikan bila belum
           // diketahui — channel yang belum terkonfirmasi belum

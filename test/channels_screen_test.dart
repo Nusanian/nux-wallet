@@ -29,6 +29,7 @@ ChannelDetails _channel(
   bool? channelReady,
   bool isOutbound = true,
   int outboundMsat = 24000000,
+  int inboundMsat = 1000000,
   int channelValueSats = 25000,
   OutPoint? fundingTxo,
   int? confirmations,
@@ -49,7 +50,7 @@ ChannelDetails _channel(
     confirmationsRequired: confirmationsRequired,
     feerateSatPer1000Weight: 1000,
     outboundCapacityMsat: BigInt.from(outboundMsat),
-    inboundCapacityMsat: BigInt.from(1000000),
+    inboundCapacityMsat: BigInt.from(inboundMsat),
     isOutbound: isOutbound,
     isChannelReady: channelReady ?? usable,
     isUsable: usable,
@@ -1200,6 +1201,49 @@ void main() {
         find.text('Kapasitas 25.000 nusan • Saldo kamu 24.000 nusan'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('kartu channel menampilkan ruang terima per channel',
+        (tester) async {
+      await _pumpScreen(
+        tester,
+        service: _FakeLspService(
+          channels: [
+            _channel(
+              AppConfig.lspNodeId,
+              inboundMsat: 14005000,
+              fundingTxo: _fundingTxo('dd' * 32),
+              confirmations: 6,
+              confirmationsRequired: 6,
+            ),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // Inbound 14.005.000 msat = 14.005 nusan (kasus tangkapan
+      // layar NUX 3 Des 2026: channel JIT 25.000, saldo 10.995).
+      expect(find.text('Ruang terima: 14.005 nusan'), findsOneWidget);
+    });
+
+    testWidgets('kartu channel belum usable: ruang terima nol',
+        (tester) async {
+      await _pumpScreen(
+        tester,
+        service: _FakeLspService(
+          channels: [
+            _channel(
+              AppConfig.lspNodeId,
+              usable: false,
+              inboundMsat: 9000000,
+              fundingTxo: _fundingTxo('dd' * 32),
+              confirmations: 6,
+              confirmationsRequired: 6,
+            ),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Ruang terima: 0 nusan'), findsOneWidget);
     });
 
     testWidgets('kartu channel menampilkan waktu dibuat dari waktu '
