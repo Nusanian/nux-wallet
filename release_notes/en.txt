@@ -1,6 +1,3 @@
-ELNUX mainnet — on-chain wallet, Receive, and reserves:
-- On-chain wallet: incoming deposits are spendable from 1 confirmation; NusaCore-style guidance recommends 6 confirmations
-- Receive: shows 'Receivable' + a warning when the amount exceeds receivable space; per-channel receivable space shown in Manage Channels
-- Send & Manage Channels: Reserved row + reserve dialog; Share Log offers Redacted (default) / Full + an own-invoice guard
-- Offline bridge context requires a live link + Mode Offline label on the Receive screen
+ELNUX mainnet (test) — invoice expiry options in Receive:
+- Receive: invoice expiry options 1 hour / 26 hours / 2 days (NuxP2P buyer invoices need at least 26 hours)
 - Launcher icon stays mainnet green
