@@ -1214,6 +1214,30 @@ abstract class AppLocalizations {
   /// **'cth. SPP November'**
   String get receiveNoteHint;
 
+  /// No description provided for @receiveExpiryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Masa berlaku'**
+  String get receiveExpiryLabel;
+
+  /// No description provided for @receiveExpiry1h.
+  ///
+  /// In id, this message translates to:
+  /// **'1 jam'**
+  String get receiveExpiry1h;
+
+  /// No description provided for @receiveExpiry26h.
+  ///
+  /// In id, this message translates to:
+  /// **'26 jam'**
+  String get receiveExpiry26h;
+
+  /// No description provided for @receiveExpiry48h.
+  ///
+  /// In id, this message translates to:
+  /// **'2 hari'**
+  String get receiveExpiry48h;
+
   /// No description provided for @createInvoiceFailed.
   ///
   /// In id, this message translates to:

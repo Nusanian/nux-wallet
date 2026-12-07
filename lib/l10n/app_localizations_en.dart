@@ -642,6 +642,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveNoteHint => 'e.g. November fees';
 
   @override
+  String get receiveExpiryLabel => 'Valid for';
+
+  @override
+  String get receiveExpiry1h => '1 hour';
+
+  @override
+  String get receiveExpiry26h => '26 hours';
+
+  @override
+  String get receiveExpiry48h => '2 days';
+
+  @override
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
 
   @override

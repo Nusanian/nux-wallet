@@ -644,6 +644,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get receiveNoteHint => 'cth. SPP November';
 
   @override
+  String get receiveExpiryLabel => 'Masa berlaku';
+
+  @override
+  String get receiveExpiry1h => '1 jam';
+
+  @override
+  String get receiveExpiry26h => '26 jam';
+
+  @override
+  String get receiveExpiry48h => '2 hari';
+
+  @override
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
 
   @override

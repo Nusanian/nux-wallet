@@ -11,8 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Layanan palsu minimal: node berjalan, tanpa pembayaran, tanpa
 /// kapasitas terima (gerbang kode statis tertutup — tombolnya
 /// tetap tampil dalam konteks online, hanya dinonaktifkan).
+/// Mencatat expirySecs yang diteruskan ke pembuatan invoice.
 class _FakeLspService extends LspService {
   final bool offlineMode;
+
+  int? lastJitExpirySecs;
+  int? lastRegularExpirySecs;
 
   _FakeLspService({this.offlineMode = false});
 
@@ -30,6 +34,26 @@ class _FakeLspService extends LspService {
 
   @override
   Future<Event?> pollNextEvent() async => null;
+
+  @override
+  Future<String> createJitInvoice({
+    required BigInt amountMsat,
+    required String description,
+    int expirySecs = 3600,
+  }) async {
+    lastJitExpirySecs = expirySecs;
+    return 'lnnu1uji';
+  }
+
+  @override
+  Future<String> createRegularInvoice({
+    required BigInt amountMsat,
+    required String description,
+    int expirySecs = 3600,
+  }) async {
+    lastRegularExpirySecs = expirySecs;
+    return 'lnnu1uji';
+  }
 }
 
 Widget _app(Widget home) {
@@ -128,6 +152,55 @@ void main() {
         ),
         findsNothing,
       );
+    });
+  });
+
+  group('ReceiveScreen pilihan masa berlaku invoice (7 Des 2026)', () {
+    Future<void> _buatInvoice(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField).first, '250');
+      await tester.tap(find.text('Buat Invoice'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('bawaan: invoice dibuat dengan masa berlaku 1 jam', (
+      tester,
+    ) async {
+      final fake = _FakeLspService();
+      await tester.pumpWidget(_app(ReceiveScreen(lspService: fake)));
+      await _pumpManual(tester);
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(fake.lastJitExpirySecs, 3600);
+    });
+
+    testWidgets('chip 26 jam: invoice dibuat dengan masa berlaku 26 jam', (
+      tester,
+    ) async {
+      final fake = _FakeLspService();
+      await tester.pumpWidget(_app(ReceiveScreen(lspService: fake)));
+      await _pumpManual(tester);
+      expect(find.text('Masa berlaku'), findsOneWidget);
+      expect(find.text('26 jam'), findsOneWidget);
+      await tester.tap(find.text('26 jam'));
+      await tester.pump();
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(fake.lastJitExpirySecs, 26 * 3600);
+    });
+
+    testWidgets('chip 2 hari: invoice dibuat dengan masa berlaku 2 hari', (
+      tester,
+    ) async {
+      final fake = _FakeLspService();
+      await tester.pumpWidget(_app(ReceiveScreen(lspService: fake)));
+      await _pumpManual(tester);
+      await tester.tap(find.text('2 hari'));
+      await tester.pump();
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(fake.lastJitExpirySecs, 2 * 24 * 3600);
     });
   });
 }

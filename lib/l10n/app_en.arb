@@ -313,6 +313,10 @@
   "receiveInvoiceDesc": "Receive {amount}",
   "receiveNoteLabel": "Note (optional)",
   "receiveNoteHint": "e.g. November fees",
+  "receiveExpiryLabel": "Valid for",
+  "receiveExpiry1h": "1 hour",
+  "receiveExpiry26h": "26 hours",
+  "receiveExpiry48h": "2 days",
   "@receiveInvoiceDesc": {
     "placeholders": {
       "amount": {

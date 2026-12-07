@@ -69,6 +69,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   bool _loading = false;
   String? _error;
 
+  /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
+  /// lama), 26 jam (minimum invoice buyer NuxP2P — gateway menolak
+  /// yang lebih pendek), 2 hari.
+  static const _expiryOptions = <int>[3600, 93600, 172800];
+
+  /// Masa berlaku invoice yang akan dibuat (detik).
+  int _expirySecs = 3600;
+
   /// Pengawasan event pembayaran masuk untuk invoice aktif.
   Timer? _eventTimer;
   int _watchGen = 0;
@@ -421,6 +429,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     super.dispose();
   }
 
+  /// Label chip untuk satu pilihan masa berlaku (detik).
+  String _expiryLabel(int seconds) {
+    final l10n = context.l10n;
+    if (seconds == 93600) return l10n.receiveExpiry26h;
+    if (seconds == 172800) return l10n.receiveExpiry48h;
+    return l10n.receiveExpiry1h;
+  }
+
   Future<void> _createInvoice() async {
     // Kolom nominal diketik dalam satuan tampilan aktif (saklar
     // Profil): parse eksak ke msat oleh parser terpusat — tanpa
@@ -482,10 +498,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           ? await widget.lspService.createRegularInvoice(
               amountMsat: amountMsat,
               description: description,
+              expirySecs: _expirySecs,
             )
           : await widget.lspService.createJitInvoice(
               amountMsat: amountMsat,
               description: description,
+              expirySecs: _expirySecs,
             );
       setState(() => _invoice = invoice);
       // Invoice baru lahir: sembunyikan keyboard supaya blok QR
@@ -925,6 +943,27 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   borderSide: BorderSide.none,
                 ),
               ),
+            ),
+            const SizedBox(height: 16),
+            // Masa berlaku invoice: bawaan 1 jam seperti sebelumnya.
+            // Pilihan lebih panjang untuk invoice yang dibagikan
+            // jauh-jauh hari — mis. invoice buyer NuxP2P yang
+            // wajib berlaku minimal 26 jam (gateway menolak yang
+            // lebih pendek, 7 Des 2026).
+            Text(context.l10n.receiveExpiryLabel,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final option in _expiryOptions)
+                  ChoiceChip(
+                    label: Text(_expiryLabel(option)),
+                    selected: _expirySecs == option,
+                    onSelected: (_) =>
+                        setState(() => _expirySecs = option),
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
             // Create button
