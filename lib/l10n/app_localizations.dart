@@ -434,6 +434,12 @@ abstract class AppLocalizations {
   /// **'Menghubungkan Lightning…'**
   String get lightningConnecting;
 
+  /// No description provided for @lightningLspDisconnected.
+  ///
+  /// In id, this message translates to:
+  /// **'LSP belum terhubung'**
+  String get lightningLspDisconnected;
+
   /// No description provided for @legacyStrip.
   ///
   /// In id, this message translates to:

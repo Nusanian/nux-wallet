@@ -194,6 +194,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lightningConnecting => 'Connecting Lightning…';
 
   @override
+  String get lightningLspDisconnected => 'LSP not connected';
+
+  @override
   String get legacyStrip =>
       'This wallet has no backup phrase yet. Open the Profile tab to create a new wallet with a phrase before receiving funds.';
 

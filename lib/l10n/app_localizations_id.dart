@@ -194,6 +194,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get lightningConnecting => 'Menghubungkan Lightning…';
 
   @override
+  String get lightningLspDisconnected => 'LSP belum terhubung';
+
+  @override
   String get legacyStrip =>
       'Dompet ini belum punya frasa backup. Buka tab Profil untuk membuat dompet baru dengan frasa sebelum menerima dana.';
 

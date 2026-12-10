@@ -90,6 +90,7 @@
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning aktif — siap terima instan",
   "lightningConnecting": "Menghubungkan Lightning…",
+  "lightningLspDisconnected": "LSP belum terhubung",
   "legacyStrip": "Dompet ini belum punya frasa backup. Buka tab Profil untuk membuat dompet baru dengan frasa sebelum menerima dana.",
   "send": "Kirim",
   "receive": "Terima",

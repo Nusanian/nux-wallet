@@ -120,6 +120,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _tabIndex = 0;
   bool _booting = true;
 
+  /// Apakah peer LSP sedang terhubung (P2P) — pil status Beranda
+  /// menampilkannya supaya "Lightning aktif" tidak tampil saat node
+  /// jalan tapi LSP putus. Disegarkan tiap siklus poll 5 detik
+  /// (lihat [_refreshDashboard]); false sebelum pengecekan pertama
+  /// (pil menampilkan "Menghubungkan…" sampai node jalan, lalu
+  /// kuning "LSP belum terhubung" bila peer belum terkoneksi).
+  bool _lspConnected = false;
+
   /// Boot yang sedang berjalan (bila ada): future-nya ditunggu
   /// tombol lewati-ke-offline di splash sebelum boot offline
   /// dimulai — dua inisialisasi node tidak boleh berjalan
@@ -610,6 +618,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await _refreshBalance();
     await _refreshPayments();
     await _watchPathReady();
+    await _refreshLspConnection();
+  }
+
+  /// Segarkan status koneksi LSP untuk pil status Beranda — menumpang
+  /// siklus refresh 5 detik yang sudah ada. Gagal-diam: pil tetap di
+  /// keadaan terakhir sampai poll berikutnya berhasil.
+  Future<void> _refreshLspConnection() async {
+    if (!lspService.isRunning || !mounted) return;
+    final connected = await lspService.isLspConnected();
+    if (mounted && connected != _lspConnected) {
+      setState(() => _lspConnected = connected);
+    }
   }
 
   /// Periksa channel langsung yang baru menjadi usable dan
@@ -1531,12 +1551,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       // menyusut mengikuti lebar kartu (lihat
                       // LightningStatusPill) — teks status tidak
                       // bisa mendorong bingkai di ukuran layar atau
-                      // skala font berapa pun.
+                      // skala font berapa pun. Tiga keadaan: node
+                      // belum jalan → "Menghubungkan…"; node jalan
+                      // tapi peer LSP putus → kuning "LSP belum
+                      // terhubung" (JIT tidak bisa jalan saat itu);
+                      // node jalan + peer LSP terkoneksi → aktif.
                       LightningStatusPill(
                         active: lspService.isRunning,
-                        label: lspService.isRunning
-                            ? context.l10n.lightningActive
-                            : context.l10n.lightningConnecting,
+                        dotColor: lspService.isRunning && !_lspConnected
+                            ? Colors.amber
+                            : null,
+                        label: !lspService.isRunning
+                            ? context.l10n.lightningConnecting
+                            : _lspConnected
+                                ? context.l10n.lightningActive
+                                : context.l10n.lightningLspDisconnected,
                       ),
                     ],
                   ),
