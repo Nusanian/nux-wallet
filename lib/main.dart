@@ -6,10 +6,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -36,6 +39,8 @@ import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
 import 'services/lsp_service.dart';
+import 'services/node_key.dart';
+import 'services/push_token_service.dart';
 import 'services/store_license.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
@@ -56,8 +61,25 @@ import 'widgets/offline_session_chip.dart';
 import 'widgets/transaction_row.dart';
 import 'utils/friendly_error.dart';
 
+/// Firebase tersedia untuk FCM (Fase 3) — false bila inisialisasi
+/// gagal (mis. build tanpa google-services.json): dompet tetap
+/// jalan penuh, hanya registrasi push-token yang dilewati.
+/// Diperiksa sekali di main(), sebelum runApp.
+bool _fcmAvailable = false;
+
+Future<void> _initFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    _fcmAvailable = true;
+  } catch (_) {
+    _fcmAvailable = false;
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Firebase (Fase 3): inisialisasi best-effort — lihat _initFirebase.
+  await _initFirebase();
   // Muat pilihan tema tersimpan (default gelap) sebelum aplikasi jalan.
   await ThemeController.load();
   // Muat pilihan bahasa tersimpan (default Indonesia) sebelum jalan.
@@ -127,6 +149,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// (pil menampilkan "Menghubungkan…" sampai node jalan, lalu
   /// kuning "LSP belum terhubung" bila peer belum terkoneksi).
   bool _lspConnected = false;
+
+  /// Registrasi push-token FCM (Fase 3) — dibuat di _bootInner
+  /// sesudah node jalan, dari kunci node turunan seed (hanya di
+  /// memori, tidak disimpan).
+  PushTokenService? _pushTokenService;
+
+  /// Jaringan profil LSP aktif — dipakai endpoint registrasi
+  /// push-token (testnet/mainnet jalurnya terpisah).
+  bool _pushTokenIsTestnet = true;
+
+  /// True sesudah listener FCM (onTokenRefresh, onMessageOpenedApp,
+  /// onMessage) dipasang — sekali per sesi aplikasi, bukan per boot.
+  bool _pushTokenRefreshSetup = false;
 
   /// Boot yang sedang berjalan (bila ada): future-nya ditunggu
   /// tombol lewati-ke-offline di splash sebelum boot offline
@@ -629,7 +664,90 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final connected = await lspService.isLspConnected();
     if (mounted && connected != _lspConnected) {
       setState(() => _lspConnected = connected);
+      if (connected) {
+        // LSP baru terkoneksi → daftarkan token push (Fase 3).
+        unawaited(_registerPushToken());
+      }
     }
+  }
+
+  /// Daftarkan token FCM ke mesin sewa (Fase 3) — dipanggil saat LSP
+  /// baru terkoneksi (transisi false→true di _refreshLspConnection)
+  /// dan saat token di-refresh. Gagal-diam total: dicoba lagi di
+  /// konek berikutnya. Sesudah registrasi pertama berhasil, minta
+  /// izin notifikasi sekali (Android 13+) — saat itulah notifikasi
+  /// pertama relevan, bukan saat boot.
+  Future<void> _registerPushToken() async {
+    if (!_fcmAvailable) return;
+    final service = _pushTokenService;
+    if (service == null) return;
+    try {
+      // getToken() tetap API yang BENAR di sini: register()/onRegistered
+      // (17.x) memberi Firebase Installation ID, BUKAN token registrasi
+      // FCM; server mengirim lewat FCM HTTP v1 `message.token`, yang
+      // butuh token registrasi FCM (lihat fcm_sender.py).
+      // ignore: deprecated_member_use
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken == null || fcmToken.isEmpty) return;
+      final nodeId = await lspService.ownNodeId();
+      final result = await service.register(
+        nodeId: nodeId,
+        fcmToken: fcmToken,
+        isTestnet: _pushTokenIsTestnet,
+      );
+      if (result == PushTokenRegistrationResult.registered) {
+        await _mintaIzinNotifikasiSekali();
+      }
+    } catch (_) {
+      // Gagal-diam — retry di konek berikutnya.
+    }
+  }
+
+  /// Pasang listener FCM sekali per sesi aplikasi (Fase 3):
+  /// - onTokenRefresh: token baru didaftarkan ulang bila node sedang
+  ///   terkoneksi; bila tidak, konek berikutnya mendaftarkan token
+  ///   segar (getToken dibaca ulang di sana).
+  /// - onMessageOpenedApp / onMessage: ketukan atau kedatangan
+  ///   notifikasi saat aplikasi hidup — node sudah konek lewat boot
+  ///   normal dan HTLC tertahan diteruskan LSP; cukup segarkan
+  ///   dasbor supaya kedatangannya langsung terlihat (peringatan
+  ///   bunyi/getar ikut dari sana).
+  /// - getInitialMessage: aplikasi dibuka dari keadaan mati lewat
+  ///   ketukan notifikasi — boot node berjalan lewat _bootInner dan
+  ///   dasbor disegarkan boot itu sendiri; panggilan ini hanya
+  ///   menandai pesan awal sudah dibaca.
+  /// Tidak ada boot node dari latar di v1 (lihat rencana §3).
+  void _setupPushTokenRefresh() {
+    if (_pushTokenRefreshSetup || !_fcmAvailable) return;
+    _pushTokenRefreshSetup = true;
+    // onRegistered memberi FID, bukan token registrasi FCM (alasan
+    // sama seperti di _registerPushToken); rotasi token tetap
+    // dipantau lewat onTokenRefresh.
+    // ignore: deprecated_member_use
+    FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+      if (_lspConnected) unawaited(_registerPushToken());
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((_) {
+      if (mounted && !_booting) unawaited(_refreshDashboard());
+    });
+    FirebaseMessaging.onMessage.listen((_) {
+      if (mounted && !_booting) unawaited(_refreshDashboard());
+    });
+    unawaited(FirebaseMessaging.instance.getInitialMessage());
+  }
+
+  /// Minta izin notifikasi sekali, sesudah registrasi push-token
+  /// pertama berhasil. Best-effort, tidak memblokir apa pun; bila
+  /// ditolak, notifikasi tidak bisa tampil tetapi dompet tetap
+  /// jalan penuh (pembayaran tetap terlihat saat aplikasi dibuka).
+  Future<void> _mintaIzinNotifikasiSekali() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      const key = 'izin_notifikasi_push_diminta_v1';
+      if (prefs.getBool(key) == true) return;
+      await requestNotificationPermission();
+      await prefs.setBool(key, true);
+    } catch (_) {}
   }
 
   /// Periksa channel langsung yang baru menjadi usable dan
@@ -776,6 +894,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         isTestnet: lspProfile.isTestnet,
         offlineMode: offlineMode,
       );
+      // FCM (Fase 3): siapkan registrasi push-token dari kunci node.
+      // Kunci diturunkan dari seed (lib/services/node_key.dart —
+      // rantai yang sama dengan fork ldk-node); hanya di memori,
+      // tidak disimpan. Registrasi sendiri terjadi saat LSP pertama
+      // terkoneksi (lihat _refreshLspConnection) + saat token
+      // di-refresh — bukan di sini, karena peer LSP belum tentu
+      // tersambung tepat sesudah init.
+      _pushTokenService = PushTokenService(
+        nodeSecretKey: deriveNodeSecretKey(seedBytes),
+      );
+      _pushTokenIsTestnet = lspProfile.isTestnet;
+      _setupPushTokenRefresh();
       // Muat himpunan "sudah diberitahu" pengamat jalur siap
       // SEBELUM refresh pertama — tanpa ini pemeriksaan pertama
       // dilewati dan garis dasarnya tidak terisi.

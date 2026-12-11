@@ -4,6 +4,8 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Firebase (Fase 3): baca google-services.json.
+    id("com.google.gms.google-services")
 }
 
 // Penandatanganan rilis dibaca dari environment: di CI, workflow mengisi

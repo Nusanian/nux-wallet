@@ -138,6 +138,16 @@ dependencies:
   cupertino_icons: ^1.0.8
   cryptography: ^2.9.0
 
+  # FCM (Fase 3, penahan HTLC): terima notifikasi "pembayaran
+  # Lightning menunggu" dari mesin sewa saat HTLC tertahan di LSP.
+  # Versi dipin ke yang tersedia di cache pub (5.2.0 / 17.1.0).
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+
+  # ECDSA secp256k1 untuk tanda tangan registrasi push-token
+  # (lib/services/node_key.dart) — RFC 6979 deterministik.
+  pointycastle: ^3.9.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
