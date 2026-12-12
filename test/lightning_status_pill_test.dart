@@ -10,6 +10,7 @@ Future<void> _pumpPill(
   required double width,
   required String label,
   double textScale = 1.0,
+  Color? dotColor,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -21,7 +22,8 @@ Future<void> _pumpPill(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width,
-              child: LightningStatusPill(active: true, label: label),
+              child: LightningStatusPill(
+                  active: true, label: label, dotColor: dotColor),
             ),
           ),
         ),
@@ -70,5 +72,26 @@ void main() {
     // yang lebih sempit.
     await _pumpPill(tester, width: 324, label: idLabel);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keadaan LSP putus: label + titik kuning, tanpa luapan',
+      (tester) async {
+    const lspLabel = 'LSP belum terhubung';
+    await _pumpPill(tester,
+        width: 360, label: lspLabel, dotColor: Colors.amber);
+    expect(tester.takeException(), isNull);
+    expect(find.text(lspLabel), findsOneWidget);
+    final dot = tester.widget<PulseDot>(find.byType(PulseDot));
+    expect(dot.color, Colors.amber);
+    final pillWidth =
+        tester.getSize(find.byType(LightningStatusPill)).width;
+    expect(pillWidth, lessThanOrEqualTo(360));
+  });
+
+  testWidgets('tanpa dotColor: titik tetap mint bawaan', (tester) async {
+    await _pumpPill(tester, width: 360, label: idLabel);
+    expect(tester.takeException(), isNull);
+    final dot = tester.widget<PulseDot>(find.byType(PulseDot));
+    expect(dot.color, const Color(0xFFA7F3D0));
   });
 }

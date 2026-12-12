@@ -57,7 +57,17 @@ class _PulseDotState extends State<PulseDot>
 }
 
 /// Pil status Lightning di kartu saldo ("⚡ Lightning aktif — siap
-/// terima instan" / "Menghubungkan Lightning…").
+/// terima instan" / "Menghubungkan Lightning…" / "LSP belum
+/// terhubung").
+///
+/// Tiga keadaan: node belum jalan → "Menghubungkan…"; node jalan
+/// tapi peer LSP belum terkoneksi → label putus + titik kuning
+/// (amber); node jalan dan peer LSP terkoneksi → label aktif +
+/// titik mint. Titik kuning penting: tanpa itu aplikasi terlihat
+/// "siap terima instan" padahal JIT tidak bisa jalan karena
+/// koneksi P2P ke LSP putus (insiden terima 1000 nusan, 10 Des
+/// 2026: aplikasi penerima terbuka, pil hijau, pembayaran
+/// menggantung).
 ///
 /// Aman di semua ukuran layar dan skala teks: isi pil dibungkus
 /// FittedBox scaleDown, jadi bila teksnya lebih lebar dari ruang
@@ -70,10 +80,15 @@ class LightningStatusPill extends StatelessWidget {
   final bool active;
   final String label;
 
+  /// Warna titik status; null = mint bawaan (aktif). Kuning dipakai
+  /// keadaan "LSP belum terhubung".
+  final Color? dotColor;
+
   const LightningStatusPill({
     super.key,
     required this.active,
     required this.label,
+    this.dotColor,
   });
 
   @override
@@ -90,7 +105,9 @@ class LightningStatusPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PulseDot(active: active),
+            PulseDot(
+                active: active,
+                color: dotColor ?? const Color(0xFFA7F3D0)),
             const SizedBox(width: 7),
             Text(
               label,

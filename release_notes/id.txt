@@ -1,6 +1,6 @@
-ELNUX mainnet — dompet on-chain, Terima, dan cadangan:
-- Dompet on-chain: deposit masuk sudah bisa dipakai sejak 1 konfirmasi; petunjuk gaya NusaCore menyarankan 6 konfirmasi
-- Terima: tampilkan 'Bisa diterima' + peringatan bila nominal melebihi ruang terima; ruang terima per channel tampil di Kelola Channel
-- Kirim & Kelola Channel: baris Dicadangkan + dialog cadangan; Bagikan Log punya pilihan Disensor (bawaan) / Lengkap + penjaga invoice-sendiri
-- Konteks offline jembatan menuntut tautan hidup + label Mode Offline di layar Terima
+ELNUX mainnet (uji) — masa berlaku invoice, FCM, keamanan channel:
+- Terima: pilihan masa berlaku invoice 1 jam / 26 jam / 2 hari (invoice buyer NuxP2P minimal 26 jam)
+- Status koneksi LSP di pil Beranda: kuning saat peer LSP putus
+- FCM: registrasi push-token ke mesin sewa (notifikasi pembayaran menunggu)
+- Pencegahan kehilangan channel: peringatan restore nominal persis, layar keamanan dana, alur pindah HP yang aman, edukasi channel besar pertama
 - Ikon launcher tetap hijau khas mainnet
