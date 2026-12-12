@@ -5461,6 +5461,300 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dibuka'**
   String get channelOpenedLabel;
+
+  /// No description provided for @restoreConfirmBodyAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Saldo channel kamu saat ini {amount}. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.'**
+  String restoreConfirmBodyAmount(String amount);
+
+  /// No description provided for @restoreConfirmCheckAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya paham saldo channel sebesar {amount} tidak kembali dari frasa'**
+  String restoreConfirmCheckAmount(String amount);
+
+  /// No description provided for @restoreConfirmCheckGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya paham saldo channel di dompet ini tidak kembali dari frasa'**
+  String get restoreConfirmCheckGeneric;
+
+  /// No description provided for @securityTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan Dana'**
+  String get securityTitle;
+
+  /// No description provided for @securitySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa yang dilindungi frasa, apa yang hanya di HP ini'**
+  String get securitySubtitle;
+
+  /// No description provided for @securityProtectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlindungi frasa'**
+  String get securityProtectedTitle;
+
+  /// No description provided for @securityProtectedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.'**
+  String get securityProtectedBody;
+
+  /// No description provided for @securityPhoneOnlyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya di HP ini'**
+  String get securityPhoneOnlyTitle;
+
+  /// No description provided for @securityPhoneOnlyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.'**
+  String get securityPhoneOnlyBody;
+
+  /// No description provided for @securityTimelockTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu jeda pengaman'**
+  String get securityTimelockTitle;
+
+  /// No description provided for @securityTimelockBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Dana channel tertutup yang masih terkunci sampai sekitar blok {height}. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.'**
+  String securityTimelockBody(int height);
+
+  /// No description provided for @securityTimelockBodyNoHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Dana channel tertutup yang masih terkunci jeda pengaman. Sesudah jeda berakhir dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.'**
+  String get securityTimelockBodyNoHeight;
+
+  /// No description provided for @securityLegacyProtectedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet ini tidak punya frasa backup, jadi tidak ada dana yang terlindungi frasa. Semua saldo di bawah hanya hidup di HP ini.'**
+  String get securityLegacyProtectedBody;
+
+  /// No description provided for @securityLegacyAdvice.
+  ///
+  /// In id, this message translates to:
+  /// **'Supaya dana aman: tutup semua channel, lalu buat dompet baru berfrasa dari Profil sesudah dompet ini kosong — atau kirim dana on-chain ke dompet berfrasa milikmu.'**
+  String get securityLegacyAdvice;
+
+  /// No description provided for @securityOnchainLine.
+  ///
+  /// In id, this message translates to:
+  /// **'On-chain: {amount}'**
+  String securityOnchainLine(String amount);
+
+  /// No description provided for @securityChannelLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel: {amount}'**
+  String securityChannelLine(String amount);
+
+  /// No description provided for @securityNodeDown.
+  ///
+  /// In id, this message translates to:
+  /// **'Node belum jalan, jadi angka keamanan belum bisa dibaca. Tunggu node menyala lalu coba lagi.'**
+  String get securityNodeDown;
+
+  /// No description provided for @securityLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Angka keamanan gagal dibaca. Coba lagi.'**
+  String get securityLoadFailed;
+
+  /// No description provided for @safetyRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get safetyRetry;
+
+  /// No description provided for @securityViewPhrase.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Frasa Backup'**
+  String get securityViewPhrase;
+
+  /// No description provided for @movePhoneTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindah HP dengan Aman'**
+  String get movePhoneTitle;
+
+  /// No description provided for @movePhoneSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup channel dulu, baru hapus atau ganti HP'**
+  String get movePhoneSubtitle;
+
+  /// No description provided for @movePhoneIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti langkah ini berurutan. Jangan hapus aplikasi dan jangan ganti HP sebelum langkah terakhir selesai.'**
+  String get movePhoneIntro;
+
+  /// No description provided for @moveReminderTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindah HP belum selesai'**
+  String get moveReminderTitle;
+
+  /// No description provided for @moveReminderBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Jangan hapus aplikasi dulu. Ketuk untuk melihat langkah yang masih menunggu.'**
+  String get moveReminderBody;
+
+  /// No description provided for @moveStepCloseTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup semua channel'**
+  String get moveStepCloseTitle;
+
+  /// No description provided for @moveStepCloseBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi.'**
+  String get moveStepCloseBody;
+
+  /// No description provided for @moveStepCloseDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada channel terbuka.'**
+  String get moveStepCloseDone;
+
+  /// No description provided for @moveCloseAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup Semua Channel'**
+  String get moveCloseAll;
+
+  /// No description provided for @moveCloseAllConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup semua channel?'**
+  String get moveCloseAllConfirmTitle;
+
+  /// No description provided for @moveCloseAllConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebanyak {count} channel dengan total saldo {amount} akan ditutup bersama lawannya. Saldo kembali ke dompet on-chain sesudah transaksi penutup terkonfirmasi, dikurangi biaya jaringan penutupan.'**
+  String moveCloseAllConfirmBody(int count, String amount);
+
+  /// No description provided for @moveCloseFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel belum bisa ditutup bersama saat ini. Periksa koneksi lalu coba lagi. Bila lawan tetap tidak terjangkau, pilihan tutup paksa ada di Kelola Channel dengan penjelasan akibatnya.'**
+  String get moveCloseFailed;
+
+  /// No description provided for @moveStepWaitTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tunggu dana masuk on-chain'**
+  String get moveStepWaitTitle;
+
+  /// No description provided for @moveStepWaitBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel yang sedang ditutup dan dana jeda pengaman harus selesai dulu sebelum aman pindah HP.'**
+  String get moveStepWaitBody;
+
+  /// No description provided for @moveStepWaitScheduledNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal. Dana tidak hilang selama aplikasi tidak dihapus.'**
+  String get moveStepWaitScheduledNote;
+
+  /// No description provided for @moveStepWaitDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua dana sudah di dompet on-chain.'**
+  String get moveStepWaitDone;
+
+  /// No description provided for @moveTimelockLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih terkunci jeda pengaman: {amount} (sekitar blok {height})'**
+  String moveTimelockLine(String amount, int height);
+
+  /// No description provided for @moveTimelockLineNoHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih terkunci jeda pengaman: {amount}'**
+  String moveTimelockLineNoHeight(String amount);
+
+  /// No description provided for @moveStepPhraseTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pastikan frasa tercadangkan'**
+  String get moveStepPhraseTitle;
+
+  /// No description provided for @moveStepPhraseBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat frasa backup dan pastikan salinannya tersimpan aman di luar HP ini. Frasa inilah yang memulihkan dompet on-chain di HP baru.'**
+  String get moveStepPhraseBody;
+
+  /// No description provided for @moveStepPhraseButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat & Verifikasi Frasa'**
+  String get moveStepPhraseButton;
+
+  /// No description provided for @moveStepPhraseDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Frasa sudah diverifikasi di HP ini.'**
+  String get moveStepPhraseDone;
+
+  /// No description provided for @moveLegacyPhraseBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet ini tidak punya frasa, jadi langkah ini tidak bisa selesai di dompet ini. Tutup semua channel, kosongkan dompet, lalu buat dompet baru berfrasa dari Profil sebelum pindah HP.'**
+  String get moveLegacyPhraseBody;
+
+  /// No description provided for @moveStepDoneTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aman untuk pindah HP'**
+  String get moveStepDoneTitle;
+
+  /// No description provided for @moveStepDoneBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Aman — sekarang silakan pasang ELNUX di HP baru dan pulihkan frasa. Dana on-chain kamu akan muncul di sana sesudah sinkron.'**
+  String get moveStepDoneBody;
+
+  /// No description provided for @moveStepDonePending.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai bila semua langkah di atas beres.'**
+  String get moveStepDonePending;
+
+  /// No description provided for @bigChannelTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel kamu sudah besar'**
+  String get bigChannelTitle;
+
+  /// No description provided for @bigChannelBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel kamu sekarang {amount}. Satu hal penting supaya dana ini tetap aman:\n\n• Frasa backup melindungi saldo on-chain.\n• Saldo channel hanya aman selama aplikasi ini tidak dihapus. Ganti HP atau hapus aplikasi tanpa menutup channel dulu bisa membuat saldo channel tidak kembali dari frasa.\n• Mau pindah HP? Pakai tombol Pindah HP dengan Aman di Profil.\n• Sudah terlanjur menghapus aplikasi? Hubungi Admin KMKS — saldo channel masih bisa diusahakan kembali. Jangan kirim frasa ke siapa pun.'**
+  String bigChannelBody(String amount);
+
+  /// No description provided for @bigChannelUnderstand.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get bigChannelUnderstand;
 }
 
 class _AppLocalizationsDelegate

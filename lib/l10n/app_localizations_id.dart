@@ -3072,4 +3072,187 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get channelOpenedLabel => 'Dibuka';
+
+  @override
+  String restoreConfirmBodyAmount(String amount) {
+    return 'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Saldo channel kamu saat ini $amount. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.';
+  }
+
+  @override
+  String restoreConfirmCheckAmount(String amount) {
+    return 'Saya paham saldo channel sebesar $amount tidak kembali dari frasa';
+  }
+
+  @override
+  String get restoreConfirmCheckGeneric =>
+      'Saya paham saldo channel di dompet ini tidak kembali dari frasa';
+
+  @override
+  String get securityTitle => 'Keamanan Dana';
+
+  @override
+  String get securitySubtitle =>
+      'Apa yang dilindungi frasa, apa yang hanya di HP ini';
+
+  @override
+  String get securityProtectedTitle => 'Terlindungi frasa';
+
+  @override
+  String get securityProtectedBody =>
+      'Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.';
+
+  @override
+  String get securityPhoneOnlyTitle => 'Hanya di HP ini';
+
+  @override
+  String get securityPhoneOnlyBody =>
+      'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.';
+
+  @override
+  String get securityTimelockTitle => 'Menunggu jeda pengaman';
+
+  @override
+  String securityTimelockBody(int height) {
+    return 'Dana channel tertutup yang masih terkunci sampai sekitar blok $height. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.';
+  }
+
+  @override
+  String get securityTimelockBodyNoHeight =>
+      'Dana channel tertutup yang masih terkunci jeda pengaman. Sesudah jeda berakhir dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.';
+
+  @override
+  String get securityLegacyProtectedBody =>
+      'Dompet ini tidak punya frasa backup, jadi tidak ada dana yang terlindungi frasa. Semua saldo di bawah hanya hidup di HP ini.';
+
+  @override
+  String get securityLegacyAdvice =>
+      'Supaya dana aman: tutup semua channel, lalu buat dompet baru berfrasa dari Profil sesudah dompet ini kosong — atau kirim dana on-chain ke dompet berfrasa milikmu.';
+
+  @override
+  String securityOnchainLine(String amount) {
+    return 'On-chain: $amount';
+  }
+
+  @override
+  String securityChannelLine(String amount) {
+    return 'Channel: $amount';
+  }
+
+  @override
+  String get securityNodeDown =>
+      'Node belum jalan, jadi angka keamanan belum bisa dibaca. Tunggu node menyala lalu coba lagi.';
+
+  @override
+  String get securityLoadFailed => 'Angka keamanan gagal dibaca. Coba lagi.';
+
+  @override
+  String get safetyRetry => 'Coba Lagi';
+
+  @override
+  String get securityViewPhrase => 'Lihat Frasa Backup';
+
+  @override
+  String get movePhoneTitle => 'Pindah HP dengan Aman';
+
+  @override
+  String get movePhoneSubtitle =>
+      'Tutup channel dulu, baru hapus atau ganti HP';
+
+  @override
+  String get movePhoneIntro =>
+      'Ikuti langkah ini berurutan. Jangan hapus aplikasi dan jangan ganti HP sebelum langkah terakhir selesai.';
+
+  @override
+  String get moveReminderTitle => 'Pindah HP belum selesai';
+
+  @override
+  String get moveReminderBody =>
+      'Jangan hapus aplikasi dulu. Ketuk untuk melihat langkah yang masih menunggu.';
+
+  @override
+  String get moveStepCloseTitle => 'Tutup semua channel';
+
+  @override
+  String get moveStepCloseBody =>
+      'Saldo channel kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi.';
+
+  @override
+  String get moveStepCloseDone => 'Tidak ada channel terbuka.';
+
+  @override
+  String get moveCloseAll => 'Tutup Semua Channel';
+
+  @override
+  String get moveCloseAllConfirmTitle => 'Tutup semua channel?';
+
+  @override
+  String moveCloseAllConfirmBody(int count, String amount) {
+    return 'Sebanyak $count channel dengan total saldo $amount akan ditutup bersama lawannya. Saldo kembali ke dompet on-chain sesudah transaksi penutup terkonfirmasi, dikurangi biaya jaringan penutupan.';
+  }
+
+  @override
+  String get moveCloseFailed =>
+      'Channel belum bisa ditutup bersama saat ini. Periksa koneksi lalu coba lagi. Bila lawan tetap tidak terjangkau, pilihan tutup paksa ada di Kelola Channel dengan penjelasan akibatnya.';
+
+  @override
+  String get moveStepWaitTitle => 'Tunggu dana masuk on-chain';
+
+  @override
+  String get moveStepWaitBody =>
+      'Channel yang sedang ditutup dan dana jeda pengaman harus selesai dulu sebelum aman pindah HP.';
+
+  @override
+  String get moveStepWaitScheduledNote =>
+      'Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal. Dana tidak hilang selama aplikasi tidak dihapus.';
+
+  @override
+  String get moveStepWaitDone => 'Semua dana sudah di dompet on-chain.';
+
+  @override
+  String moveTimelockLine(String amount, int height) {
+    return 'Masih terkunci jeda pengaman: $amount (sekitar blok $height)';
+  }
+
+  @override
+  String moveTimelockLineNoHeight(String amount) {
+    return 'Masih terkunci jeda pengaman: $amount';
+  }
+
+  @override
+  String get moveStepPhraseTitle => 'Pastikan frasa tercadangkan';
+
+  @override
+  String get moveStepPhraseBody =>
+      'Lihat frasa backup dan pastikan salinannya tersimpan aman di luar HP ini. Frasa inilah yang memulihkan dompet on-chain di HP baru.';
+
+  @override
+  String get moveStepPhraseButton => 'Lihat & Verifikasi Frasa';
+
+  @override
+  String get moveStepPhraseDone => 'Frasa sudah diverifikasi di HP ini.';
+
+  @override
+  String get moveLegacyPhraseBody =>
+      'Dompet ini tidak punya frasa, jadi langkah ini tidak bisa selesai di dompet ini. Tutup semua channel, kosongkan dompet, lalu buat dompet baru berfrasa dari Profil sebelum pindah HP.';
+
+  @override
+  String get moveStepDoneTitle => 'Aman untuk pindah HP';
+
+  @override
+  String get moveStepDoneBody =>
+      'Aman — sekarang silakan pasang ELNUX di HP baru dan pulihkan frasa. Dana on-chain kamu akan muncul di sana sesudah sinkron.';
+
+  @override
+  String get moveStepDonePending => 'Selesai bila semua langkah di atas beres.';
+
+  @override
+  String get bigChannelTitle => 'Saldo channel kamu sudah besar';
+
+  @override
+  String bigChannelBody(String amount) {
+    return 'Saldo channel kamu sekarang $amount. Satu hal penting supaya dana ini tetap aman:\n\n• Frasa backup melindungi saldo on-chain.\n• Saldo channel hanya aman selama aplikasi ini tidak dihapus. Ganti HP atau hapus aplikasi tanpa menutup channel dulu bisa membuat saldo channel tidak kembali dari frasa.\n• Mau pindah HP? Pakai tombol Pindah HP dengan Aman di Profil.\n• Sudah terlanjur menghapus aplikasi? Hubungi Admin KMKS — saldo channel masih bisa diusahakan kembali. Jangan kirim frasa ke siapa pun.';
+  }
+
+  @override
+  String get bigChannelUnderstand => 'Mengerti';
 }

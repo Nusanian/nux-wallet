@@ -1652,5 +1652,120 @@
   "privacyLoadFailed": "The privacy policy failed to load. Check your internet connection and try again.",
   "privacyRetry": "Reload",
   "privacySkipForNow": "Skip for now",
-  "channelOpenedLabel": "Opened"
+  "channelOpenedLabel": "Opened",
+  "restoreConfirmBodyAmount": "The active wallet will be PERMANENTLY DELETED with all its data. Your channel balance is currently {amount}. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.",
+  "@restoreConfirmBodyAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckAmount": "I understand the channel balance of {amount} does not come back from the phrase",
+  "@restoreConfirmCheckAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckGeneric": "I understand the channel balance in this wallet does not come back from the phrase",
+  "securityTitle": "Funds Safety",
+  "securitySubtitle": "What the phrase protects, what lives only on this phone",
+  "securityProtectedTitle": "Protected by your phrase",
+  "securityProtectedBody": "On-chain balance. If the app is deleted or the phone is lost, these funds come back with your backup phrase alone.",
+  "securityPhoneOnlyTitle": "Only on this phone",
+  "securityPhoneOnlyBody": "Lightning channel balance. The phrase does not bring it back — these funds are safe only while this app is not deleted and you do not switch phones without closing channels first.",
+  "securityTimelockTitle": "Waiting out the safety delay",
+  "securityTimelockBody": "Closed-channel funds still locked until around block {height}. After that they land in the on-chain wallet and are protected by the phrase. Do not delete the app before these funds land.",
+  "@securityTimelockBody": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "securityTimelockBodyNoHeight": "Closed-channel funds still locked in the safety delay. Once the delay ends they land in the on-chain wallet and are protected by the phrase. Do not delete the app before these funds land.",
+  "securityLegacyProtectedBody": "This wallet has no backup phrase, so no funds are protected by a phrase. Every balance below lives only on this phone.",
+  "securityLegacyAdvice": "To keep funds safe: close every channel, then create a new phrase wallet from Profile once this wallet is empty — or send the on-chain funds to a phrase wallet you own.",
+  "securityOnchainLine": "On-chain: {amount}",
+  "@securityOnchainLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityChannelLine": "Channels: {amount}",
+  "@securityChannelLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityNodeDown": "The node is not running yet, so the safety amounts cannot be read. Wait for the node to start, then try again.",
+  "securityLoadFailed": "Could not read the safety amounts. Try again.",
+  "safetyRetry": "Try Again",
+  "securityViewPhrase": "View Backup Phrase",
+  "movePhoneTitle": "Move to a New Phone Safely",
+  "movePhoneSubtitle": "Close channels first, then delete or switch phones",
+  "movePhoneIntro": "Follow these steps in order. Do not delete the app or switch phones before the last step is done.",
+  "moveReminderTitle": "Phone move not finished",
+  "moveReminderBody": "Do not delete the app yet. Tap to see which steps are still waiting.",
+  "moveStepCloseTitle": "Close every channel",
+  "moveStepCloseBody": "Channel balances return to your on-chain wallet once the closing transaction confirms.",
+  "moveStepCloseDone": "No open channels.",
+  "moveCloseAll": "Close All Channels",
+  "moveCloseAllConfirmTitle": "Close all channels?",
+  "moveCloseAllConfirmBody": "{count} channels with a total balance of {amount} will be closed together with their peers. Balances return to the on-chain wallet once the closing transactions confirm, minus the network closing fees.",
+  "@moveCloseAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCloseFailed": "The channel could not be closed together right now. Check your connection and try again. If the peer stays unreachable, the force-close option is in Manage Channels with an explanation of its consequences.",
+  "moveStepWaitTitle": "Wait for funds to land on-chain",
+  "moveStepWaitBody": "Channels being closed and safety-delay funds must finish first before it is safe to switch phones.",
+  "moveStepWaitScheduledNote": "On this network blocks are mined on a schedule, so the wait can take days — that is normal. Funds are not lost as long as the app is not deleted.",
+  "moveStepWaitDone": "All funds are in the on-chain wallet.",
+  "moveTimelockLine": "Still locked in the safety delay: {amount} (around block {height})",
+  "@moveTimelockLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveTimelockLineNoHeight": "Still locked in the safety delay: {amount}",
+  "@moveTimelockLineNoHeight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveStepPhraseTitle": "Make sure your phrase is backed up",
+  "moveStepPhraseBody": "View the backup phrase and make sure a copy is stored safely outside this phone. This phrase is what restores the on-chain wallet on the new phone.",
+  "moveStepPhraseButton": "View & Verify Phrase",
+  "moveStepPhraseDone": "Phrase verified on this phone.",
+  "moveLegacyPhraseBody": "This wallet has no phrase, so this step cannot be completed in this wallet. Close every channel, empty the wallet, then create a new phrase wallet from Profile before switching phones.",
+  "moveStepDoneTitle": "Safe to switch phones",
+  "moveStepDoneBody": "Safe — now install ELNUX on the new phone and restore your phrase. Your on-chain funds will appear there after syncing.",
+  "moveStepDonePending": "Done when every step above is complete.",
+  "bigChannelTitle": "Your channel balance is now large",
+  "bigChannelBody": "Your channel balance is now {amount}. One important thing to keep these funds safe:\n\n• The backup phrase protects the on-chain balance.\n• The channel balance is safe only while this app is not deleted. Switching phones or deleting the app without closing channels first can keep the channel balance from coming back from the phrase.\n• Moving to a new phone? Use the Move to a New Phone Safely button in Profile.\n• Already deleted the app? Contact Admin KMKS — the channel balance may still be recoverable. Never send your phrase to anyone.",
+  "@bigChannelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bigChannelUnderstand": "Got it"
 }

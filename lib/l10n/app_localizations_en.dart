@@ -3067,4 +3067,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelOpenedLabel => 'Opened';
+
+  @override
+  String restoreConfirmBodyAmount(String amount) {
+    return 'The active wallet will be PERMANENTLY DELETED with all its data. Your channel balance is currently $amount. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.';
+  }
+
+  @override
+  String restoreConfirmCheckAmount(String amount) {
+    return 'I understand the channel balance of $amount does not come back from the phrase';
+  }
+
+  @override
+  String get restoreConfirmCheckGeneric =>
+      'I understand the channel balance in this wallet does not come back from the phrase';
+
+  @override
+  String get securityTitle => 'Funds Safety';
+
+  @override
+  String get securitySubtitle =>
+      'What the phrase protects, what lives only on this phone';
+
+  @override
+  String get securityProtectedTitle => 'Protected by your phrase';
+
+  @override
+  String get securityProtectedBody =>
+      'On-chain balance. If the app is deleted or the phone is lost, these funds come back with your backup phrase alone.';
+
+  @override
+  String get securityPhoneOnlyTitle => 'Only on this phone';
+
+  @override
+  String get securityPhoneOnlyBody =>
+      'Lightning channel balance. The phrase does not bring it back — these funds are safe only while this app is not deleted and you do not switch phones without closing channels first.';
+
+  @override
+  String get securityTimelockTitle => 'Waiting out the safety delay';
+
+  @override
+  String securityTimelockBody(int height) {
+    return 'Closed-channel funds still locked until around block $height. After that they land in the on-chain wallet and are protected by the phrase. Do not delete the app before these funds land.';
+  }
+
+  @override
+  String get securityTimelockBodyNoHeight =>
+      'Closed-channel funds still locked in the safety delay. Once the delay ends they land in the on-chain wallet and are protected by the phrase. Do not delete the app before these funds land.';
+
+  @override
+  String get securityLegacyProtectedBody =>
+      'This wallet has no backup phrase, so no funds are protected by a phrase. Every balance below lives only on this phone.';
+
+  @override
+  String get securityLegacyAdvice =>
+      'To keep funds safe: close every channel, then create a new phrase wallet from Profile once this wallet is empty — or send the on-chain funds to a phrase wallet you own.';
+
+  @override
+  String securityOnchainLine(String amount) {
+    return 'On-chain: $amount';
+  }
+
+  @override
+  String securityChannelLine(String amount) {
+    return 'Channels: $amount';
+  }
+
+  @override
+  String get securityNodeDown =>
+      'The node is not running yet, so the safety amounts cannot be read. Wait for the node to start, then try again.';
+
+  @override
+  String get securityLoadFailed =>
+      'Could not read the safety amounts. Try again.';
+
+  @override
+  String get safetyRetry => 'Try Again';
+
+  @override
+  String get securityViewPhrase => 'View Backup Phrase';
+
+  @override
+  String get movePhoneTitle => 'Move to a New Phone Safely';
+
+  @override
+  String get movePhoneSubtitle =>
+      'Close channels first, then delete or switch phones';
+
+  @override
+  String get movePhoneIntro =>
+      'Follow these steps in order. Do not delete the app or switch phones before the last step is done.';
+
+  @override
+  String get moveReminderTitle => 'Phone move not finished';
+
+  @override
+  String get moveReminderBody =>
+      'Do not delete the app yet. Tap to see which steps are still waiting.';
+
+  @override
+  String get moveStepCloseTitle => 'Close every channel';
+
+  @override
+  String get moveStepCloseBody =>
+      'Channel balances return to your on-chain wallet once the closing transaction confirms.';
+
+  @override
+  String get moveStepCloseDone => 'No open channels.';
+
+  @override
+  String get moveCloseAll => 'Close All Channels';
+
+  @override
+  String get moveCloseAllConfirmTitle => 'Close all channels?';
+
+  @override
+  String moveCloseAllConfirmBody(int count, String amount) {
+    return '$count channels with a total balance of $amount will be closed together with their peers. Balances return to the on-chain wallet once the closing transactions confirm, minus the network closing fees.';
+  }
+
+  @override
+  String get moveCloseFailed =>
+      'The channel could not be closed together right now. Check your connection and try again. If the peer stays unreachable, the force-close option is in Manage Channels with an explanation of its consequences.';
+
+  @override
+  String get moveStepWaitTitle => 'Wait for funds to land on-chain';
+
+  @override
+  String get moveStepWaitBody =>
+      'Channels being closed and safety-delay funds must finish first before it is safe to switch phones.';
+
+  @override
+  String get moveStepWaitScheduledNote =>
+      'On this network blocks are mined on a schedule, so the wait can take days — that is normal. Funds are not lost as long as the app is not deleted.';
+
+  @override
+  String get moveStepWaitDone => 'All funds are in the on-chain wallet.';
+
+  @override
+  String moveTimelockLine(String amount, int height) {
+    return 'Still locked in the safety delay: $amount (around block $height)';
+  }
+
+  @override
+  String moveTimelockLineNoHeight(String amount) {
+    return 'Still locked in the safety delay: $amount';
+  }
+
+  @override
+  String get moveStepPhraseTitle => 'Make sure your phrase is backed up';
+
+  @override
+  String get moveStepPhraseBody =>
+      'View the backup phrase and make sure a copy is stored safely outside this phone. This phrase is what restores the on-chain wallet on the new phone.';
+
+  @override
+  String get moveStepPhraseButton => 'View & Verify Phrase';
+
+  @override
+  String get moveStepPhraseDone => 'Phrase verified on this phone.';
+
+  @override
+  String get moveLegacyPhraseBody =>
+      'This wallet has no phrase, so this step cannot be completed in this wallet. Close every channel, empty the wallet, then create a new phrase wallet from Profile before switching phones.';
+
+  @override
+  String get moveStepDoneTitle => 'Safe to switch phones';
+
+  @override
+  String get moveStepDoneBody =>
+      'Safe — now install ELNUX on the new phone and restore your phrase. Your on-chain funds will appear there after syncing.';
+
+  @override
+  String get moveStepDonePending => 'Done when every step above is complete.';
+
+  @override
+  String get bigChannelTitle => 'Your channel balance is now large';
+
+  @override
+  String bigChannelBody(String amount) {
+    return 'Your channel balance is now $amount. One important thing to keep these funds safe:\n\n• The backup phrase protects the on-chain balance.\n• The channel balance is safe only while this app is not deleted. Switching phones or deleting the app without closing channels first can keep the channel balance from coming back from the phrase.\n• Moving to a new phone? Use the Move to a New Phone Safely button in Profile.\n• Already deleted the app? Contact Admin KMKS — the channel balance may still be recoverable. Never send your phrase to anyone.';
+  }
+
+  @override
+  String get bigChannelUnderstand => 'Got it';
 }

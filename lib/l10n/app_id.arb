@@ -1652,5 +1652,123 @@
   "privacyLoadFailed": "Kebijakan privasi gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.",
   "privacyRetry": "Muat ulang",
   "privacySkipForNow": "Lewati untuk sekarang",
-  "channelOpenedLabel": "Dibuka"
+  "channelOpenedLabel": "Dibuka",
+  "restoreConfirmBodyAmount": "Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Saldo channel kamu saat ini {amount}. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.",
+  "@restoreConfirmBodyAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckAmount": "Saya paham saldo channel sebesar {amount} tidak kembali dari frasa",
+  "@restoreConfirmCheckAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckGeneric": "Saya paham saldo channel di dompet ini tidak kembali dari frasa",
+  "securityTitle": "Keamanan Dana",
+  "securitySubtitle": "Apa yang dilindungi frasa, apa yang hanya di HP ini",
+  "securityProtectedTitle": "Terlindungi frasa",
+  "securityProtectedBody": "Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.",
+  "securityPhoneOnlyTitle": "Hanya di HP ini",
+  "securityPhoneOnlyBody": "Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.",
+  "securityTimelockTitle": "Menunggu jeda pengaman",
+  "securityTimelockBody": "Dana channel tertutup yang masih terkunci sampai sekitar blok {height}. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
+  "@securityTimelockBody": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "securityTimelockBodyNoHeight": "Dana channel tertutup yang masih terkunci jeda pengaman. Sesudah jeda berakhir dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
+  "securityLegacyProtectedBody": "Dompet ini tidak punya frasa backup, jadi tidak ada dana yang terlindungi frasa. Semua saldo di bawah hanya hidup di HP ini.",
+  "securityLegacyAdvice": "Supaya dana aman: tutup semua channel, lalu buat dompet baru berfrasa dari Profil sesudah dompet ini kosong — atau kirim dana on-chain ke dompet berfrasa milikmu.",
+  "securityOnchainLine": "On-chain: {amount}",
+  "@securityOnchainLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityChannelLine": "Channel: {amount}",
+  "@securityChannelLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityNodeDown": "Node belum jalan, jadi angka keamanan belum bisa dibaca. Tunggu node menyala lalu coba lagi.",
+  "securityLoadFailed": "Angka keamanan gagal dibaca. Coba lagi.",
+  "safetyRetry": "Coba Lagi",
+  "securityViewPhrase": "Lihat Frasa Backup",
+  "movePhoneTitle": "Pindah HP dengan Aman",
+  "movePhoneSubtitle": "Tutup channel dulu, baru hapus atau ganti HP",
+  "movePhoneIntro": "Ikuti langkah ini berurutan. Jangan hapus aplikasi dan jangan ganti HP sebelum langkah terakhir selesai.",
+  "moveReminderTitle": "Pindah HP belum selesai",
+  "moveReminderBody": "Jangan hapus aplikasi dulu. Ketuk untuk melihat langkah yang masih menunggu.",
+  "moveStepCloseTitle": "Tutup semua channel",
+  "moveStepCloseBody": "Saldo channel kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi.",
+  "moveStepCloseDone": "Tidak ada channel terbuka.",
+  "moveCloseAll": "Tutup Semua Channel",
+  "moveCloseAllConfirmTitle": "Tutup semua channel?",
+  "moveCloseAllConfirmBody": "Sebanyak {count} channel dengan total saldo {amount} akan ditutup bersama lawannya. Saldo kembali ke dompet on-chain sesudah transaksi penutup terkonfirmasi, dikurangi biaya jaringan penutupan.",
+  "@moveCloseAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCloseFailed": "Channel belum bisa ditutup bersama saat ini. Periksa koneksi lalu coba lagi. Bila lawan tetap tidak terjangkau, pilihan tutup paksa ada di Kelola Channel dengan penjelasan akibatnya.",
+  "moveStepWaitTitle": "Tunggu dana masuk on-chain",
+  "moveStepWaitBody": "Channel yang sedang ditutup dan dana jeda pengaman harus selesai dulu sebelum aman pindah HP.",
+  "moveStepWaitScheduledNote": "Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal. Dana tidak hilang selama aplikasi tidak dihapus.",
+  "moveStepWaitDone": "Semua dana sudah di dompet on-chain.",
+  "moveTimelockLine": "Masih terkunci jeda pengaman: {amount} (sekitar blok {height})",
+  "@moveTimelockLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "moveTimelockLineNoHeight": "Masih terkunci jeda pengaman: {amount}",
+  "@moveTimelockLineNoHeight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveStepPhraseTitle": "Pastikan frasa tercadangkan",
+  "moveStepPhraseBody": "Lihat frasa backup dan pastikan salinannya tersimpan aman di luar HP ini. Frasa inilah yang memulihkan dompet on-chain di HP baru.",
+  "moveStepPhraseButton": "Lihat & Verifikasi Frasa",
+  "moveStepPhraseDone": "Frasa sudah diverifikasi di HP ini.",
+  "moveLegacyPhraseBody": "Dompet ini tidak punya frasa, jadi langkah ini tidak bisa selesai di dompet ini. Tutup semua channel, kosongkan dompet, lalu buat dompet baru berfrasa dari Profil sebelum pindah HP.",
+  "moveStepDoneTitle": "Aman untuk pindah HP",
+  "moveStepDoneBody": "Aman — sekarang silakan pasang ELNUX di HP baru dan pulihkan frasa. Dana on-chain kamu akan muncul di sana sesudah sinkron.",
+  "moveStepDonePending": "Selesai bila semua langkah di atas beres.",
+  "bigChannelTitle": "Saldo channel kamu sudah besar",
+  "bigChannelBody": "Saldo channel kamu sekarang {amount}. Satu hal penting supaya dana ini tetap aman:\n\n• Frasa backup melindungi saldo on-chain.\n• Saldo channel hanya aman selama aplikasi ini tidak dihapus. Ganti HP atau hapus aplikasi tanpa menutup channel dulu bisa membuat saldo channel tidak kembali dari frasa.\n• Mau pindah HP? Pakai tombol Pindah HP dengan Aman di Profil.\n• Sudah terlanjur menghapus aplikasi? Hubungi Admin KMKS — saldo channel masih bisa diusahakan kembali. Jangan kirim frasa ke siapa pun.",
+  "@bigChannelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bigChannelUnderstand": "Mengerti"
 }
