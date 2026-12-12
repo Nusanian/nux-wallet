@@ -12,7 +12,9 @@ const _phrase =
 
 const _genericBody =
     'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. '
-    'Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah '
+    'Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus '
+    'dompet ini beserta channel-nya. Lanjutkan HANYA bila dompet aktif '
+    'masih kosong, atau frasanya sudah '
     'dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning '
     'tidak ikut pulih.';
 
@@ -83,7 +85,9 @@ void main() {
     expect(
       find.text(
         'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh '
-        'datanya. Saldo channel kamu saat ini 175.000.000.000 nusan. '
+        'datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — '
+        'menghapus dompet ini beserta channel-nya. Saldo channel kamu saat '
+        'ini 175.000.000.000 nusan. '
         'Frasa TIDAK mengembalikannya dari dompet ini — channel dan '
         'saldonya tidak ikut pulih.',
       ),

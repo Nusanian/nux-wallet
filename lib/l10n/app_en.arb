@@ -482,7 +482,7 @@
   "restoreInvalidWords": "Invalid phrase — check the spelling and word order.",
   "restoreButton": "Restore Wallet",
   "restoreConfirmTitle": "Restore this wallet?",
-  "restoreConfirmBody": "The active wallet will be PERMANENTLY DELETED with all its data. Continue ONLY if the active wallet is still empty, or its phrase is already backed up. A phrase restores the wallet — Lightning channel states are not restored.",
+  "restoreConfirmBody": "The active wallet will be PERMANENTLY DELETED with all its data. Restoring any phrase — including another wallet's phrase — deletes this wallet and its channels. Continue ONLY if the active wallet is still empty, or its phrase is already backed up. A phrase restores the wallet — Lightning channel states are not restored.",
   "restoreConfirmAction": "Delete & Restore",
   "restoreWorking": "Restoring wallet…",
   "restoreSuccess": "Wallet restored successfully",
@@ -1653,7 +1653,7 @@
   "privacyRetry": "Reload",
   "privacySkipForNow": "Skip for now",
   "channelOpenedLabel": "Opened",
-  "restoreConfirmBodyAmount": "The active wallet will be PERMANENTLY DELETED with all its data. Your channel balance is currently {amount}. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.",
+  "restoreConfirmBodyAmount": "The active wallet will be PERMANENTLY DELETED with all its data. Restoring any phrase — including another wallet's phrase — deletes this wallet and its channels. Your channel balance is currently {amount}. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.",
   "@restoreConfirmBodyAmount": {
     "placeholders": {
       "amount": {

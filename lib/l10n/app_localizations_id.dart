@@ -930,7 +930,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.';
+      'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.';
 
   @override
   String get restoreConfirmAction => 'Hapus & Pulihkan';
@@ -3075,7 +3075,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String restoreConfirmBodyAmount(String amount) {
-    return 'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Saldo channel kamu saat ini $amount. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.';
+    return 'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Saldo channel kamu saat ini $amount. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.';
   }
 
   @override

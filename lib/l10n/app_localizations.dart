@@ -1691,7 +1691,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreConfirmBody.
   ///
   /// In id, this message translates to:
-  /// **'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.'**
+  /// **'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.'**
   String get restoreConfirmBody;
 
   /// No description provided for @restoreConfirmAction.
@@ -5465,7 +5465,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreConfirmBodyAmount.
   ///
   /// In id, this message translates to:
-  /// **'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Saldo channel kamu saat ini {amount}. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.'**
+  /// **'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Saldo channel kamu saat ini {amount}. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.'**
   String restoreConfirmBodyAmount(String amount);
 
   /// No description provided for @restoreConfirmCheckAmount.

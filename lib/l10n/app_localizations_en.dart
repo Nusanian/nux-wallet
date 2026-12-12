@@ -930,7 +930,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'The active wallet will be PERMANENTLY DELETED with all its data. Continue ONLY if the active wallet is still empty, or its phrase is already backed up. A phrase restores the wallet — Lightning channel states are not restored.';
+      'The active wallet will be PERMANENTLY DELETED with all its data. Restoring any phrase — including another wallet\'s phrase — deletes this wallet and its channels. Continue ONLY if the active wallet is still empty, or its phrase is already backed up. A phrase restores the wallet — Lightning channel states are not restored.';
 
   @override
   String get restoreConfirmAction => 'Delete & Restore';
@@ -3070,7 +3070,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String restoreConfirmBodyAmount(String amount) {
-    return 'The active wallet will be PERMANENTLY DELETED with all its data. Your channel balance is currently $amount. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.';
+    return 'The active wallet will be PERMANENTLY DELETED with all its data. Restoring any phrase — including another wallet\'s phrase — deletes this wallet and its channels. Your channel balance is currently $amount. The phrase does NOT bring it back from this wallet — channels and their balance are not restored.';
   }
 
   @override
