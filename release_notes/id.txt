@@ -1,7 +1,5 @@
-ELNUX testnet — masa berlaku invoice, FCM, keamanan channel:
-- Terima: pilihan masa berlaku invoice 1 jam / 26 jam / 2 hari (invoice buyer NuxP2P minimal 26 jam)
-- Status koneksi LSP di pil Beranda: kuning saat peer LSP putus
-- FCM: notifikasi pembayaran menunggu saat HTLC tertahan di LSP
-- Pencegahan kehilangan channel: peringatan restore nominal persis + peringatan restore menghapus dompet aktif, layar keamanan dana, alur pindah HP yang aman, edukasi channel besar pertama
-- Pemulihan saldo channel: deteksi channel yatim, sapu lokal, layar pemulihan
+ELNUX testnet — invoice tahan hold-SCID:
+- Terima: invoice tahan hold-SCID kini jadi jalur terima bawaan (pembayaran tertahan aman sampai channel siap, lalu dilepas)
+- Riwayat: detail transaksi invoice tahan ditampilkan jujur sesuai statusnya
+- Konteks offline tetap memakai invoice biasa
 - Ikon launcher tetap oranye khas testnet
