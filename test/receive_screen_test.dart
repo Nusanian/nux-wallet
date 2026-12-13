@@ -1,8 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:nux_wallet/l10n/app_localizations.dart';
 import 'package:nux_wallet/screens/receive_screen.dart';
+import 'package:nux_wallet/services/hold_scid_service.dart';
 import 'package:nux_wallet/services/lsp_service.dart';
 import 'package:nux_wallet/services/offline_bridge.dart';
 import 'package:nux_wallet/theme.dart';
@@ -14,11 +19,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Mencatat expirySecs yang diteruskan ke pembuatan invoice.
 class _FakeLspService extends LspService {
   final bool offlineMode;
+  final BigInt inboundMsat;
 
   int? lastJitExpirySecs;
   int? lastRegularExpirySecs;
+  int? lastHoldExpirySecs;
+  BigInt? lastHoldScid;
+  bool holdCreationFails = false;
 
-  _FakeLspService({this.offlineMode = false});
+  _FakeLspService({this.offlineMode = false, BigInt? inboundMsat})
+    : inboundMsat = inboundMsat ?? BigInt.zero;
 
   @override
   bool get isRunning => true;
@@ -30,7 +40,10 @@ class _FakeLspService extends LspService {
   Future<List<PaymentDetails>> listPayments() async => [];
 
   @override
-  Future<BigInt> usableInboundCapacityMsat() async => BigInt.zero;
+  Future<BigInt> usableInboundCapacityMsat() async => inboundMsat;
+
+  @override
+  Future<String> ownNodeId() async => '02${'11' * 32}';
 
   @override
   Future<Event?> pollNextEvent() async => null;
@@ -54,6 +67,52 @@ class _FakeLspService extends LspService {
     lastRegularExpirySecs = expirySecs;
     return 'lnnu1uji';
   }
+
+  @override
+  Future<String> createHoldInvoice({
+    required BigInt amountMsat,
+    required String description,
+    required int expirySecs,
+    required BigInt holdScid,
+    required String lspNodeId,
+    required int cltvDelta,
+    required int feeBaseMsat,
+    required int feePropMillionths,
+  }) async {
+    if (holdCreationFails) throw StateError('scid basi');
+    lastHoldExpirySecs = expirySecs;
+    lastHoldScid = holdScid;
+    return 'lnnu1uji';
+  }
+}
+
+/// Layanan hold-SCID palsu berbasis MockClient: [statusCode] 200
+/// memberi parameter sah, selain itu badan error server.
+HoldScidService _fakeHoldService({
+  int statusCode = 200,
+  bool isOfficialLsp = true,
+  void Function()? onCall,
+}) {
+  const lspNodeId =
+      '02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  return HoldScidService(
+    client: MockClient((_) async {
+      onCall?.call();
+      if (statusCode == 200) {
+        return http.Response(
+          '{"ok":true,"hold_scid":81234567890123456,"cltv_delta":144,'
+          '"lsp_node_id":"$lspNodeId","fee_base_msat":1000,'
+          '"fee_prop_millionths":0}',
+          200,
+        );
+      }
+      return http.Response('{"ok":false,"error":"no_hold_scid"}', statusCode);
+    }),
+    nodeSecretKey: Uint8List.fromList(List.generate(32, (i) => i + 1)),
+    isOfficialLsp: isOfficialLsp,
+    baseUrlOverride: 'https://contoh.test/sewa',
+    nowSeconds: () => 1796308000,
+  );
 }
 
 Widget _app(Widget home) {
@@ -201,6 +260,180 @@ void main() {
       await _buatInvoice(tester);
       expect(tester.takeException(), isNull);
       expect(fake.lastJitExpirySecs, 2 * 24 * 3600);
+    });
+  });
+
+  group('ReceiveScreen invoice tahan hold-SCID (13 Des 2026)', () {
+    Future<void> _buatInvoice(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField).first, '250');
+      await tester.tap(find.text('Buat Invoice'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    // Ruang terima 100.000 nusan: nominal 250 muat longgar.
+    _FakeLspService fakeCukup() =>
+        _FakeLspService(inboundMsat: BigInt.from(100000000));
+
+    testWidgets(
+      'ruang cukup + SCID ada: invoice tahan expiry 24 jam + catatan tampil',
+      (tester) async {
+        final fake = fakeCukup();
+        await tester.pumpWidget(
+          _app(
+            ReceiveScreen(
+              lspService: fake,
+              holdScidService: _fakeHoldService(),
+            ),
+          ),
+        );
+        await _pumpManual(tester);
+        await _buatInvoice(tester);
+        expect(tester.takeException(), isNull);
+        expect(fake.lastHoldExpirySecs, 86400);
+        expect(fake.lastHoldScid, BigInt.from(81234567890123456));
+        expect(fake.lastRegularExpirySecs, isNull);
+        expect(fake.lastJitExpirySecs, isNull);
+        expect(
+          find.textContaining('Invoice ini berlaku 24 jam.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'chip 26 jam + jalur tahan: expiry tetap 26 jam dan tampil jujur',
+      (tester) async {
+        final fake = fakeCukup();
+        await tester.pumpWidget(
+          _app(
+            ReceiveScreen(
+              lspService: fake,
+              holdScidService: _fakeHoldService(),
+            ),
+          ),
+        );
+        await _pumpManual(tester);
+        await tester.tap(find.text('26 jam'));
+        await tester.pump();
+        await _buatInvoice(tester);
+        expect(tester.takeException(), isNull);
+        expect(fake.lastHoldExpirySecs, 26 * 3600);
+        expect(
+          find.textContaining('Invoice ini berlaku 26 jam.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'SCID 404: jatuh ke invoice biasa + catatan jujur, terima tidak gagal',
+      (tester) async {
+        final fake = fakeCukup();
+        await tester.pumpWidget(
+          _app(
+            ReceiveScreen(
+              lspService: fake,
+              holdScidService: _fakeHoldService(statusCode: 404),
+            ),
+          ),
+        );
+        await _pumpManual(tester);
+        await _buatInvoice(tester);
+        expect(tester.takeException(), isNull);
+        expect(fake.lastHoldExpirySecs, isNull);
+        expect(fake.lastRegularExpirySecs, 3600);
+        expect(find.textContaining('Invoice biasa dibuat'), findsOneWidget);
+        expect(find.textContaining('Invoice ini berlaku'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'custom LSP: invoice biasa + catatan jujur tanpa bertanya jaringan',
+      (tester) async {
+        var calls = 0;
+        final fake = fakeCukup();
+        await tester.pumpWidget(
+          _app(
+            ReceiveScreen(
+              lspService: fake,
+              holdScidService: _fakeHoldService(
+                isOfficialLsp: false,
+                onCall: () => calls++,
+              ),
+            ),
+          ),
+        );
+        await _pumpManual(tester);
+        await _buatInvoice(tester);
+        expect(tester.takeException(), isNull);
+        expect(calls, 0);
+        expect(fake.lastRegularExpirySecs, 3600);
+        expect(find.textContaining('Invoice biasa dibuat'), findsOneWidget);
+      },
+    );
+
+    testWidgets('buat invoice tahan gagal: jatuh ke invoice biasa', (
+      tester,
+    ) async {
+      final fake = fakeCukup()..holdCreationFails = true;
+      await tester.pumpWidget(
+        _app(
+          ReceiveScreen(lspService: fake, holdScidService: _fakeHoldService()),
+        ),
+      );
+      await _pumpManual(tester);
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(fake.lastRegularExpirySecs, 3600);
+      expect(find.textContaining('Invoice biasa dibuat'), findsOneWidget);
+    });
+
+    testWidgets('ruang kurang: tetap JIT, hold-SCID tidak diambil', (
+      tester,
+    ) async {
+      var calls = 0;
+      final fake = _FakeLspService(); // ruang nol
+      await tester.pumpWidget(
+        _app(
+          ReceiveScreen(
+            lspService: fake,
+            holdScidService: _fakeHoldService(onCall: () => calls++),
+          ),
+        ),
+      );
+      await _pumpManual(tester);
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(calls, 0);
+      expect(fake.lastJitExpirySecs, 3600);
+      expect(fake.lastHoldExpirySecs, isNull);
+    });
+
+    testWidgets('konteks offline: invoice biasa, hold-SCID tidak diambil', (
+      tester,
+    ) async {
+      var calls = 0;
+      final fake = _FakeLspService(
+        offlineMode: true,
+        inboundMsat: BigInt.from(100000000),
+      );
+      await tester.pumpWidget(
+        _app(
+          ReceiveScreen(
+            lspService: fake,
+            holdScidService: _fakeHoldService(onCall: () => calls++),
+          ),
+        ),
+      );
+      await _pumpManual(tester);
+      await _buatInvoice(tester);
+      expect(tester.takeException(), isNull);
+      expect(calls, 0);
+      expect(fake.lastRegularExpirySecs, 3600);
+      expect(fake.lastHoldExpirySecs, isNull);
+      expect(find.textContaining('Invoice biasa dibuat'), findsNothing);
     });
   });
 }

@@ -37,6 +37,29 @@ import '../theme.dart';
 /// bahwa potongan itu hanya sekali (keputusan NUX 30 Okt 2026).
 /// Pembayaran berikutnya lewat channel yang sama tercatat
 /// sebagai Bolt11 biasa, jadi catatan ini tidak muncul lagi.
+///
+/// Khusus pembayaran invoice tahan yang terbukti sempat ditahan
+/// LSP saat aplikasi tertutup (tag rute 'held', lihat
+/// hold_invoice.dart): kalimat penjelasnya tampil di sini;
+/// penanda kecilnya ada di baris riwayat. Terima tahan yang
+/// online tidak berlabel apa pun.
+/// Apakah baris ID Pembayaran perlu tampil di detail.
+///
+/// Untuk pembayaran Bolt11, ID pembayaran node bernilai SAMA
+/// dengan hash pembayarannya — menampilkan keduanya adalah
+/// duplikasi yang membingungkan (temuan NUX 13 Des 2026).
+/// Baris ID hanya tampil bila nilainya benar-benar berbeda dari
+/// hash (mis. Bolt12 yang ID-nya turunan offer), atau bila tidak
+/// ada hash sama sekali (on-chain: ID berdampingan dengan TxID).
+/// Perbandingan tidak peka huruf besar/kecil.
+bool showPaymentIdRow({
+  required String paymentIdHex,
+  required String? paymentHashHex,
+}) {
+  if (paymentHashHex == null) return true;
+  return paymentIdHex.toLowerCase() != paymentHashHex.toLowerCase();
+}
+
 class TransactionDetailScreen extends StatelessWidget {
   final PaymentDetails payment;
 
@@ -228,6 +251,9 @@ class TransactionDetailScreen extends StatelessWidget {
         !isIn && payment.status == PaymentStatus.pending;
     final showJitNote =
         _isJit && payment.status == PaymentStatus.succeeded;
+    final showHeldNote = routeTag == paymentTagHeld &&
+        isIn &&
+        payment.status == PaymentStatus.succeeded;
 
     return Scaffold(
       appBar: AppBar(
@@ -275,8 +301,13 @@ class TransactionDetailScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _copyRow(context, context.l10n.txPaymentId,
-                      _hex(payment.id.data)),
+                  // ID disembunyikan bila sama dengan hash (kasus
+                  // Bolt11) — lihat showPaymentIdRow.
+                  if (showPaymentIdRow(
+                      paymentIdHex: _hex(payment.id.data),
+                      paymentHashHex: hashHex))
+                    _copyRow(context, context.l10n.txPaymentId,
+                        _hex(payment.id.data)),
                   if (hashHex != null)
                     _copyRow(context, context.l10n.txPaymentHash, hashHex),
                   if (txid != null)
@@ -296,6 +327,14 @@ class TransactionDetailScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 context.l10n.txJitNote,
+                style:
+                    TextStyle(fontSize: 13, color: context.palette.muted),
+              ),
+            ],
+            if (showHeldNote) ...[
+              const SizedBox(height: 20),
+              Text(
+                context.l10n.txHeldNote,
                 style:
                     TextStyle(fontSize: 13, color: context.palette.muted),
               ),

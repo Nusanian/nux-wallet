@@ -564,6 +564,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment also created a new receiving channel for you, so a 0.5% creation fee was deducted. Payments that follow through this channel won\'t be charged this fee.';
 
   @override
+  String get txHeldNote =>
+      'Held by the LSP while the app was closed, then forwarded when the app was opened again.';
+
+  @override
   String get txCopied => 'Copied';
 
   @override
@@ -651,6 +655,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveExpiry1h => '1 hour';
 
   @override
+  String get receiveExpiry24h => '24 hours';
+
+  @override
   String get receiveExpiry26h => '26 hours';
 
   @override
@@ -658,6 +665,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
+
+  @override
+  String receiveHoldNote(String duration) {
+    return 'This invoice is valid for $duration. A payment sent while the app is closed is held by the LSP and forwarded when the app is opened again.';
+  }
+
+  @override
+  String get receiveHoldUnavailableNote =>
+      'A regular invoice was created — receiving while the app is closed is currently unavailable. Keep the app open when the payment is sent so it can arrive.';
 
   @override
   String get receiveJitMinimumNote =>

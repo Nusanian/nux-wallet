@@ -1,7 +1,5 @@
-ELNUX mainnet — invoice expiry, FCM, channel safety:
-- Receive: invoice expiry options 1 hour / 26 hours / 2 days (NuxP2P buyer invoices need at least 26 hours)
-- LSP connection status on the Home pill: yellow when the LSP peer is disconnected
-- FCM: pending payment notifications when an HTLC is held at the LSP
-- Channel-loss prevention: exact-amount restore warning + restore-deletes-active-wallet warning, funds safety screen, safe phone-move flow, first large-channel education
-- Channel balance recovery: orphan detection, local sweep, recovery screen
+ELNUX mainnet — hold-SCID held invoices:
+- Receive: hold-SCID held invoices are now the default receive path (payment is held safely until the channel is ready, then released)
+- History: held-invoice transaction detail shows its honest status
+- Offline contexts still use regular invoices
 - Launcher icon stays mainnet green
