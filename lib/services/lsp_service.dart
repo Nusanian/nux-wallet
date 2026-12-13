@@ -371,6 +371,50 @@ class LspService {
     return address.s;
   }
 
+  /// Kirim saldo on-chain ke [address] sebesar [amountSats]
+  /// nusan utuh dengan tarif biaya EKSPLISIT
+  /// [feeRateSatPerKwu] — tarif yang sudah ditampilkan ke user
+  /// sebelum konfirmasi, bukan estimasi diam-diam node.
+  /// Mengembalikan txid transaksi yang disiarkan. Node menjaga
+  /// cadangan anchor channel: kiriman yang memotong cadangan
+  /// ditolak node. Transaksi tercatat di riwayat node sebagai
+  /// pembayaran on-chain keluar berstatus menunggu sampai
+  /// konfirmasi jaringan tercapai.
+  Future<String> sendOnchain({
+    required String address,
+    required BigInt amountSats,
+    required BigInt feeRateSatPerKwu,
+  }) async {
+    _ensureRunning();
+    final onchain = await FfiNode.onChainPayment(ptr: _node!);
+    final txid = await onchain.sendToAddress(
+      address: Address(s: address),
+      amountSats: amountSats,
+      feeRateSatPerKwu: feeRateSatPerKwu,
+    );
+    return txid.hash;
+  }
+
+  /// Kirim SEMUA saldo on-chain spendable ke [address] dengan
+  /// tarif eksplisit [feeRateSatPerKwu], MENYISAKAN cadangan
+  /// anchor channel (`retainReserves: true`) — menguras
+  /// cadangan bisa membahayakan channel anchor yang masih
+  /// terbuka. Biaya dipotong dari jumlah yang diterima tujuan.
+  /// Mengembalikan txid.
+  Future<String> sendAllOnchain({
+    required String address,
+    required BigInt feeRateSatPerKwu,
+  }) async {
+    _ensureRunning();
+    final onchain = await FfiNode.onChainPayment(ptr: _node!);
+    final txid = await onchain.sendAllToAddress(
+      address: Address(s: address),
+      retainReserves: true,
+      feeRateSatPerKwu: feeRateSatPerKwu,
+    );
+    return txid.hash;
+  }
+
   /// Saldo on-chain internal node yang bisa dibelanjakan saat ini
   /// (nusan utuh) — dana yang tersedia untuk mendanai channel.
   Future<BigInt> spendableOnchainBalanceSats() async {

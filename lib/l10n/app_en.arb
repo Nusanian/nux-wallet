@@ -86,6 +86,70 @@
     }
   },
   "onchainDepositConfirmationsUnknown": "Confirmations unavailable",
+  "onchainSendTitle": "Send On-chain",
+  "onchainSendButton": "Send On-chain",
+  "onchainSendAddressLabel": "Destination address",
+  "onchainSendAddressHint": "nu1… or a legacy address",
+  "onchainSendAmountLabel": "Amount",
+  "onchainSendAll": "Send all",
+  "onchainSendSpendable": "Sendable: {amount}",
+  "@onchainSendSpendable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendFeeEstimate": "Network fee (estimate): ≈ {amount}",
+  "@onchainSendFeeEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendFeeFallback": "Fee estimate unavailable — using the network minimum rate. The transaction may wait longer for confirmation.",
+  "onchainSendReceivedEstimate": "Destination receives (estimate): ≈ {amount}",
+  "@onchainSendReceivedEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendAddressEmpty": "Enter a destination address first.",
+  "onchainSendAddressInvalid": "That destination address is not valid. Check it character by character.",
+  "onchainSendAddressWrongNetworkMainnet": "That is a testnet address — this app is mainnet. Use a mainnet address (nu1…).",
+  "onchainSendAddressWrongNetworkTestnet": "That is a mainnet address — this app is testnet. Use a testnet address (tn1…).",
+  "onchainSendAmountInvalid": "That amount is not valid.",
+  "onchainSendAmountTooSmall": "That amount is too small to send on-chain.",
+  "onchainSendAmountTooBig": "Amount + fee exceeds the sendable balance.",
+  "onchainSendConfirmTitle": "Send on-chain?",
+  "onchainSendConfirmBody": "Check the destination address character by character. An on-chain send cannot be undone.",
+  "onchainSendConfirmAmount": "Amount: {amount}",
+  "@onchainSendConfirmAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendConfirmAll": "Send all sendable balance (channel reserve is kept).",
+  "onchainSendConfirmFee": "Network fee (estimate): ≈ {amount}",
+  "@onchainSendConfirmFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendConfirmMining": "Confirmation follows the network mining schedule — waiting is normal.",
+  "onchainSendConfirmButton": "Send",
+  "onchainSendSending": "Sending…",
+  "onchainSendSuccessTitle": "Broadcast to the network",
+  "onchainSendSuccessBody": "The transaction is broadcast and waiting for scheduled network confirmation. It shows in History as processing until confirmed.",
+  "onchainSendTxid": "Transaction ID",
+  "onchainSendFailed": "Send failed. No funds moved — try again.",
   "networkTestnet": "Lightning Network • Testnet",
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning active — ready for instant receive",

@@ -1,5 +1,5 @@
-ELNUX mainnet — hold-SCID held invoices:
-- Receive: hold-SCID held invoices are now the default receive path (payment is held safely until the channel is ready, then released)
-- History: held-invoice transaction detail shows its honest status
-- Offline contexts still use regular invoices
+ELNUX mainnet — On-chain Send + FCM tray icon:
+- On-chain Wallet: you can now withdraw your balance to an external address (On-chain Send, with network fee estimate)
+- FCM notifications: N-silhouette + electric-green bolt tray icon, no longer blank
+- Home: full-width balance card, consistent
 - Launcher icon stays mainnet green
