@@ -561,6 +561,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembayaran ini sekaligus membuatkan jalur penerimaan baru untukmu, jadi ada potongan biaya pembuatan 0,5%. Pembayaran berikutnya lewat jalur ini tidak dipotong lagi.';
 
   @override
+  String get txHeldNote =>
+      'Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.';
+
+  @override
   String get txCopied => 'Disalin';
 
   @override
@@ -649,6 +653,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get receiveExpiry1h => '1 jam';
 
   @override
+  String get receiveExpiry24h => '24 jam';
+
+  @override
   String get receiveExpiry26h => '26 jam';
 
   @override
@@ -656,6 +663,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
+
+  @override
+  String receiveHoldNote(String duration) {
+    return 'Invoice ini berlaku $duration. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.';
+  }
+
+  @override
+  String get receiveHoldUnavailableNote =>
+      'Invoice biasa dibuat — perlindungan terima saat aplikasi tertutup sedang tidak tersedia. Buka aplikasi saat pembayaran dikirim supaya pembayaran bisa masuk.';
 
   @override
   String get receiveJitMinimumNote =>

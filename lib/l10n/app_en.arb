@@ -279,6 +279,7 @@
   "txInvoiceNotSavedNote": "This invoice was created before the saved-invoice feature existed, so its invoice string was not stored in the app and cannot be shown again.",
   "txProcessingNote": "Your money is safe and is waiting for its turn to be recorded on the network. It will complete on its own.",
   "txJitNote": "This payment also created a new receiving channel for you, so a 0.5% creation fee was deducted. Payments that follow through this channel won't be charged this fee.",
+  "txHeldNote": "Held by the LSP while the app was closed, then forwarded when the app was opened again.",
   "txCopied": "Copied",
   "receiveRestoredHint": "Your last unpaid invoice was restored from storage.",
   "backupWallet": "Backup Wallet",
@@ -315,6 +316,7 @@
   "receiveNoteHint": "e.g. November fees",
   "receiveExpiryLabel": "Valid for",
   "receiveExpiry1h": "1 hour",
+  "receiveExpiry24h": "24 hours",
   "receiveExpiry26h": "26 hours",
   "receiveExpiry48h": "2 days",
   "@receiveInvoiceDesc": {
@@ -325,6 +327,15 @@
     }
   },
   "createInvoiceFailed": "Failed to create invoice. Try again.",
+  "receiveHoldNote": "This invoice is valid for {duration}. A payment sent while the app is closed is held by the LSP and forwarded when the app is opened again.",
+  "@receiveHoldNote": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveHoldUnavailableNote": "A regular invoice was created — receiving while the app is closed is currently unavailable. Keep the app open when the payment is sent so it can arrive.",
   "receiveJitMinimumNote": "For your first receive (which also creates your receiving channel), the smallest amount is 1,000 nusan. Once your channel is ready, you can receive any amount, including less than 1,000 nusan.",
   "receiveTitle": "Receive NUX",
   "jitInfo": "Lightning invoice with an instant channel (JIT). No need to wait for block confirmation.",

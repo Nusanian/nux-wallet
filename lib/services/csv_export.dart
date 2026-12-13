@@ -59,6 +59,9 @@ String _typeLabel(PaymentKind kind, {String? routeTag}) {
   // tercatat berjalan lewat channel langsung — samakan dengan
   // label baris Riwayat.
   if (routeTag == paymentTagDirect) return 'Lightning Direct';
+  // Pembayaran invoice tahan yang sempat ditahan LSP saat
+  // aplikasi tertutup (tag lokal, lihat hold_invoice.dart).
+  if (routeTag == paymentTagHeld) return 'Lightning (held by LSP)';
   if (kind is PaymentKind_Bolt11) return 'Lightning';
   if (kind is PaymentKind_Spontaneous) return 'Spontaneous';
   return 'Lightning';

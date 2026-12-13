@@ -204,6 +204,41 @@ class LspService {
     return invoice.signedRawInvoice;
   }
 
+  /// Buat invoice tahan hold-SCID (Fase 1, keputusan NUX 13 Des
+  /// 2026 malam): invoice Bolt11 biasa yang membawa route hint ke
+  /// hold-SCID LSP, sehingga pembayaran yang tiba saat aplikasi
+  /// tertutup ditahan LSP lalu diteruskan saat aplikasi dibuka
+  /// lagi — tanpa channel baru dan tanpa potongan fee JIT.
+  /// Parameter hint ([holdScid], [cltvDelta], fee) wajib segar
+  /// dari endpoint hold-SCID mesin sewa (lihat
+  /// hold_scid_service.dart); fee hint harus sama dengan fee
+  /// channel nyata LSP→penerima, kalau tidak forward saat online
+  /// gagal FeeInsufficient.
+  Future<String> createHoldInvoice({
+    required BigInt amountMsat,
+    required String description,
+    required int expirySecs,
+    required BigInt holdScid,
+    required String lspNodeId,
+    required int cltvDelta,
+    required int feeBaseMsat,
+    required int feePropMillionths,
+  }) async {
+    _ensureRunning();
+    final payment = await FfiNode.bolt11Payment(ptr: _node!);
+    final invoice = await payment.receiveViaHoldScidUnsafe(
+      amountMsat: amountMsat,
+      description: description,
+      expirySecs: expirySecs,
+      holdScid: holdScid,
+      lspNodeId: PublicKey(hex: lspNodeId),
+      cltvDelta: cltvDelta,
+      feeBaseMsat: feeBaseMsat,
+      feePropMillionths: feePropMillionths,
+    );
+    return invoice.signedRawInvoice;
+  }
+
   /// Jumlah peer yang sedang tersambung ke node ini.
   Future<int> connectedPeerCount() async {
     _ensureRunning();
@@ -798,7 +833,33 @@ enum ReceiveInvoiceRoute {
   /// Invoice JIT: pembayaran yang datang sekaligus melahirkan
   /// channel baru.
   jit,
+
+  /// Invoice tahan hold-SCID: seperti [regular], tetapi invoice
+  /// membawa route hint ke hold-SCID LSP sehingga pembayaran yang
+  /// tiba saat aplikasi tertutup ditahan LSP dan diteruskan saat
+  /// aplikasi dibuka lagi (Fase 1). Tanpa channel baru, tanpa
+  /// potongan fee JIT — penerima menerima utuh.
+  hold,
 }
+
+/// Masa berlaku minimum invoice tahan (detik): 24 jam (keputusan
+/// NUX 13 Des 2026 malam). Invoice tahan yang kedaluwarsa 1 jam
+/// hanya menolong bila pengirim membayar dalam 1 jam sesudah
+/// invoice dibuat; 24 jam memberi jendela bayar yang wajar sebelum
+/// anggaran CLTV penahanan (~144 blok) mulai berjalan.
+const int holdInvoiceMinExpirySecs = 86400;
+
+/// Masa berlaku invoice tahan dari pilihan user [selectedSecs]:
+/// pilihan yang lebih pendek dari 24 jam dinaikkan ke 24 jam,
+/// pilihan yang lebih panjang (26 jam untuk invoice buyer
+/// NuxP2P, 2 hari) dipertahankan apa adanya — menurunkannya ke
+/// 24 jam akan mematahkan syarat minimum 26 jam gateway NuxP2P.
+/// Layar Terima menampilkan masa berlaku hasil fungsi ini,
+/// persis masa berlaku invoice yang sebenarnya dibuat.
+int holdInvoiceExpirySecsFor(int selectedSecs) =>
+    selectedSecs > holdInvoiceMinExpirySecs
+        ? selectedSecs
+        : holdInvoiceMinExpirySecs;
 
 /// Total kapasitas terima (msat) dari channel yang usable.
 ///
@@ -956,15 +1017,30 @@ SendCheck evaluateSend({
 /// jalurnya sudah jadi bisa menerima berapa pun, termasuk di bawah
 /// minimum kelahiran JIT (1.000 nusan). Invoice JIT hanya bila
 /// kapasitas tidak cukup (jalur memang harus lahir) atau nominal
-/// tidak ditentukan (amountless mempertahankan perilaku lama).
+/// tidak ditentukan (amountless mempertahankan perilaku lama;
+/// invoice tahan juga wajib nominal).
+///
+/// Sejak 13 Des 2026 malam jalur biasa itu adalah invoice TAHAN
+/// hold-SCID bila [holdScidAvailable] — hold-SCID berhasil diambil
+/// segar dari mesin sewa LSP resmi. Gagal ambil SCID (404/503/
+/// jaringan/custom LSP) berarti [holdScidAvailable] false dan
+/// jalurnya jatuh ke invoice biasa seperti sebelumnya: terima
+/// tidak boleh gagal hanya karena perlindungan offline tidak
+/// tersedia, dan layar tidak menjanjikan perlindungan itu.
+/// Konteks offline/jembatan tidak lewat fungsi ini — pemanggil
+/// memaksa invoice biasa (lihat receiveIsOfflineContext).
 ReceiveInvoiceRoute chooseReceiveInvoiceRoute({
   required BigInt? amountMsat,
   required BigInt usableInboundCapacityMsat,
+  bool holdScidAvailable = false,
 }) {
   if (amountMsat == null) return ReceiveInvoiceRoute.jit;
-  return usableInboundCapacityMsat >= amountMsat
-      ? ReceiveInvoiceRoute.regular
-      : ReceiveInvoiceRoute.jit;
+  if (usableInboundCapacityMsat < amountMsat) {
+    return ReceiveInvoiceRoute.jit;
+  }
+  return holdScidAvailable
+      ? ReceiveInvoiceRoute.hold
+      : ReceiveInvoiceRoute.regular;
 }
 
 /// Gerbang Kode Bayar Statis (offer Bolt12) di layar Terima:

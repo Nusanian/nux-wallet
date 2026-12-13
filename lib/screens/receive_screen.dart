@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../services/bolt12_service.dart';
+import '../services/hold_invoice.dart';
+import '../services/hold_scid_service.dart';
 import '../services/lsp_service.dart';
 import '../services/offline_bridge.dart';
 import '../services/payment_notes.dart';
@@ -52,7 +54,20 @@ class ReceiveScreen extends StatefulWidget {
   /// Boleh kosong (uji widget), berarti tidak ada sesi.
   final OfflineBridgeService? bridge;
 
-  const ReceiveScreen({super.key, required this.lspService, this.bridge});
+  /// Layanan ambil hold-SCID untuk invoice tahan (Fase 1).
+  /// Null (uji widget / belum boot) berarti jalur tahan tidak
+  /// dicoba: invoice biasa seperti sebelumnya. Custom LSP tetap
+  /// mengoper layanan ini dengan isOfficialLsp false — layanan
+  /// yang menolak tanpa bertanya ke jaringan, dan layar jatuh
+  /// ke invoice biasa dengan catatan jujur.
+  final HoldScidService? holdScidService;
+
+  const ReceiveScreen({
+    super.key,
+    required this.lspService,
+    this.bridge,
+    this.holdScidService,
+  });
 
   @override
   State<ReceiveScreen> createState() => _ReceiveScreenState();
@@ -117,6 +132,25 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// pending terakhir dipulihkan saat layar dibuka), bukan baru
   /// dibuat di sesi ini — ditandai dengan petunjuk di bawah QR.
   bool _restored = false;
+
+  /// Jalur invoice yang sedang tampil; null bila belum ada
+  /// invoice. Menentukan catatan di bawah QR: invoice tahan
+  /// menampilkan masa berlaku sebenarnya + keterangan penahanan,
+  /// invoice biasa hasil jatuh-dari-tahan menampilkan catatan
+  /// jujur bahwa perlindungan offline tidak tersedia.
+  ReceiveInvoiceRoute? _invoiceRoute;
+
+  /// Masa berlaku sebenarnya (detik) invoice yang tampil —
+  /// untuk invoice tahan bisa lebih panjang dari chip pilihan
+  /// (minimum 24 jam, lihat holdInvoiceExpirySecsFor), jadi yang
+  /// ditampilkan angka ini, bukan chip-nya.
+  int? _invoiceExpirySecs;
+
+  /// True bila invoice biasa yang tampil lahir karena jalur
+  /// tahan gagal diambil/dibuat (404/503/jaringan/custom LSP) —
+  /// layar wajib jujur, bukan diam-diam menjanjikan perlindungan
+  /// offline yang tidak ada.
+  bool _holdFallback = false;
 
   /// Keadaan panel Kode Bayar Statis (offer Bolt12).
   late final Bolt12OfferService _bolt12Service =
@@ -391,9 +425,20 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     }
     if (saved == null || !mounted || _invoice != null) return;
     final restored = saved;
+    // Invoice pulihan yang tercatat sebagai invoice tahan tetap
+    // menampilkan masa berlaku + keterangan penahanannya: catatan
+    // lokal per payment hash yang sama dengan penanda riwayat.
+    final holdRecords = await HoldInvoiceStore().loadAll();
+    if (!mounted || _invoice != null) return;
+    final isHold = holdRecords.containsKey(restored.paymentHashHex);
     setState(() {
       _invoice = restored.invoice;
       _restored = true;
+      _invoiceRoute =
+          isHold ? ReceiveInvoiceRoute.hold : ReceiveInvoiceRoute.regular;
+      _invoiceExpirySecs =
+          restored.expiresAt.difference(restored.createdAt).inSeconds;
+      _holdFallback = false;
       // Kolom nominal terisi dalam satuan tampilan aktif, dengan
       // format yang sama seperti yang dihasilkan pemformat isian.
       _amountController.text = formatAmountNumber(
@@ -416,6 +461,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// Label chip untuk satu pilihan masa berlaku (detik).
   String _expiryLabel(int seconds) {
     final l10n = context.l10n;
+    if (seconds == 86400) return l10n.receiveExpiry24h;
     if (seconds == 93600) return l10n.receiveExpiry26h;
     if (seconds == 172800) return l10n.receiveExpiry48h;
     return l10n.receiveExpiry1h;
@@ -443,6 +489,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _received = false;
       _receivedMsat = null;
       _restored = false;
+      _invoiceRoute = null;
+      _invoiceExpirySecs = null;
+      _holdFallback = false;
     });
 
     // Catatan user (bila diisi) menjadi deskripsi invoice;
@@ -462,7 +511,11 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     // selalu invoice biasa. JIT mustahil lahir (LSP tidak
     // terjangkau), dan kapasitas channel LSP tidak bisa dipakai
     // pembayar di sebelah — yang berlaku hanya channel langsung.
+    // Invoice tahan juga tidak berlaku offline: route hint-nya
+    // menunjuk LSP yang memang tidak terjangkau di konteks itu.
     var route = ReceiveInvoiceRoute.jit;
+    HoldScidInfo? holdInfo;
+    var holdFallback = false;
     if (_konteksOffline) {
       route = ReceiveInvoiceRoute.regular;
     } else {
@@ -475,21 +528,103 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       } catch (_) {
         route = ReceiveInvoiceRoute.jit;
       }
+      // Ruang cukup: jalur bawaan sekarang invoice TAHAN
+      // hold-SCID (keputusan NUX 13 Des 2026 malam) supaya
+      // pembayaran tetap bisa masuk walau aplikasi tertutup.
+      // Hold-SCID diambil segar tiap membuat invoice. Gagal
+      // ambil (404 belum terdaftar/503 LSP tak terjangkau/
+      // jaringan/custom LSP) TIDAK menggagalkan terima: jatuh
+      // ke invoice biasa seperti sebelumnya, dengan catatan
+      // jujur di bawah QR — layar tidak menjanjikan perlindungan
+      // offline yang tidak ada. Ruang kurang tetap JIT (fee
+      // 0,5% hanya di sana) dan tidak mencoba jalur tahan.
+      if (route == ReceiveInvoiceRoute.regular &&
+          widget.holdScidService != null) {
+        try {
+          final nodeId = await widget.lspService.ownNodeId();
+          final result = await widget.holdScidService!.fetchHoldScid(nodeId);
+          holdInfo = result.info;
+          if (holdInfo == null) {
+            holdFallback = true;
+            debugPrint(
+              '[terima] hold-SCID tidak tersedia '
+              '(${result.errorCode}) — invoice biasa dibuat',
+            );
+          }
+        } catch (e) {
+          holdFallback = true;
+          debugPrint(
+            '[terima] ambil hold-SCID gagal: $e '
+            '— invoice biasa dibuat',
+          );
+        }
+        route = chooseReceiveInvoiceRoute(
+          amountMsat: amountMsat,
+          // Ruang sudah terbukti cukup di atas; yang dinilai di
+          // sini hanya ketersediaan SCID-nya.
+          usableInboundCapacityMsat: amountMsat,
+          holdScidAvailable: holdInfo != null,
+        );
+      }
     }
 
+    // Masa berlaku invoice tahan minimum 24 jam (pilihan lebih
+    // panjang dipertahankan); jalur lain persis chip pilihan.
+    var expirySecs = route == ReceiveInvoiceRoute.hold
+        ? holdInvoiceExpirySecsFor(_expirySecs)
+        : _expirySecs;
+
     try {
-      final invoice = route == ReceiveInvoiceRoute.regular
-          ? await widget.lspService.createRegularInvoice(
-              amountMsat: amountMsat,
-              description: description,
-              expirySecs: _expirySecs,
-            )
-          : await widget.lspService.createJitInvoice(
-              amountMsat: amountMsat,
-              description: description,
-              expirySecs: _expirySecs,
-            );
-      setState(() => _invoice = invoice);
+      String invoice;
+      if (route == ReceiveInvoiceRoute.hold) {
+        try {
+          invoice = await widget.lspService.createHoldInvoice(
+            amountMsat: amountMsat,
+            description: description,
+            expirySecs: expirySecs,
+            holdScid: holdInfo!.holdScid,
+            lspNodeId: holdInfo.lspNodeId,
+            cltvDelta: holdInfo.cltvDelta,
+            feeBaseMsat: holdInfo.feeBaseMsat,
+            feePropMillionths: holdInfo.feePropMillionths,
+          );
+        } catch (e) {
+          // SCID segar pun bisa basi di antara ambil dan buat
+          // (register ulang) — terima tidak boleh gagal karenanya:
+          // jatuh ke invoice biasa dengan masa berlaku pilihan
+          // user dan catatan jujur yang sama.
+          debugPrint(
+            '[terima] buat invoice tahan gagal: $e '
+            '— jatuh ke invoice biasa',
+          );
+          route = ReceiveInvoiceRoute.regular;
+          holdFallback = true;
+          expirySecs = _expirySecs;
+          invoice = await widget.lspService.createRegularInvoice(
+            amountMsat: amountMsat,
+            description: description,
+            expirySecs: expirySecs,
+          );
+        }
+      } else if (route == ReceiveInvoiceRoute.regular) {
+        invoice = await widget.lspService.createRegularInvoice(
+          amountMsat: amountMsat,
+          description: description,
+          expirySecs: expirySecs,
+        );
+      } else {
+        invoice = await widget.lspService.createJitInvoice(
+          amountMsat: amountMsat,
+          description: description,
+          expirySecs: expirySecs,
+        );
+      }
+      setState(() {
+        _invoice = invoice;
+        _invoiceRoute = route;
+        _invoiceExpirySecs = expirySecs;
+        _holdFallback = holdFallback;
+      });
       // Invoice baru lahir: sembunyikan keyboard supaya blok QR
       // terlihat penuh tanpa tertutup keyboard, lalu gulir ke
       // blok QR-nya supaya user langsung melihat kode yang harus
@@ -516,6 +651,17 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
         // catatannya sendiri.
         if (note.isNotEmpty) {
           await PaymentNoteStore().save(info.paymentHashHex, note);
+        }
+        // Invoice tahan dicatat lokal per payment hash: catatan
+        // node berjenis Bolt11 biasa, jadi hanya simpanan ini
+        // yang bisa membuktikan pembayaran ini invoice tahan —
+        // bahan penanda "sempat tertahan" di riwayat (lihat
+        // hold_invoice.dart) dan keterangan invoice pulihan.
+        if (route == ReceiveInvoiceRoute.hold) {
+          await HoldInvoiceStore().save(
+            info.paymentHashHex,
+            DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          );
         }
       }
       _syncWatcher();
@@ -658,6 +804,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       // tertinggal di kolom.
       _invoice = null;
       _restored = false;
+      _invoiceRoute = null;
+      _invoiceExpirySecs = null;
+      _holdFallback = false;
       _amountController.clear();
       _noteController.clear();
     });
@@ -1020,6 +1169,33 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                     TextStyle(fontSize: 12, color: context.palette.muted),
                 textAlign: TextAlign.center,
               ),
+              // Masa berlaku + keterangan penahanan invoice tahan:
+              // angkanya masa berlaku SEBENARNYA (minimum 24 jam,
+              // bisa lebih panjang dari chip pilihan), bukan chip
+              // yang dipilih user sebelum jalur ditentukan.
+              if (_invoiceRoute == ReceiveInvoiceRoute.hold &&
+                  _invoiceExpirySecs != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n
+                      .receiveHoldNote(_expiryLabel(_invoiceExpirySecs!)),
+                  style: TextStyle(
+                      fontSize: 12, color: context.palette.muted),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              // Jatuh ke invoice biasa karena jalur tahan tidak
+              // tersedia: katakan terus terang supaya user tidak
+              // mengira pembayaran aman saat aplikasi tertutup.
+              if (_holdFallback) ...[
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.receiveHoldUnavailableNote,
+                  style: TextStyle(
+                      fontSize: 12, color: context.palette.warningIcon),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
             // Kode Bayar Statis (offer Bolt12) — fondasi Mode
             // Toko: satu kode untuk semua pembayaran masuk,

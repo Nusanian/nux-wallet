@@ -118,6 +118,18 @@ class PaymentNoteStore {
 /// berjalan lewat channel langsung antar-HP, bukan lewat LSP.
 const String paymentTagDirect = 'direct';
 
+/// Nilai tag rute [PaymentTagStore] untuk pembayaran invoice tahan
+/// yang terbukti sempat ditahan LSP saat aplikasi tertutup
+/// (buktinya di qualifyingHeldHashes, hold_invoice.dart).
+/// Terima tahan yang online TIDAK diberi tag ini — tampil normal.
+const String paymentTagHeld = 'held';
+
+/// Penanda kecil baris riwayat untuk pembayaran yang sempat
+/// tertahan: petir + jeda. Simbol saja (tanpa kata) supaya sama
+/// di kedua bahasa; kalimat penjelasnya ada di layar detail
+/// (txHeldNote), bukan di baris sempit.
+const String historyRowTagHeld = '⚡ ⏸';
+
 /// Panjang maksimum label offer Bolt12 yang tampil sebagai tag
 /// baris riwayat (dalam rune, aman untuk emoji). Label lebih
 /// panjang dipangkas dengan '…' — baris ke-2 TransactionRow
@@ -184,6 +196,7 @@ String historyRowTag({
     return bolt12OfferLabelTag(bolt12Label);
   }
   if (routeTag == paymentTagDirect) return '⚡ direct';
+  if (routeTag == paymentTagHeld) return historyRowTagHeld;
   return historyRowTagBare;
 }
 

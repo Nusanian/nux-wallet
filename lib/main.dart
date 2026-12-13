@@ -40,6 +40,8 @@ import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/channel_recovery_service.dart';
 import 'services/channel_safety.dart';
+import 'services/hold_invoice.dart';
+import 'services/hold_scid_service.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
@@ -175,6 +177,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Profil LSP aktif adalah LSP resmi KMKS (deteksi pemulihan
   /// v1 hanya mencakupnya).
   bool _isOfficialLsp = true;
+
+  /// Layanan ambil hold-SCID invoice tahan — dibuat di _bootInner
+  /// dari kunci node turunan seed (hanya di memori). Null sebelum
+  /// boot; layar Terima jatuh ke invoice biasa tanpanya.
+  HoldScidService? _holdScidService;
+
+  /// Epoch detik sesi aplikasi ini dimulai (proses ini lahir).
+  /// Batas bukti penanda "sempat tertahan": invoice tahan yang
+  /// dibuat sebelum epoch ini dibuat di sesi sebelumnya — lihat
+  /// qualifyingHeldHashes.
+  final int _sessionStartEpoch = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
   /// Channel yatim hasil deteksi terakhir (kartu Beranda);
   /// null = belum diperiksa sesi ini.
@@ -540,6 +553,54 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       _receivedAlertKeys.addAll(succeededIn);
       _paymentsPrimed = true;
+      // Penanda "sempat tertahan" invoice tahan: pembayaran masuk
+      // yang BARU berhasil terhadap garis dasar antar-sesi, untuk
+      // invoice tahan dari sesi sebelumnya, yang cap waktu
+      // berhasilnya jatuh di jendela pertama sesudah aplikasi
+      // dibuka — bukti lokal HTLC ditahan LSP saat aplikasi
+      // tertutup lalu diteruskan (mekanisme + batas jujurnya di
+      // qualifyingHeldHashes). Bacaan pertama sesudah fitur ini
+      // ada hanya mengisi garis dasar. Penandaan dilakukan
+      // SEBELUM peta tag dimuat di bawah, supaya penandanya
+      // langsung terlihat di penyegaran yang sama. Gagal-diam
+      // total: label riwayat tidak boleh menggagalkan penyegaran.
+      try {
+        final succeededHashTs = <String, int>{};
+        for (final p in payments) {
+          if (p.direction != PaymentDirection.inbound ||
+              p.status != PaymentStatus.succeeded) {
+            continue;
+          }
+          final hashHex = _paymentHashHex(p);
+          if (hashHex != null) {
+            succeededHashTs[hashHex] = p.latestUpdateTimestamp.toInt();
+          }
+        }
+        final seenStore = SeenSucceededStore();
+        final seenState = await seenStore.load();
+        if (!seenState.primed) {
+          await seenStore.save(succeededHashTs.keys);
+        } else {
+          final freshHashes = succeededHashTs.keys.toSet().difference(
+            seenState.seen,
+          );
+          if (freshHashes.isNotEmpty) {
+            final holdRecords = await HoldInvoiceStore().loadAll();
+            final qualifying = qualifyingHeldHashes(
+              holdCreatedEpochByHash: holdRecords,
+              freshSucceededHashes: freshHashes,
+              succeededTimestampByHash: succeededHashTs,
+              sessionStartEpoch: _sessionStartEpoch,
+            );
+            for (final hashHex in qualifying) {
+              await PaymentTagStore().save(hashHex, paymentTagHeld);
+            }
+          }
+          await seenStore.save([...seenState.seen, ...succeededHashTs.keys]);
+        }
+      } catch (_) {
+        // Abaikan — baris ini tampil tanpa penanda tertahan.
+      }
       final notes = await PaymentNoteStore().loadAll();
       final tags = await PaymentTagStore().loadAll();
       final offerLabel = await Bolt12OfferStore().loadCustomDescription();
@@ -1097,6 +1158,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         seedBytes: seedBytes,
         nodeSecretKey: deriveNodeSecretKey(seedBytes),
         hasPhrase: !_legacyWallet,
+        isOfficialLsp: _isOfficialLsp,
+      );
+      // Invoice tahan hold-SCID: layanan ambil SCID bertanda
+      // tangan node yang sama. Custom LSP ditandai tidak resmi —
+      // layanan menolak tanpa bertanya, layar Terima jatuh ke
+      // invoice biasa dengan catatan jujur.
+      _holdScidService = HoldScidService(
+        nodeSecretKey: deriveNodeSecretKey(seedBytes),
         isOfficialLsp: _isOfficialLsp,
       );
       _setupPushTokenRefresh();
@@ -2106,6 +2175,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       builder: (_) => ReceiveScreen(
                                         lspService: lspService,
                                         bridge: offlineBridge,
+                                        holdScidService: _holdScidService,
                                       ),
                                     ),
                                   ).then((_) => _refreshDashboard());
