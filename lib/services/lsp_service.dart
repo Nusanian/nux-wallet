@@ -211,6 +211,24 @@ class LspService {
     return peers.where((p) => p.isConnected).length;
   }
 
+  /// Apakah peer LSP sedang terhubung (P2P) — dipakai pil status
+  /// Beranda supaya "Lightning aktif" tidak tampil saat node sudah
+  /// jalan tapi koneksi ke LSP putus (saat itu JIT tidak bisa jalan,
+  /// dan terima instan gagal walau aplikasi terlihat siap).
+  /// false bila node belum jalan / LSP belum dikonfigurasi; gagal-diam
+  /// bila listPeers melempar sesaat (poll berikutnya yang bekerja).
+  Future<bool> isLspConnected() async {
+    if (!_running || _node == null || _lspNodeId == null) return false;
+    try {
+      final peers = await _node!.listPeers();
+      return peers.any((p) =>
+          p.nodeId.hex.toLowerCase() == _lspNodeId!.toLowerCase() &&
+          p.isConnected);
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// ID node Lightning dompet ini (hex 66 karakter) — dibagikan
   /// ke HP lain yang mau menyambung sebagai peer, misalnya lewat
   /// jembatan offline.

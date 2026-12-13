@@ -6,10 +6,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:ldk_node/src/generated/api/types.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -20,7 +23,10 @@ import 'theme.dart';
 import 'screens/backup_screen.dart';
 import 'screens/jelajah_screen.dart';
 import 'screens/receive_screen.dart';
+import 'screens/channel_recovery_screen.dart';
+import 'screens/move_phone_screen.dart';
 import 'screens/restore_screen.dart';
+import 'screens/security_status_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/send_screen.dart';
 import 'screens/channels_screen.dart';
@@ -32,10 +38,14 @@ import 'screens/privacy_policy_screen.dart';
 import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
+import 'services/channel_recovery_service.dart';
+import 'services/channel_safety.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
 import 'services/lsp_service.dart';
+import 'services/node_key.dart';
+import 'services/push_token_service.dart';
 import 'services/store_license.dart';
 import 'services/offline_bridge.dart';
 import 'services/offline_mode_utils.dart';
@@ -50,13 +60,31 @@ import 'utils/community_links.dart';
 import 'utils/format.dart';
 import 'utils/coin_alert.dart';
 import 'utils/update_dialog.dart';
+import 'widgets/big_channel_education_sheet.dart';
 import 'widgets/lightning_status_pill.dart';
 import 'widgets/offline_session_chip.dart';
 import 'widgets/transaction_row.dart';
 import 'utils/friendly_error.dart';
 
+/// Firebase tersedia untuk FCM (Fase 3) — false bila inisialisasi
+/// gagal (mis. build tanpa google-services.json): dompet tetap
+/// jalan penuh, hanya registrasi push-token yang dilewati.
+/// Diperiksa sekali di main(), sebelum runApp.
+bool _fcmAvailable = false;
+
+Future<void> _initFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    _fcmAvailable = true;
+  } catch (_) {
+    _fcmAvailable = false;
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Firebase (Fase 3): inisialisasi best-effort — lihat _initFirebase.
+  await _initFirebase();
   // Muat pilihan tema tersimpan (default gelap) sebelum aplikasi jalan.
   await ThemeController.load();
   // Muat pilihan bahasa tersimpan (default Indonesia) sebelum jalan.
@@ -119,6 +147,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _tabIndex = 0;
   bool _booting = true;
 
+  /// Apakah peer LSP sedang terhubung (P2P) — pil status Beranda
+  /// menampilkannya supaya "Lightning aktif" tidak tampil saat node
+  /// jalan tapi LSP putus. Disegarkan tiap siklus poll 5 detik
+  /// (lihat [_refreshDashboard]); false sebelum pengecekan pertama
+  /// (pil menampilkan "Menghubungkan…" sampai node jalan, lalu
+  /// kuning "LSP belum terhubung" bila peer belum terkoneksi).
+  bool _lspConnected = false;
+
+  /// Registrasi push-token FCM (Fase 3) — dibuat di _bootInner
+  /// sesudah node jalan, dari kunci node turunan seed (hanya di
+  /// memori, tidak disimpan).
+  PushTokenService? _pushTokenService;
+
+  /// Jaringan profil LSP aktif — dipakai endpoint registrasi
+  /// push-token (testnet/mainnet jalurnya terpisah).
+  bool _pushTokenIsTestnet = true;
+
+  /// True sesudah listener FCM (onTokenRefresh, onMessageOpenedApp,
+  /// onMessage) dipasang — sekali per sesi aplikasi, bukan per boot.
+  bool _pushTokenRefreshSetup = false;
+
+  /// Layanan pemulihan saldo channel — dibuat di _bootInner
+  /// dari seed dompet (hanya di memori). Null sebelum boot.
+  ChannelRecoveryService? _recoveryService;
+
+  /// Profil LSP aktif adalah LSP resmi KMKS (deteksi pemulihan
+  /// v1 hanya mencakupnya).
+  bool _isOfficialLsp = true;
+
+  /// Channel yatim hasil deteksi terakhir (kartu Beranda);
+  /// null = belum diperiksa sesi ini.
+  List<OrphanChannel>? _orphanChannels;
+
+  /// True selama pemeriksaan channel yatim otomatis berjalan.
+  bool _recoveryChecking = false;
+
   /// Boot yang sedang berjalan (bila ada): future-nya ditunggu
   /// tombol lewati-ke-offline di splash sebelum boot offline
   /// dimulai — dua inisialisasi node tidak boleh berjalan
@@ -180,6 +244,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Saldo Lightning terakhir dari node (msat); null = belum terbaca.
   BigInt? _balanceMsat;
+
+  /// Bendera edukasi channel besar pertama: null = belum
+  /// terbaca dari penyimpanan; true = lembarnya sudah pernah
+  /// tampil di HP ini (sekali saja, tidak mengulang).
+  bool? _bigChannelEducationShown;
+
+  /// True selama lembar edukasi channel besar sedang tampil —
+  /// poll saldo 5 detik tidak boleh menumpuk lembar kedua.
+  bool _bigChannelEducationShowing = false;
+
+  /// Pengingat Beranda: alur Pindah HP dengan Aman sedang
+  /// berlangsung (penutupan channel sudah dimulai / dana
+  /// jeda pengaman menunggu) dan belum terbukti selesai.
+  /// Benderanya persisten; selesai atau belumnya diturunkan
+  /// ulang dari node tiap refresh dasbor.
+  bool _movePhoneReminder = false;
 
   /// Rincian saldo per sumber (JIT vs self-funded vs channel
   /// langsung); null = belum terbaca. Baris rincian ditampilkan
@@ -259,6 +339,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _homeScrollController.addListener(_onHomeScroll);
+    // Bendera edukasi channel besar dibaca sekali di awal;
+    // pemicunya diperiksa tiap saldo segar terbaca.
+    ChannelSafetyStore().educationShown().then((shown) {
+      if (mounted) _bigChannelEducationShown = shown;
+    });
     _boot();
   }
 
@@ -344,9 +429,63 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               breakdown.directMsat;
           _balanceBreakdown = breakdown;
         });
+        unawaited(_maybeShowBigChannelEducation());
       }
     } catch (_) {
       // Abaikan — saldo lama tetap ditampilkan.
+    }
+  }
+
+  /// Edukasi channel besar pertama: sekali saja di Beranda
+  /// saat total saldo channel pertama kali mencapai ambang
+  /// 100 NUX. Tidak memblokir alur pembayaran — hanya tampil
+  /// di tab Beranda, saat tidak boot, dan saat tidak ada
+  /// layar/dialog lain di atas Beranda. Bendera ditandai
+  /// saat lembar ditampilkan supaya tidak mengulang walau
+  /// aplikasi tertutup di tengah lembar.
+  Future<void> _maybeShowBigChannelEducation() async {
+    if (_bigChannelEducationShowing || _booting || _tabIndex != 0) {
+      return;
+    }
+    final shown = _bigChannelEducationShown;
+    if (shown == null) return;
+    if (!shouldShowBigChannelEducation(
+      balanceMsat: _balanceMsat,
+      alreadyShown: shown,
+    )) {
+      return;
+    }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    _bigChannelEducationShowing = true;
+    _bigChannelEducationShown = true;
+    unawaited(ChannelSafetyStore().markEducationShown());
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: context.palette.card,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (sheetCtx) => BigChannelEducationSheet(
+          balanceMsat: _balanceMsat!,
+          onMovePhone: () {
+            Navigator.pop(sheetCtx);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MovePhoneScreen(
+                  lspService: lspService,
+                  mnemonicWords: _mnemonicWords,
+                  legacyWallet: _legacyWallet,
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    } finally {
+      _bigChannelEducationShowing = false;
     }
   }
 
@@ -609,6 +748,191 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await _refreshBalance();
     await _refreshPayments();
     await _watchPathReady();
+    await _refreshLspConnection();
+    await _refreshMovePhoneReminder();
+  }
+
+  /// Segarkan pengingat pindah HP di Beranda. Bendera
+  /// persisten hanya memicu pengingat; keadaan selesai
+  /// diturunkan ulang dari node/rantai (nol channel, nol
+  /// dana jeda pengaman, frasa terverifikasi) dan memadamkan
+  /// bendera. Node belum jalan / gagal baca mempertahankan
+  /// pengingat — jangan hapus aplikasi adalah pesan yang
+  /// aman dipertahankan.
+  Future<void> _refreshMovePhoneReminder() async {
+    final store = ChannelSafetyStore();
+    final inProgress = await store.moveInProgress();
+    if (!mounted) return;
+    if (inProgress != _movePhoneReminder) {
+      setState(() => _movePhoneReminder = inProgress);
+    }
+    if (!inProgress || !lspService.isRunning) return;
+    try {
+      final channels = await lspService.listChannels();
+      final overview = await lspService.getOnchainOverview();
+      var verified = false;
+      if (!_legacyWallet) {
+        try {
+          final nodeId = await lspService.ownNodeId();
+          verified = await store.phraseVerifiedFor(nodeId);
+        } catch (_) {
+          verified = false;
+        }
+      }
+      final status = movePhoneStatus(
+        channelCount: channels.length,
+        timelockSats: overview.timelockSats,
+        phraseVerified: verified,
+        legacyWallet: _legacyWallet,
+      );
+      if (status.allDone) {
+        await store.clearMoveInProgress();
+        if (mounted) setState(() => _movePhoneReminder = false);
+      }
+    } catch (_) {
+      // Pertahankan pengingat sampai bacaan berikutnya.
+    }
+  }
+
+  /// Segarkan status koneksi LSP untuk pil status Beranda — menumpang
+  /// siklus refresh 5 detik yang sudah ada. Gagal-diam: pil tetap di
+  /// keadaan terakhir sampai poll berikutnya berhasil.
+  Future<void> _refreshLspConnection() async {
+    if (!lspService.isRunning || !mounted) return;
+    final connected = await lspService.isLspConnected();
+    if (mounted && connected != _lspConnected) {
+      setState(() => _lspConnected = connected);
+      if (connected) {
+        // LSP baru terkoneksi → daftarkan token push (Fase 3).
+        unawaited(_registerPushToken());
+        // Pil hijau + tanda restore menunggu → periksa channel
+        // yatim sekali (pemulihan saldo sesudah restore frasa).
+        unawaited(_maybeCheckOrphanChannels());
+      }
+    }
+  }
+
+  /// Daftarkan token FCM ke mesin sewa (Fase 3) — dipanggil saat LSP
+  /// baru terkoneksi (transisi false→true di _refreshLspConnection)
+  /// dan saat token di-refresh. Gagal-diam total: dicoba lagi di
+  /// konek berikutnya. Sesudah registrasi pertama berhasil, minta
+  /// izin notifikasi sekali (Android 13+) — saat itulah notifikasi
+  /// pertama relevan, bukan saat boot.
+  Future<void> _registerPushToken() async {
+    if (!_fcmAvailable) return;
+    final service = _pushTokenService;
+    if (service == null) return;
+    try {
+      // getToken() tetap API yang BENAR di sini: register()/onRegistered
+      // (17.x) memberi Firebase Installation ID, BUKAN token registrasi
+      // FCM; server mengirim lewat FCM HTTP v1 `message.token`, yang
+      // butuh token registrasi FCM (lihat fcm_sender.py).
+      // ignore: deprecated_member_use
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken == null || fcmToken.isEmpty) return;
+      final nodeId = await lspService.ownNodeId();
+      final result = await service.register(
+        nodeId: nodeId,
+        fcmToken: fcmToken,
+        isTestnet: _pushTokenIsTestnet,
+      );
+      if (result == PushTokenRegistrationResult.registered) {
+        await _mintaIzinNotifikasiSekali();
+      }
+    } catch (_) {
+      // Gagal-diam — retry di konek berikutnya.
+    }
+  }
+
+  /// Pemeriksaan channel yatim otomatis sesudah restore frasa:
+  /// hanya bila tandanya menunggu, dompet berfrasa, dan LSP
+  /// resmi. Hasil ditemukan memunculkan kartu Beranda; hasil
+  /// kosong membersihkan tanda. Kegagalan jaringan membiarkan
+  /// tanda menunggu kesempatan berikutnya.
+  Future<void> _maybeCheckOrphanChannels() async {
+    final service = _recoveryService;
+    if (service == null || _recoveryChecking || _legacyWallet) return;
+    if (!_isOfficialLsp || _tabIndex != 0) return;
+    final pending = await ChannelSafetyStore().recoveryCheckPending();
+    if (!pending || !mounted) return;
+    _recoveryChecking = true;
+    try {
+      final nodeId = await lspService.ownNodeId();
+      final channels = await service.detectAndEnrich(nodeId);
+      await ChannelSafetyStore().clearRecoveryCheckPending();
+      if (mounted) setState(() => _orphanChannels = channels);
+    } catch (_) {
+      // Gagal-diam: tanda tetap menunggu konek berikutnya.
+    } finally {
+      _recoveryChecking = false;
+    }
+  }
+
+  /// Buka layar Pemulihan Saldo Channel (dari kartu Beranda
+  /// atau tombol Keamanan Dana di Profil).
+  void _openRecovery() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChannelRecoveryScreen(
+          recoveryService: _recoveryService,
+          nodeIdLoader: () => lspService.ownNodeId(),
+          destAddressLoader: () => lspService.onchainAddress(),
+          legacyWallet: _legacyWallet,
+          isOfficialLsp: _isOfficialLsp,
+          initialChannels: _orphanChannels,
+        ),
+      ),
+    ).then((_) {
+      if (mounted) _refreshDashboard();
+    });
+  }
+
+  /// Pasang listener FCM sekali per sesi aplikasi (Fase 3):
+  /// - onTokenRefresh: token baru didaftarkan ulang bila node sedang
+  ///   terkoneksi; bila tidak, konek berikutnya mendaftarkan token
+  ///   segar (getToken dibaca ulang di sana).
+  /// - onMessageOpenedApp / onMessage: ketukan atau kedatangan
+  ///   notifikasi saat aplikasi hidup — node sudah konek lewat boot
+  ///   normal dan HTLC tertahan diteruskan LSP; cukup segarkan
+  ///   dasbor supaya kedatangannya langsung terlihat (peringatan
+  ///   bunyi/getar ikut dari sana).
+  /// - getInitialMessage: aplikasi dibuka dari keadaan mati lewat
+  ///   ketukan notifikasi — boot node berjalan lewat _bootInner dan
+  ///   dasbor disegarkan boot itu sendiri; panggilan ini hanya
+  ///   menandai pesan awal sudah dibaca.
+  /// Tidak ada boot node dari latar di v1 (lihat rencana §3).
+  void _setupPushTokenRefresh() {
+    if (_pushTokenRefreshSetup || !_fcmAvailable) return;
+    _pushTokenRefreshSetup = true;
+    // onRegistered memberi FID, bukan token registrasi FCM (alasan
+    // sama seperti di _registerPushToken); rotasi token tetap
+    // dipantau lewat onTokenRefresh.
+    // ignore: deprecated_member_use
+    FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+      if (_lspConnected) unawaited(_registerPushToken());
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((_) {
+      if (mounted && !_booting) unawaited(_refreshDashboard());
+    });
+    FirebaseMessaging.onMessage.listen((_) {
+      if (mounted && !_booting) unawaited(_refreshDashboard());
+    });
+    unawaited(FirebaseMessaging.instance.getInitialMessage());
+  }
+
+  /// Minta izin notifikasi sekali, sesudah registrasi push-token
+  /// pertama berhasil. Best-effort, tidak memblokir apa pun; bila
+  /// ditolak, notifikasi tidak bisa tampil tetapi dompet tetap
+  /// jalan penuh (pembayaran tetap terlihat saat aplikasi dibuka).
+  Future<void> _mintaIzinNotifikasiSekali() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      const key = 'izin_notifikasi_push_diminta_v1';
+      if (prefs.getBool(key) == true) return;
+      await requestNotificationPermission();
+      await prefs.setBool(key, true);
+    } catch (_) {}
   }
 
   /// Periksa channel langsung yang baru menjadi usable dan
@@ -755,6 +1079,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         isTestnet: lspProfile.isTestnet,
         offlineMode: offlineMode,
       );
+      // FCM (Fase 3): siapkan registrasi push-token dari kunci node.
+      // Kunci diturunkan dari seed (lib/services/node_key.dart —
+      // rantai yang sama dengan fork ldk-node); hanya di memori,
+      // tidak disimpan. Registrasi sendiri terjadi saat LSP pertama
+      // terkoneksi (lihat _refreshLspConnection) + saat token
+      // di-refresh — bukan di sini, karena peer LSP belum tentu
+      // tersambung tepat sesudah init.
+      _pushTokenService = PushTokenService(
+        nodeSecretKey: deriveNodeSecretKey(seedBytes),
+      );
+      _pushTokenIsTestnet = lspProfile.isTestnet;
+      // Pemulihan saldo channel: layanan deteksi + sapuan dari
+      // seed yang sama (hanya di memori, tidak disimpan).
+      _isOfficialLsp = lspProfile.id == 'official';
+      _recoveryService = ChannelRecoveryService(
+        seedBytes: seedBytes,
+        nodeSecretKey: deriveNodeSecretKey(seedBytes),
+        hasPhrase: !_legacyWallet,
+        isOfficialLsp: _isOfficialLsp,
+      );
+      _setupPushTokenRefresh();
       // Muat himpunan "sudah diberitahu" pengamat jalur siap
       // SEBELUM refresh pertama — tanpa ini pemeriksaan pertama
       // dilewati dan garis dasarnya tidak terisi.
@@ -1052,6 +1397,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (_storageDir != null && await _storageDir!.exists()) {
       await _storageDir!.delete(recursive: true);
     }
+    // Dompet berganti: pengingat pindah HP dompet lama tidak
+    // diwarisi dompet baru.
+    unawaited(ChannelSafetyStore().clearMoveInProgress());
     if (!mounted) return;
     setState(() {
       _mnemonicWords = null;
@@ -1059,6 +1407,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _balanceMsat = null;
       _balanceBreakdown = null;
       _payments = const [];
+      _movePhoneReminder = false;
       _tabIndex = 0;
       _booting = true;
       _bootError = null;
@@ -1096,6 +1445,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (await _storageDir!.exists()) {
       await _storageDir!.delete(recursive: true);
     }
+    // Dompet berganti: pengingat pindah HP dompet lama tidak
+    // diwarisi dompet hasil restore.
+    unawaited(ChannelSafetyStore().clearMoveInProgress());
+    // Restore frasa: periksa channel yatim sekali sesudah boot
+    // + pil LSP hijau (pemulihan saldo channel lama).
+    unawaited(ChannelSafetyStore().markRecoveryCheckPending());
     if (!mounted) return;
     setState(() {
       _mnemonicWords = null;
@@ -1103,6 +1458,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _balanceMsat = null;
       _balanceBreakdown = null;
       _payments = const [];
+      _movePhoneReminder = false;
+      _orphanChannels = null;
       // Primer ulang: riwayat dompet hasil restore tidak boleh memicu
       // bunyi koin masuk saat muat pertama.
       _paymentsPrimed = false;
@@ -1187,8 +1544,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Offline dibuka ke mainnet atas keputusan soak NUX
       // 25 Nov 2026 (sudah diuji + lolos).
       return SplashScreen(
-        onSkipToOffline:
-            !_bootOfflineMode ? _skipToOfflineBoot : null,
+        onSkipToOffline: !_bootOfflineMode ? _skipToOfflineBoot : null,
       );
     }
     if (_bootError != null) {
@@ -1478,12 +1834,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       // menyusut mengikuti lebar kartu (lihat
                       // LightningStatusPill) — teks status tidak
                       // bisa mendorong bingkai di ukuran layar atau
-                      // skala font berapa pun.
+                      // skala font berapa pun. Tiga keadaan: node
+                      // belum jalan → "Menghubungkan…"; node jalan
+                      // tapi peer LSP putus → kuning "LSP belum
+                      // terhubung" (JIT tidak bisa jalan saat itu);
+                      // node jalan + peer LSP terkoneksi → aktif.
                       LightningStatusPill(
                         active: lspService.isRunning,
-                        label: lspService.isRunning
+                        dotColor: lspService.isRunning && !_lspConnected
+                            ? Colors.amber
+                            : null,
+                        label: !lspService.isRunning
+                            ? context.l10n.lightningConnecting
+                            : _lspConnected
                             ? context.l10n.lightningActive
-                            : context.l10n.lightningConnecting,
+                            : context.l10n.lightningLspDisconnected,
                       ),
                     ],
                   ),
@@ -1538,6 +1903,154 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 height: 1.35,
                               ),
                             ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                // Kartu pemulihan: saldo channel lama ditemukan
+                // deteksi sesudah restore — ketuk untuk memulihkan.
+                if ((_orphanChannels ?? const <OrphanChannel>[]).any(
+                  (c) =>
+                      c.state != RecoveryChannelState.alreadySwept &&
+                      c.displayValueNusan > 0,
+                ))
+                  GestureDetector(
+                    onTap: _openRecovery,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF10B981)
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.savings_rounded,
+                            color: Color(0xFF34D399),
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.recoveryHomeCardTitle(
+                                    context.formatWalletAmount(
+                                      BigInt.from(
+                                            (_orphanChannels ??
+                                                    const <OrphanChannel>[])
+                                                .where(
+                                                  (c) =>
+                                                      c.state !=
+                                                      RecoveryChannelState
+                                                          .alreadySwept,
+                                                )
+                                                .fold<int>(
+                                                  0,
+                                                  (sum, c) =>
+                                                      sum + c.displayValueNusan,
+                                                ),
+                                          ) *
+                                          BigInt.from(1000),
+                                    ),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.l10n.recoveryHomeCardBody,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: context.palette.secondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: context.palette.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                // Pengingat pindah HP: penutupan channel dari
+                // alur aman sudah dimulai dan belum terbukti
+                // selesai — aplikasi yang dibuka lagi wajib
+                // mengingatkan sebelum user menghapusnya.
+                if (_movePhoneReminder)
+                  GestureDetector(
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => MovePhoneScreen(
+                            lspService: lspService,
+                            mnemonicWords: _mnemonicWords,
+                            legacyWallet: _legacyWallet,
+                          ),
+                        ),
+                      );
+                      if (mounted) _refreshDashboard();
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFFF59E0B)
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.swap_horiz_rounded,
+                            color: context.palette.warningIcon,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.moveReminderTitle,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.palette.warningText,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.l10n.moveReminderBody,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: context.palette.warningText,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: context.palette.warningIcon,
                           ),
                         ],
                       ),
@@ -1683,6 +2196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
               onResetWallet: _resetWalletWithPhrase,
               onRestoreWallet: _restoreWalletWithPhrase,
+              onOpenRecovery: _openRecovery,
               onShareLog: _shareNodeLog,
               onCheckUpdate: _cekUpdateManual,
               onOpenPrivacyPolicy: () {
@@ -1731,14 +2245,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: Row(
               children: [
-                _tab(0, Icons.home_rounded, Icons.home_outlined,
-                    context.l10n.home),
-                _tab(1, Icons.storefront_rounded,
-                    Icons.storefront_outlined, context.l10n.market),
-                _tab(2, Icons.history_rounded, Icons.history_outlined,
-                    context.l10n.history),
-                _tab(3, Icons.person_rounded,
-                    Icons.person_outline_rounded, context.l10n.profile),
+                _tab(
+                  0,
+                  Icons.home_rounded,
+                  Icons.home_outlined,
+                  context.l10n.home,
+                ),
+                _tab(
+                  1,
+                  Icons.storefront_rounded,
+                  Icons.storefront_outlined,
+                  context.l10n.market,
+                ),
+                _tab(
+                  2,
+                  Icons.history_rounded,
+                  Icons.history_outlined,
+                  context.l10n.history,
+                ),
+                _tab(
+                  3,
+                  Icons.person_rounded,
+                  Icons.person_outline_rounded,
+                  context.l10n.profile,
+                ),
               ],
             ),
           ),
@@ -2028,6 +2558,9 @@ class _ProfilePage extends StatelessWidget {
   /// pergantian dompet (lihat _restoreWalletWithPhrase di HomeScreen).
   final Future<void> Function(String mnemonic) onRestoreWallet;
 
+  /// Buka layar Pemulihan Saldo Channel dari Keamanan Dana.
+  final VoidCallback onOpenRecovery;
+
   /// Bagikan berkas log node lewat share sheet (lihat _shareNodeLog
   /// di HomeScreen) — membantu pemeriksaan saat aplikasi bermasalah.
   final VoidCallback onShareLog;
@@ -2051,6 +2584,7 @@ class _ProfilePage extends StatelessWidget {
     required this.onViewBackup,
     required this.onResetWallet,
     required this.onRestoreWallet,
+    required this.onOpenRecovery,
     required this.onShareLog,
     required this.onCheckUpdate,
     required this.onOpenStoreMode,
@@ -2405,7 +2939,21 @@ class _ProfilePage extends StatelessWidget {
               final restored = await Navigator.push<bool>(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => RestoreScreen(onRestore: onRestoreWallet),
+                  builder: (_) => RestoreScreen(
+                    onRestore: onRestoreWallet,
+                    // Saldo channel dompet aktif untuk dialog
+                    // peringatan berangka persis; null (node
+                    // belum jalan / gagal baca) diperlakukan
+                    // berisiko oleh layar Restore.
+                    channelBalanceLoader: () async {
+                      if (!lspService.isRunning) return null;
+                      try {
+                        return await lspService.getLightningBalance();
+                      } catch (_) {
+                        return null;
+                      }
+                    },
+                  ),
                 ),
               );
               if (restored == true && context.mounted) {
@@ -2473,6 +3021,83 @@ class _ProfilePage extends StatelessWidget {
               ),
             ),
           ),
+          // Baris Keamanan Dana — status perlindungan frasa vs
+          // saldo yang hanya hidup di HP ini, pintu masuk
+          // Pindah HP dengan Aman. Sejajar Restore Phrase:
+          // keduanya soal keselamatan dompet.
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SecurityStatusScreen(
+                    lspService: lspService,
+                    mnemonicWords: mnemonicWords,
+                    legacyWallet: legacyWallet,
+                    onRecover: onOpenRecovery,
+                  ),
+                ),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: context.palette.card,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: context.palette.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF10B981).withValues(alpha: 0.25),
+                          const Color(0xFF10B981).withValues(alpha: 0.08),
+                        ],
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.shield_rounded,
+                      color: Color(0xFF34D399),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.securityTitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          context.l10n.securitySubtitle,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.palette.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.palette.muted,
+                  ),
+                ],
+              ),
+            ),
+          ),
           // Baris Printer — buka Pengaturan Printer (pilih printer
           // struk 58mm, uji cetak, teks header/footer struk).
           // Header/footer adalah pengaturan nota: status lisensi
@@ -2481,8 +3106,7 @@ class _ProfilePage extends StatelessWidget {
           GestureDetector(
             onTap: () async {
               final nodeId = await lspService.ownNodeId();
-              final unlocked =
-                  await StoreLicenseService().isUnlocked(nodeId);
+              final unlocked = await StoreLicenseService().isUnlocked(nodeId);
               if (!context.mounted) return;
               Navigator.push(
                 context,
@@ -2776,8 +3400,8 @@ class _ProfilePage extends StatelessWidget {
               future: lspService.ownNodeId(),
               builder: (ctx, snap) {
                 final nodeId = snap.data;
-                final belumJalan = snap.connectionState ==
-                        ConnectionState.done &&
+                final belumJalan =
+                    snap.connectionState == ConnectionState.done &&
                     nodeId == null;
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2856,14 +3480,10 @@ class _ProfilePage extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: nodeId),
-                          );
+                          await Clipboard.setData(ClipboardData(text: nodeId));
                           if (!ctx.mounted) return;
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(context.l10n.txCopied),
-                            ),
+                            SnackBar(content: Text(context.l10n.txCopied)),
                           );
                         },
                       ),
@@ -3124,10 +3744,7 @@ class _ProfilePage extends StatelessWidget {
               onPressed: onOpenPrivacyPolicy,
               child: Text(
                 context.l10n.privacyPolicy,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 12.5, color: context.palette.muted),
               ),
             ),
           ),

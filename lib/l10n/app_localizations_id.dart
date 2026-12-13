@@ -190,6 +190,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get lightningConnecting => 'Menghubungkan Lightning…';
 
   @override
+  String get lightningLspDisconnected => 'LSP belum terhubung';
+
+  @override
   String get legacyStrip =>
       'Dompet ini belum punya frasa backup. Buka tab Profil untuk membuat dompet baru dengan frasa sebelum menerima dana.';
 
@@ -640,6 +643,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get receiveNoteHint => 'cth. SPP November';
 
   @override
+  String get receiveExpiryLabel => 'Masa berlaku';
+
+  @override
+  String get receiveExpiry1h => '1 jam';
+
+  @override
+  String get receiveExpiry26h => '26 jam';
+
+  @override
+  String get receiveExpiry48h => '2 hari';
+
+  @override
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
 
   @override
@@ -884,7 +899,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.';
+      'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.';
 
   @override
   String get restoreConfirmAction => 'Hapus & Pulihkan';
@@ -2993,4 +3008,327 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get channelOpenedLabel => 'Dibuka';
+
+  @override
+  String restoreConfirmBodyAmount(String amount) {
+    return 'Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Saldo channel kamu saat ini $amount. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.';
+  }
+
+  @override
+  String restoreConfirmCheckAmount(String amount) {
+    return 'Saya paham saldo channel sebesar $amount tidak kembali dari frasa';
+  }
+
+  @override
+  String get restoreConfirmCheckGeneric =>
+      'Saya paham saldo channel di dompet ini tidak kembali dari frasa';
+
+  @override
+  String get securityTitle => 'Keamanan Dana';
+
+  @override
+  String get securitySubtitle =>
+      'Apa yang dilindungi frasa, apa yang hanya di HP ini';
+
+  @override
+  String get securityProtectedTitle => 'Terlindungi frasa';
+
+  @override
+  String get securityProtectedBody =>
+      'Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.';
+
+  @override
+  String get securityPhoneOnlyTitle => 'Hanya di HP ini';
+
+  @override
+  String get securityPhoneOnlyBody =>
+      'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.';
+
+  @override
+  String get securityTimelockTitle => 'Menunggu jeda pengaman';
+
+  @override
+  String securityTimelockBody(int height) {
+    return 'Dana channel tertutup yang masih terkunci sampai sekitar blok $height. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.';
+  }
+
+  @override
+  String get securityTimelockBodyNoHeight =>
+      'Dana channel tertutup yang masih terkunci jeda pengaman. Sesudah jeda berakhir dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.';
+
+  @override
+  String get securityLegacyProtectedBody =>
+      'Dompet ini tidak punya frasa backup, jadi tidak ada dana yang terlindungi frasa. Semua saldo di bawah hanya hidup di HP ini.';
+
+  @override
+  String get securityLegacyAdvice =>
+      'Supaya dana aman: tutup semua channel, lalu buat dompet baru berfrasa dari Profil sesudah dompet ini kosong — atau kirim dana on-chain ke dompet berfrasa milikmu.';
+
+  @override
+  String securityOnchainLine(String amount) {
+    return 'On-chain: $amount';
+  }
+
+  @override
+  String securityChannelLine(String amount) {
+    return 'Channel: $amount';
+  }
+
+  @override
+  String get securityNodeDown =>
+      'Node belum jalan, jadi angka keamanan belum bisa dibaca. Tunggu node menyala lalu coba lagi.';
+
+  @override
+  String get securityLoadFailed => 'Angka keamanan gagal dibaca. Coba lagi.';
+
+  @override
+  String get safetyRetry => 'Coba Lagi';
+
+  @override
+  String get securityViewPhrase => 'Lihat Frasa Backup';
+
+  @override
+  String get movePhoneTitle => 'Pindah HP dengan Aman';
+
+  @override
+  String get movePhoneSubtitle =>
+      'Tutup channel dulu, baru hapus atau ganti HP';
+
+  @override
+  String get movePhoneIntro =>
+      'Ikuti langkah ini berurutan. Jangan hapus aplikasi dan jangan ganti HP sebelum langkah terakhir selesai.';
+
+  @override
+  String get moveReminderTitle => 'Pindah HP belum selesai';
+
+  @override
+  String get moveReminderBody =>
+      'Jangan hapus aplikasi dulu. Ketuk untuk melihat langkah yang masih menunggu.';
+
+  @override
+  String get moveStepCloseTitle => 'Tutup semua channel';
+
+  @override
+  String get moveStepCloseBody =>
+      'Saldo channel kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi.';
+
+  @override
+  String get moveStepCloseDone => 'Tidak ada channel terbuka.';
+
+  @override
+  String get moveCloseAll => 'Tutup Semua Channel';
+
+  @override
+  String get moveCloseAllConfirmTitle => 'Tutup semua channel?';
+
+  @override
+  String moveCloseAllConfirmBody(int count, String amount) {
+    return 'Sebanyak $count channel dengan total saldo $amount akan ditutup bersama lawannya. Saldo kembali ke dompet on-chain sesudah transaksi penutup terkonfirmasi, dikurangi biaya jaringan penutupan.';
+  }
+
+  @override
+  String get moveCloseFailed =>
+      'Channel belum bisa ditutup bersama saat ini. Periksa koneksi lalu coba lagi. Bila lawan tetap tidak terjangkau, pilihan tutup paksa ada di Kelola Channel dengan penjelasan akibatnya.';
+
+  @override
+  String get moveStepWaitTitle => 'Tunggu dana masuk on-chain';
+
+  @override
+  String get moveStepWaitBody =>
+      'Channel yang sedang ditutup dan dana jeda pengaman harus selesai dulu sebelum aman pindah HP.';
+
+  @override
+  String get moveStepWaitScheduledNote =>
+      'Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal. Dana tidak hilang selama aplikasi tidak dihapus.';
+
+  @override
+  String get moveStepWaitDone => 'Semua dana sudah di dompet on-chain.';
+
+  @override
+  String moveTimelockLine(String amount, int height) {
+    return 'Masih terkunci jeda pengaman: $amount (sekitar blok $height)';
+  }
+
+  @override
+  String moveTimelockLineNoHeight(String amount) {
+    return 'Masih terkunci jeda pengaman: $amount';
+  }
+
+  @override
+  String get moveStepPhraseTitle => 'Pastikan frasa tercadangkan';
+
+  @override
+  String get moveStepPhraseBody =>
+      'Lihat frasa backup dan pastikan salinannya tersimpan aman di luar HP ini. Frasa inilah yang memulihkan dompet on-chain di HP baru.';
+
+  @override
+  String get moveStepPhraseButton => 'Lihat & Verifikasi Frasa';
+
+  @override
+  String get moveStepPhraseDone => 'Frasa sudah diverifikasi di HP ini.';
+
+  @override
+  String get moveLegacyPhraseBody =>
+      'Dompet ini tidak punya frasa, jadi langkah ini tidak bisa selesai di dompet ini. Tutup semua channel, kosongkan dompet, lalu buat dompet baru berfrasa dari Profil sebelum pindah HP.';
+
+  @override
+  String get moveStepDoneTitle => 'Aman untuk pindah HP';
+
+  @override
+  String get moveStepDoneBody =>
+      'Aman — sekarang silakan pasang ELNUX di HP baru dan pulihkan frasa. Dana on-chain kamu akan muncul di sana sesudah sinkron.';
+
+  @override
+  String get moveStepDonePending => 'Selesai bila semua langkah di atas beres.';
+
+  @override
+  String get bigChannelTitle => 'Saldo channel kamu sudah besar';
+
+  @override
+  String bigChannelBody(String amount) {
+    return 'Saldo channel kamu sekarang $amount. Satu hal penting supaya dana ini tetap aman:\n\n• Frasa backup melindungi saldo on-chain.\n• Saldo channel hanya aman selama aplikasi ini tidak dihapus. Ganti HP atau hapus aplikasi tanpa menutup channel dulu bisa membuat saldo channel tidak kembali dari frasa.\n• Mau pindah HP? Pakai tombol Pindah HP dengan Aman di Profil.\n• Sudah terlanjur menghapus aplikasi? Hubungi Admin KMKS — saldo channel masih bisa diusahakan kembali. Jangan kirim frasa ke siapa pun.';
+  }
+
+  @override
+  String get bigChannelUnderstand => 'Mengerti';
+
+  @override
+  String get recoveryTitle => 'Pulihkan Saldo Channel';
+
+  @override
+  String get recoverySubtitle =>
+      'Selamatkan saldo channel lama ke dompet on-chain';
+
+  @override
+  String get recoveryIntro =>
+      'Bila aplikasi pernah dihapus atau kamu ganti HP, saldo channel lama mungkin masih bisa dipulihkan ke dompet on-chain kamu. Pemeriksaan dan pemulihan hanya berjalan di dalam aplikasi ini.';
+
+  @override
+  String get recoveryAntiScam =>
+      'Admin KMKS tidak akan pernah meminta frasa kamu. Jangan kirim frasa ke siapa pun yang mengaku bisa memulihkan saldo.';
+
+  @override
+  String get recoveryChecking => 'Memeriksa saldo channel lama…';
+
+  @override
+  String get recoveryCheckButton => 'Periksa Saldo Channel Lama';
+
+  @override
+  String get recoveryNotFound =>
+      'Tidak ditemukan saldo channel lama untuk dompet ini.';
+
+  @override
+  String get recoveryFoundTitle => 'Saldo channel lama ditemukan';
+
+  @override
+  String recoveryFoundBody(String amount) {
+    return 'Saldo channel lama ditemukan: $amount. Dana ini bisa dipulihkan ke dompet on-chain kamu.';
+  }
+
+  @override
+  String recoveryHomeCardTitle(String amount) {
+    return 'Saldo channel lama ditemukan: $amount';
+  }
+
+  @override
+  String get recoveryHomeCardBody =>
+      'Ketuk untuk memulihkannya ke dompet on-chain kamu.';
+
+  @override
+  String get recoveryStateOpen =>
+      'Channel lama masih terbuka di LSP. Dana bisa dipulihkan sesudah penutupannya terkonfirmasi jaringan — periksa lagi nanti.';
+
+  @override
+  String get recoveryStateWaitingClose =>
+      'Channel lama sudah ditutup, menunggu transaksi penutupnya disiarkan. Periksa lagi nanti.';
+
+  @override
+  String get recoveryStateWaitingConfirmation =>
+      'Menunggu konfirmasi jaringan. Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal, dana tidak hilang.';
+
+  @override
+  String get recoveryStateReady => 'Siap dipulihkan ke dompet on-chain kamu.';
+
+  @override
+  String get recoveryStateTooSmall =>
+      'Saldo ini terlalu kecil untuk dipulihkan: biaya pemulihan melebihi nilainya.';
+
+  @override
+  String get recoveryStateAlreadySwept =>
+      'Saldo ini sudah dipulihkan sebelumnya.';
+
+  @override
+  String get recoveryStateBroadcast =>
+      'Pemulihan sudah disiarkan, menunggu konfirmasi jaringan. Dana masuk dompet on-chain sesudah terkonfirmasi.';
+
+  @override
+  String get recoveryStateUnverified =>
+      'Data channel lama ini tidak cocok dengan dompet kamu, jadi tidak ada yang dipulihkan. Hubungi Admin KMKS bila kamu merasa ini keliru.';
+
+  @override
+  String recoveryAmountLine(String amount) {
+    return 'Saldo channel lama: $amount';
+  }
+
+  @override
+  String recoveryFeeLine(String amount) {
+    return 'Biaya pemulihan: $amount';
+  }
+
+  @override
+  String recoveryNetLine(String amount) {
+    return 'Kamu menerima: $amount';
+  }
+
+  @override
+  String recoveryTotalLine(String amount) {
+    return 'Total kamu menerima: $amount';
+  }
+
+  @override
+  String get recoverySweepButton => 'Pulihkan Sekarang';
+
+  @override
+  String get recoverySweepAllButton => 'Pulihkan Semua';
+
+  @override
+  String get recoveryConfirmTitle => 'Pulihkan saldo channel?';
+
+  @override
+  String recoveryConfirmBody(String amount, String fee) {
+    return 'Sebesar $amount akan dipulihkan ke dompet on-chain kamu, sesudah biaya pemulihan $fee. Tindakan ini tidak bisa dibatalkan sesudah disiarkan.';
+  }
+
+  @override
+  String get recoveryConfirmAction => 'Ya, Pulihkan';
+
+  @override
+  String get recoveryCancel => 'Batal';
+
+  @override
+  String get recoveryLegacy =>
+      'Dompet ini tidak punya frasa backup, jadi pemulihan saldo channel tidak tersedia. Hubungi Admin KMKS untuk dibantu.';
+
+  @override
+  String get recoveryCustomLsp =>
+      'Pemeriksaan otomatis ini hanya mencakup channel ke LSP resmi KMKS. Channel ke LSP pilihanmu sendiri belum bisa diperiksa dari sini — hubungi operator LSP itu atau Admin KMKS.';
+
+  @override
+  String get recoveryErrorNetwork =>
+      'Pemeriksaan gagal karena jaringan. Periksa koneksi lalu coba lagi.';
+
+  @override
+  String get recoveryErrorServer =>
+      'Layanan pemeriksaan sedang tidak terjangkau. Coba lagi nanti.';
+
+  @override
+  String get recoveryErrorGeneric =>
+      'Pemulihan belum bisa dijalankan. Coba lagi nanti.';
+
+  @override
+  String get recoveryRetry => 'Coba Lagi';
+
+  @override
+  String get recoveryDoneLine =>
+      'Selesai — dana masuk dompet on-chain sesudah konfirmasi jaringan.';
 }
