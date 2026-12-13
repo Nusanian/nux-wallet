@@ -1,5 +1,6 @@
-ELNUX mainnet — Kirim On-chain + ikon tray FCM:
-- Dompet On-chain: kini bisa menarik saldo ke alamat luar (Kirim On-chain, dengan estimasi biaya jaringan)
-- Notifikasi FCM: ikon tray siluet N + petir hijau elektrik, tidak lagi blank
-- Beranda: kartu saldo lebar penuh konsisten
+ELNUX mainnet — Dompet On-chain lebih rapi:
+- Alamat tujuan Kirim On-chain kini readonly (tidak bisa diubah tidak sengaja)
+- Saldo on-chain menyegar otomatis
+- Riwayat kirim on-chain tersimpan lokal
+- Dialog keluar menyebut tahan LSP + FCM
 - Ikon launcher tetap hijau khas mainnet

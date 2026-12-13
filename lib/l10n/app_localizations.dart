@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @exitBody.
   ///
   /// In id, this message translates to:
-  /// **'Aplikasi akan ditutup. Selama aplikasi tertutup, dompet tidak dapat menerima pembayaran.'**
+  /// **'Aplikasi akan ditutup. Pembayaran ke invoice ELNUX akan ditahan LSP dan kamu akan diberi notifikasi — buka ELNUX untuk menerimanya.'**
   String get exitBody;
 
   /// No description provided for @cancel.
@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @onchainSendAddressHint.
   ///
   /// In id, this message translates to:
-  /// **'nu1… atau alamat lama'**
+  /// **'Tempel atau pindai QR alamat tujuan'**
   String get onchainSendAddressHint;
 
   /// No description provided for @onchainSendAmountLabel.
@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @onchainSendAddressEmpty.
   ///
   /// In id, this message translates to:
-  /// **'Isi alamat tujuan dulu.'**
+  /// **'Tempel atau pindai alamat tujuan dulu.'**
   String get onchainSendAddressEmpty;
 
   /// No description provided for @onchainSendAddressInvalid.
@@ -583,6 +583,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengiriman gagal. Dana tidak bergerak — coba lagi.'**
   String get onchainSendFailed;
+
+  /// No description provided for @onchainSendClearAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus alamat'**
+  String get onchainSendClearAddress;
+
+  /// No description provided for @onchainSendBack.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get onchainSendBack;
+
+  /// No description provided for @onchainRefreshing.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat ulang saldo…'**
+  String get onchainRefreshing;
+
+  /// No description provided for @onchainHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat kirim on-chain'**
+  String get onchainHistoryTitle;
+
+  /// No description provided for @onchainHistoryHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan di HP ini saja, mulai dari kiriman sesudah fitur ini ada.'**
+  String get onchainHistoryHint;
+
+  /// No description provided for @onchainHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kiriman on-chain dari aplikasi ini.'**
+  String get onchainHistoryEmpty;
+
+  /// No description provided for @onchainHistoryWaiting.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi jaringan terjadwal'**
+  String get onchainHistoryWaiting;
+
+  /// No description provided for @onchainHistoryDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Terkonfirmasi'**
+  String get onchainHistoryDone;
+
+  /// No description provided for @onchainHistoryFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get onchainHistoryFailed;
+
+  /// No description provided for @onchainHistoryCopyTxid.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin ID transaksi'**
+  String get onchainHistoryCopyTxid;
 
   /// No description provided for @networkTestnet.
   ///
