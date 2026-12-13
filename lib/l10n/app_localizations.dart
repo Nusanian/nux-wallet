@@ -5755,6 +5755,222 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mengerti'**
   String get bigChannelUnderstand;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan Saldo Channel'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoverySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamatkan saldo channel lama ke dompet on-chain'**
+  String get recoverySubtitle;
+
+  /// No description provided for @recoveryIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Bila aplikasi pernah dihapus atau kamu ganti HP, saldo channel lama mungkin masih bisa dipulihkan ke dompet on-chain kamu. Pemeriksaan dan pemulihan hanya berjalan di dalam aplikasi ini.'**
+  String get recoveryIntro;
+
+  /// No description provided for @recoveryAntiScam.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin KMKS tidak akan pernah meminta frasa kamu. Jangan kirim frasa ke siapa pun yang mengaku bisa memulihkan saldo.'**
+  String get recoveryAntiScam;
+
+  /// No description provided for @recoveryChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa saldo channel lama…'**
+  String get recoveryChecking;
+
+  /// No description provided for @recoveryCheckButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa Saldo Channel Lama'**
+  String get recoveryCheckButton;
+
+  /// No description provided for @recoveryNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ditemukan saldo channel lama untuk dompet ini.'**
+  String get recoveryNotFound;
+
+  /// No description provided for @recoveryFoundTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel lama ditemukan'**
+  String get recoveryFoundTitle;
+
+  /// No description provided for @recoveryFoundBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel lama ditemukan: {amount}. Dana ini bisa dipulihkan ke dompet on-chain kamu.'**
+  String recoveryFoundBody(String amount);
+
+  /// No description provided for @recoveryHomeCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel lama ditemukan: {amount}'**
+  String recoveryHomeCardTitle(String amount);
+
+  /// No description provided for @recoveryHomeCardBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk memulihkannya ke dompet on-chain kamu.'**
+  String get recoveryHomeCardBody;
+
+  /// No description provided for @recoveryStateOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel lama masih terbuka di LSP. Dana bisa dipulihkan sesudah penutupannya terkonfirmasi jaringan — periksa lagi nanti.'**
+  String get recoveryStateOpen;
+
+  /// No description provided for @recoveryStateWaitingClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Channel lama sudah ditutup, menunggu transaksi penutupnya disiarkan. Periksa lagi nanti.'**
+  String get recoveryStateWaitingClose;
+
+  /// No description provided for @recoveryStateWaitingConfirmation.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi jaringan. Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal, dana tidak hilang.'**
+  String get recoveryStateWaitingConfirmation;
+
+  /// No description provided for @recoveryStateReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap dipulihkan ke dompet on-chain kamu.'**
+  String get recoveryStateReady;
+
+  /// No description provided for @recoveryStateTooSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo ini terlalu kecil untuk dipulihkan: biaya pemulihan melebihi nilainya.'**
+  String get recoveryStateTooSmall;
+
+  /// No description provided for @recoveryStateAlreadySwept.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo ini sudah dipulihkan sebelumnya.'**
+  String get recoveryStateAlreadySwept;
+
+  /// No description provided for @recoveryStateBroadcast.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemulihan sudah disiarkan, menunggu konfirmasi jaringan. Dana masuk dompet on-chain sesudah terkonfirmasi.'**
+  String get recoveryStateBroadcast;
+
+  /// No description provided for @recoveryStateUnverified.
+  ///
+  /// In id, this message translates to:
+  /// **'Data channel lama ini tidak cocok dengan dompet kamu, jadi tidak ada yang dipulihkan. Hubungi Admin KMKS bila kamu merasa ini keliru.'**
+  String get recoveryStateUnverified;
+
+  /// No description provided for @recoveryAmountLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo channel lama: {amount}'**
+  String recoveryAmountLine(String amount);
+
+  /// No description provided for @recoveryFeeLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya pemulihan: {amount}'**
+  String recoveryFeeLine(String amount);
+
+  /// No description provided for @recoveryNetLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu menerima: {amount}'**
+  String recoveryNetLine(String amount);
+
+  /// No description provided for @recoveryTotalLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Total kamu menerima: {amount}'**
+  String recoveryTotalLine(String amount);
+
+  /// No description provided for @recoverySweepButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan Sekarang'**
+  String get recoverySweepButton;
+
+  /// No description provided for @recoverySweepAllButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan Semua'**
+  String get recoverySweepAllButton;
+
+  /// No description provided for @recoveryConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan saldo channel?'**
+  String get recoveryConfirmTitle;
+
+  /// No description provided for @recoveryConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebesar {amount} akan dipulihkan ke dompet on-chain kamu, sesudah biaya pemulihan {fee}. Tindakan ini tidak bisa dibatalkan sesudah disiarkan.'**
+  String recoveryConfirmBody(String amount, String fee);
+
+  /// No description provided for @recoveryConfirmAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, Pulihkan'**
+  String get recoveryConfirmAction;
+
+  /// No description provided for @recoveryCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get recoveryCancel;
+
+  /// No description provided for @recoveryLegacy.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet ini tidak punya frasa backup, jadi pemulihan saldo channel tidak tersedia. Hubungi Admin KMKS untuk dibantu.'**
+  String get recoveryLegacy;
+
+  /// No description provided for @recoveryCustomLsp.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemeriksaan otomatis ini hanya mencakup channel ke LSP resmi KMKS. Channel ke LSP pilihanmu sendiri belum bisa diperiksa dari sini — hubungi operator LSP itu atau Admin KMKS.'**
+  String get recoveryCustomLsp;
+
+  /// No description provided for @recoveryErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemeriksaan gagal karena jaringan. Periksa koneksi lalu coba lagi.'**
+  String get recoveryErrorNetwork;
+
+  /// No description provided for @recoveryErrorServer.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan pemeriksaan sedang tidak terjangkau. Coba lagi nanti.'**
+  String get recoveryErrorServer;
+
+  /// No description provided for @recoveryErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemulihan belum bisa dijalankan. Coba lagi nanti.'**
+  String get recoveryErrorGeneric;
+
+  /// No description provided for @recoveryRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get recoveryRetry;
+
+  /// No description provided for @recoveryDoneLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai — dana masuk dompet on-chain sesudah konfirmasi jaringan.'**
+  String get recoveryDoneLine;
 }
 
 class _AppLocalizationsDelegate

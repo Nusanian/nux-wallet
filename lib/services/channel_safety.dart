@@ -130,6 +130,8 @@ class ChannelSafetyStore {
   static const _phraseVerifiedNodeKey =
       'channel_safety_phrase_verified_node_v1';
   static const _moveInProgressKey = 'channel_safety_move_in_progress_v1';
+  static const _recoveryCheckPendingKey =
+      'channel_safety_recovery_check_pending_v1';
 
   /// Apakah lembar edukasi channel besar sudah pernah tampil.
   /// Gagal baca diperlakukan sebagai sudah tampil — edukasi
@@ -218,6 +220,41 @@ class ChannelSafetyStore {
     } catch (_) {
       // Gagal hapus: pemeriksaan keadaan selesai berikutnya
       // mencoba lagi.
+    }
+  }
+
+  /// Apakah pemeriksaan channel yatim sesudah restore frasa
+  /// masih menunggu dijalankan (sekali, saat Beranda tampil
+  /// dan pil LSP hijau). Gagal baca dianggap tidak menunggu.
+  Future<bool> recoveryCheckPending() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_recoveryCheckPendingKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Tandai restore frasa baru terjadi: periksa channel yatim
+  /// sekali pada kesempatan berikutnya.
+  Future<void> markRecoveryCheckPending() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_recoveryCheckPendingKey, true);
+    } catch (_) {
+      // Gagal simpan: tombol manual di Keamanan Dana tetap ada.
+    }
+  }
+
+  /// Pemeriksaan sesudah restore sudah dijalankan (hasil apa
+  /// pun yang berhasil dibaca server).
+  Future<void> clearRecoveryCheckPending() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_recoveryCheckPendingKey);
+    } catch (_) {
+      // Gagal hapus: pemeriksaan berikutnya mengulang deteksi
+      // yang idempoten, bukan menyapu dua kali.
     }
   }
 }

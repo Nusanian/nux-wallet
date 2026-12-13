@@ -27,9 +27,8 @@ import 'move_phone_screen.dart';
 /// frasa mendapat teks jujur berbeda: tidak ada perlindungan
 /// frasa sama sekali.
 ///
-/// Layar ini TIDAK menampilkan tombol pemulihan saldo
-/// channel — fitur itu belum dibangun; layar adalah
-/// kebenaran.
+/// Tombol Pulihkan Saldo Channel membuka layar pemulihan
+/// (deteksi channel yatim + sapuan lokal, rancangan §4).
 class SecurityStatusScreen extends StatefulWidget {
   final LspService lspService;
 
@@ -37,11 +36,15 @@ class SecurityStatusScreen extends StatefulWidget {
   final List<String>? mnemonicWords;
   final bool legacyWallet;
 
+  /// Buka layar Pemulihan Saldo Channel.
+  final VoidCallback? onRecover;
+
   const SecurityStatusScreen({
     super.key,
     required this.lspService,
     required this.mnemonicWords,
     required this.legacyWallet,
+    this.onRecover,
   });
 
   @override
@@ -203,7 +206,35 @@ class _SecurityStatusScreenState extends State<SecurityStatusScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: widget.onRecover,
+              icon: const Icon(
+                Icons.savings_rounded,
+                color: Color(0xFF34D399),
+                size: 18,
+              ),
+              label: Text(
+                context.l10n.recoveryTitle,
+                style: const TextStyle(color: Color(0xFF34D399)),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                  color: const Color(0xFF34D399).withValues(alpha: 0.3),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
+            Text(
+              context.l10n.recoverySubtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5, color: context.palette.muted),
+            ),
+            const SizedBox(height: 16),
             Text(
               context.l10n.movePhoneSubtitle,
               textAlign: TextAlign.center,

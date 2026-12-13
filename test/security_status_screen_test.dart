@@ -97,8 +97,8 @@ void main() {
       find.text('Tutup channel dulu, baru hapus atau ganti HP'),
       findsOneWidget,
     );
-    // Fitur pemulihan belum dibangun: tombolnya tidak boleh ada.
-    expect(find.textContaining('Pulihkan Saldo Channel'), findsNothing);
+    // Fitur pemulihan sudah dibangun: tombolnya wajib ada.
+    expect(find.text('Pulihkan Saldo Channel'), findsOneWidget);
     await _dispose(tester);
   });
 

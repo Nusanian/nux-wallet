@@ -23,6 +23,7 @@ import 'theme.dart';
 import 'screens/backup_screen.dart';
 import 'screens/jelajah_screen.dart';
 import 'screens/receive_screen.dart';
+import 'screens/channel_recovery_screen.dart';
 import 'screens/move_phone_screen.dart';
 import 'screens/restore_screen.dart';
 import 'screens/security_status_screen.dart';
@@ -37,6 +38,7 @@ import 'screens/privacy_policy_screen.dart';
 import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
+import 'services/channel_recovery_service.dart';
 import 'services/channel_safety.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
@@ -166,6 +168,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// True sesudah listener FCM (onTokenRefresh, onMessageOpenedApp,
   /// onMessage) dipasang — sekali per sesi aplikasi, bukan per boot.
   bool _pushTokenRefreshSetup = false;
+
+  /// Layanan pemulihan saldo channel — dibuat di _bootInner
+  /// dari seed dompet (hanya di memori). Null sebelum boot.
+  ChannelRecoveryService? _recoveryService;
+
+  /// Profil LSP aktif adalah LSP resmi KMKS (deteksi pemulihan
+  /// v1 hanya mencakupnya).
+  bool _isOfficialLsp = true;
+
+  /// Channel yatim hasil deteksi terakhir (kartu Beranda);
+  /// null = belum diperiksa sesi ini.
+  List<OrphanChannel>? _orphanChannels;
+
+  /// True selama pemeriksaan channel yatim otomatis berjalan.
+  bool _recoveryChecking = false;
 
   /// Boot yang sedang berjalan (bila ada): future-nya ditunggu
   /// tombol lewati-ke-offline di splash sebelum boot offline
@@ -789,6 +806,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (connected) {
         // LSP baru terkoneksi → daftarkan token push (Fase 3).
         unawaited(_registerPushToken());
+        // Pil hijau + tanda restore menunggu → periksa channel
+        // yatim sekali (pemulihan saldo sesudah restore frasa).
+        unawaited(_maybeCheckOrphanChannels());
       }
     }
   }
@@ -823,6 +843,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } catch (_) {
       // Gagal-diam — retry di konek berikutnya.
     }
+  }
+
+  /// Pemeriksaan channel yatim otomatis sesudah restore frasa:
+  /// hanya bila tandanya menunggu, dompet berfrasa, dan LSP
+  /// resmi. Hasil ditemukan memunculkan kartu Beranda; hasil
+  /// kosong membersihkan tanda. Kegagalan jaringan membiarkan
+  /// tanda menunggu kesempatan berikutnya.
+  Future<void> _maybeCheckOrphanChannels() async {
+    final service = _recoveryService;
+    if (service == null || _recoveryChecking || _legacyWallet) return;
+    if (!_isOfficialLsp || _tabIndex != 0) return;
+    final pending = await ChannelSafetyStore().recoveryCheckPending();
+    if (!pending || !mounted) return;
+    _recoveryChecking = true;
+    try {
+      final nodeId = await lspService.ownNodeId();
+      final channels = await service.detectAndEnrich(nodeId);
+      await ChannelSafetyStore().clearRecoveryCheckPending();
+      if (mounted) setState(() => _orphanChannels = channels);
+    } catch (_) {
+      // Gagal-diam: tanda tetap menunggu konek berikutnya.
+    } finally {
+      _recoveryChecking = false;
+    }
+  }
+
+  /// Buka layar Pemulihan Saldo Channel (dari kartu Beranda
+  /// atau tombol Keamanan Dana di Profil).
+  void _openRecovery() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChannelRecoveryScreen(
+          recoveryService: _recoveryService,
+          nodeIdLoader: () => lspService.ownNodeId(),
+          destAddressLoader: () => lspService.onchainAddress(),
+          legacyWallet: _legacyWallet,
+          isOfficialLsp: _isOfficialLsp,
+          initialChannels: _orphanChannels,
+        ),
+      ),
+    ).then((_) {
+      if (mounted) _refreshDashboard();
+    });
   }
 
   /// Pasang listener FCM sekali per sesi aplikasi (Fase 3):
@@ -1027,6 +1091,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         nodeSecretKey: deriveNodeSecretKey(seedBytes),
       );
       _pushTokenIsTestnet = lspProfile.isTestnet;
+      // Pemulihan saldo channel: layanan deteksi + sapuan dari
+      // seed yang sama (hanya di memori, tidak disimpan).
+      _isOfficialLsp = lspProfile.id == 'official';
+      _recoveryService = ChannelRecoveryService(
+        seedBytes: seedBytes,
+        nodeSecretKey: deriveNodeSecretKey(seedBytes),
+        hasPhrase: !_legacyWallet,
+        isOfficialLsp: _isOfficialLsp,
+      );
       _setupPushTokenRefresh();
       // Muat himpunan "sudah diberitahu" pengamat jalur siap
       // SEBELUM refresh pertama — tanpa ini pemeriksaan pertama
@@ -1428,6 +1501,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Dompet berganti: pengingat pindah HP dompet lama tidak
     // diwarisi dompet hasil restore.
     unawaited(ChannelSafetyStore().clearMoveInProgress());
+    // Restore frasa: periksa channel yatim sekali sesudah boot
+    // + pil LSP hijau (pemulihan saldo channel lama).
+    unawaited(ChannelSafetyStore().markRecoveryCheckPending());
     if (!mounted) return;
     setState(() {
       _mnemonicWords = null;
@@ -1436,6 +1512,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _balanceBreakdown = null;
       _payments = const [];
       _movePhoneReminder = false;
+      _orphanChannels = null;
       // Primer ulang: riwayat dompet hasil restore tidak boleh memicu
       // bunyi koin masuk saat muat pertama.
       _paymentsPrimed = false;
@@ -1520,8 +1597,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Offline dibuka ke mainnet atas keputusan soak NUX
       // 25 Nov 2026 (sudah diuji + lolos).
       return SplashScreen(
-        onSkipToOffline:
-            !_bootOfflineMode ? _skipToOfflineBoot : null,
+        onSkipToOffline: !_bootOfflineMode ? _skipToOfflineBoot : null,
       );
     }
     if (_bootError != null) {
@@ -1824,8 +1900,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         label: !lspService.isRunning
                             ? context.l10n.lightningConnecting
                             : _lspConnected
-                                ? context.l10n.lightningActive
-                                : context.l10n.lightningLspDisconnected,
+                            ? context.l10n.lightningActive
+                            : context.l10n.lightningLspDisconnected,
                       ),
                     ],
                   ),
@@ -1885,6 +1961,84 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
+                // Kartu pemulihan: saldo channel lama ditemukan
+                // deteksi sesudah restore — ketuk untuk memulihkan.
+                if ((_orphanChannels ?? const <OrphanChannel>[]).any(
+                  (c) =>
+                      c.state != RecoveryChannelState.alreadySwept &&
+                      c.displayValueNusan > 0,
+                ))
+                  GestureDetector(
+                    onTap: _openRecovery,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF10B981)
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.savings_rounded,
+                            color: Color(0xFF34D399),
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.recoveryHomeCardTitle(
+                                    context.formatWalletAmount(
+                                      BigInt.from(
+                                            (_orphanChannels ??
+                                                    const <OrphanChannel>[])
+                                                .where(
+                                                  (c) =>
+                                                      c.state !=
+                                                      RecoveryChannelState
+                                                          .alreadySwept,
+                                                )
+                                                .fold<int>(
+                                                  0,
+                                                  (sum, c) =>
+                                                      sum + c.displayValueNusan,
+                                                ),
+                                          ) *
+                                          BigInt.from(1000),
+                                    ),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.l10n.recoveryHomeCardBody,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: context.palette.secondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: context.palette.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 // Pengingat pindah HP: penutupan channel dari
                 // alur aman sudah dimulai dan belum terbukti
                 // selesai — aplikasi yang dibuka lagi wajib
@@ -1908,8 +2062,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       margin: const EdgeInsets.fromLTRB(18, 0, 18, 4),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B)
-                            .withValues(alpha: 0.12),
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: const Color(0xFFF59E0B)
@@ -1926,8 +2079,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   context.l10n.moveReminderTitle,
@@ -2097,6 +2249,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
               onResetWallet: _resetWalletWithPhrase,
               onRestoreWallet: _restoreWalletWithPhrase,
+              onOpenRecovery: _openRecovery,
               onShareLog: _shareNodeLog,
               onCheckUpdate: _cekUpdateManual,
               onOpenPrivacyPolicy: () {
@@ -2145,14 +2298,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: Row(
               children: [
-                _tab(0, Icons.home_rounded, Icons.home_outlined,
-                    context.l10n.home),
-                _tab(1, Icons.storefront_rounded,
-                    Icons.storefront_outlined, context.l10n.market),
-                _tab(2, Icons.history_rounded, Icons.history_outlined,
-                    context.l10n.history),
-                _tab(3, Icons.person_rounded,
-                    Icons.person_outline_rounded, context.l10n.profile),
+                _tab(
+                  0,
+                  Icons.home_rounded,
+                  Icons.home_outlined,
+                  context.l10n.home,
+                ),
+                _tab(
+                  1,
+                  Icons.storefront_rounded,
+                  Icons.storefront_outlined,
+                  context.l10n.market,
+                ),
+                _tab(
+                  2,
+                  Icons.history_rounded,
+                  Icons.history_outlined,
+                  context.l10n.history,
+                ),
+                _tab(
+                  3,
+                  Icons.person_rounded,
+                  Icons.person_outline_rounded,
+                  context.l10n.profile,
+                ),
               ],
             ),
           ),
@@ -2442,6 +2611,9 @@ class _ProfilePage extends StatelessWidget {
   /// pergantian dompet (lihat _restoreWalletWithPhrase di HomeScreen).
   final Future<void> Function(String mnemonic) onRestoreWallet;
 
+  /// Buka layar Pemulihan Saldo Channel dari Keamanan Dana.
+  final VoidCallback onOpenRecovery;
+
   /// Bagikan berkas log node lewat share sheet (lihat _shareNodeLog
   /// di HomeScreen) — membantu pemeriksaan saat aplikasi bermasalah.
   final VoidCallback onShareLog;
@@ -2465,6 +2637,7 @@ class _ProfilePage extends StatelessWidget {
     required this.onViewBackup,
     required this.onResetWallet,
     required this.onRestoreWallet,
+    required this.onOpenRecovery,
     required this.onShareLog,
     required this.onCheckUpdate,
     required this.onOpenStoreMode,
@@ -2914,6 +3087,7 @@ class _ProfilePage extends StatelessWidget {
                     lspService: lspService,
                     mnemonicWords: mnemonicWords,
                     legacyWallet: legacyWallet,
+                    onRecover: onOpenRecovery,
                   ),
                 ),
               );
@@ -2985,8 +3159,7 @@ class _ProfilePage extends StatelessWidget {
           GestureDetector(
             onTap: () async {
               final nodeId = await lspService.ownNodeId();
-              final unlocked =
-                  await StoreLicenseService().isUnlocked(nodeId);
+              final unlocked = await StoreLicenseService().isUnlocked(nodeId);
               if (!context.mounted) return;
               Navigator.push(
                 context,
@@ -3280,8 +3453,8 @@ class _ProfilePage extends StatelessWidget {
               future: lspService.ownNodeId(),
               builder: (ctx, snap) {
                 final nodeId = snap.data;
-                final belumJalan = snap.connectionState ==
-                        ConnectionState.done &&
+                final belumJalan =
+                    snap.connectionState == ConnectionState.done &&
                     nodeId == null;
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3360,14 +3533,10 @@ class _ProfilePage extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: nodeId),
-                          );
+                          await Clipboard.setData(ClipboardData(text: nodeId));
                           if (!ctx.mounted) return;
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(context.l10n.txCopied),
-                            ),
+                            SnackBar(content: Text(context.l10n.txCopied)),
                           );
                         },
                       ),
@@ -3628,10 +3797,7 @@ class _ProfilePage extends StatelessWidget {
               onPressed: onOpenPrivacyPolicy,
               child: Text(
                 context.l10n.privacyPolicy,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 12.5, color: context.palette.muted),
               ),
             ),
           ),

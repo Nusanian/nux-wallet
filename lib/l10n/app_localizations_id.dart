@@ -3255,4 +3255,144 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bigChannelUnderstand => 'Mengerti';
+
+  @override
+  String get recoveryTitle => 'Pulihkan Saldo Channel';
+
+  @override
+  String get recoverySubtitle =>
+      'Selamatkan saldo channel lama ke dompet on-chain';
+
+  @override
+  String get recoveryIntro =>
+      'Bila aplikasi pernah dihapus atau kamu ganti HP, saldo channel lama mungkin masih bisa dipulihkan ke dompet on-chain kamu. Pemeriksaan dan pemulihan hanya berjalan di dalam aplikasi ini.';
+
+  @override
+  String get recoveryAntiScam =>
+      'Admin KMKS tidak akan pernah meminta frasa kamu. Jangan kirim frasa ke siapa pun yang mengaku bisa memulihkan saldo.';
+
+  @override
+  String get recoveryChecking => 'Memeriksa saldo channel lama…';
+
+  @override
+  String get recoveryCheckButton => 'Periksa Saldo Channel Lama';
+
+  @override
+  String get recoveryNotFound =>
+      'Tidak ditemukan saldo channel lama untuk dompet ini.';
+
+  @override
+  String get recoveryFoundTitle => 'Saldo channel lama ditemukan';
+
+  @override
+  String recoveryFoundBody(String amount) {
+    return 'Saldo channel lama ditemukan: $amount. Dana ini bisa dipulihkan ke dompet on-chain kamu.';
+  }
+
+  @override
+  String recoveryHomeCardTitle(String amount) {
+    return 'Saldo channel lama ditemukan: $amount';
+  }
+
+  @override
+  String get recoveryHomeCardBody =>
+      'Ketuk untuk memulihkannya ke dompet on-chain kamu.';
+
+  @override
+  String get recoveryStateOpen =>
+      'Channel lama masih terbuka di LSP. Dana bisa dipulihkan sesudah penutupannya terkonfirmasi jaringan — periksa lagi nanti.';
+
+  @override
+  String get recoveryStateWaitingClose =>
+      'Channel lama sudah ditutup, menunggu transaksi penutupnya disiarkan. Periksa lagi nanti.';
+
+  @override
+  String get recoveryStateWaitingConfirmation =>
+      'Menunggu konfirmasi jaringan. Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal, dana tidak hilang.';
+
+  @override
+  String get recoveryStateReady => 'Siap dipulihkan ke dompet on-chain kamu.';
+
+  @override
+  String get recoveryStateTooSmall =>
+      'Saldo ini terlalu kecil untuk dipulihkan: biaya pemulihan melebihi nilainya.';
+
+  @override
+  String get recoveryStateAlreadySwept =>
+      'Saldo ini sudah dipulihkan sebelumnya.';
+
+  @override
+  String get recoveryStateBroadcast =>
+      'Pemulihan sudah disiarkan, menunggu konfirmasi jaringan. Dana masuk dompet on-chain sesudah terkonfirmasi.';
+
+  @override
+  String get recoveryStateUnverified =>
+      'Data channel lama ini tidak cocok dengan dompet kamu, jadi tidak ada yang dipulihkan. Hubungi Admin KMKS bila kamu merasa ini keliru.';
+
+  @override
+  String recoveryAmountLine(String amount) {
+    return 'Saldo channel lama: $amount';
+  }
+
+  @override
+  String recoveryFeeLine(String amount) {
+    return 'Biaya pemulihan: $amount';
+  }
+
+  @override
+  String recoveryNetLine(String amount) {
+    return 'Kamu menerima: $amount';
+  }
+
+  @override
+  String recoveryTotalLine(String amount) {
+    return 'Total kamu menerima: $amount';
+  }
+
+  @override
+  String get recoverySweepButton => 'Pulihkan Sekarang';
+
+  @override
+  String get recoverySweepAllButton => 'Pulihkan Semua';
+
+  @override
+  String get recoveryConfirmTitle => 'Pulihkan saldo channel?';
+
+  @override
+  String recoveryConfirmBody(String amount, String fee) {
+    return 'Sebesar $amount akan dipulihkan ke dompet on-chain kamu, sesudah biaya pemulihan $fee. Tindakan ini tidak bisa dibatalkan sesudah disiarkan.';
+  }
+
+  @override
+  String get recoveryConfirmAction => 'Ya, Pulihkan';
+
+  @override
+  String get recoveryCancel => 'Batal';
+
+  @override
+  String get recoveryLegacy =>
+      'Dompet ini tidak punya frasa backup, jadi pemulihan saldo channel tidak tersedia. Hubungi Admin KMKS untuk dibantu.';
+
+  @override
+  String get recoveryCustomLsp =>
+      'Pemeriksaan otomatis ini hanya mencakup channel ke LSP resmi KMKS. Channel ke LSP pilihanmu sendiri belum bisa diperiksa dari sini — hubungi operator LSP itu atau Admin KMKS.';
+
+  @override
+  String get recoveryErrorNetwork =>
+      'Pemeriksaan gagal karena jaringan. Periksa koneksi lalu coba lagi.';
+
+  @override
+  String get recoveryErrorServer =>
+      'Layanan pemeriksaan sedang tidak terjangkau. Coba lagi nanti.';
+
+  @override
+  String get recoveryErrorGeneric =>
+      'Pemulihan belum bisa dijalankan. Coba lagi nanti.';
+
+  @override
+  String get recoveryRetry => 'Coba Lagi';
+
+  @override
+  String get recoveryDoneLine =>
+      'Selesai — dana masuk dompet on-chain sesudah konfirmasi jaringan.';
 }

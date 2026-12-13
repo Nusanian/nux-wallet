@@ -3251,4 +3251,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bigChannelUnderstand => 'Got it';
+
+  @override
+  String get recoveryTitle => 'Recover Channel Balance';
+
+  @override
+  String get recoverySubtitle =>
+      'Rescue an old channel balance to your on-chain wallet';
+
+  @override
+  String get recoveryIntro =>
+      'If the app was deleted or you switched phones, an old channel balance may still be recoverable to your on-chain wallet. Checking and recovery happen only inside this app.';
+
+  @override
+  String get recoveryAntiScam =>
+      'Admin KMKS will never ask for your phrase. Never send your phrase to anyone claiming they can recover your balance.';
+
+  @override
+  String get recoveryChecking => 'Checking for an old channel balance…';
+
+  @override
+  String get recoveryCheckButton => 'Check Old Channel Balance';
+
+  @override
+  String get recoveryNotFound =>
+      'No old channel balance was found for this wallet.';
+
+  @override
+  String get recoveryFoundTitle => 'Old channel balance found';
+
+  @override
+  String recoveryFoundBody(String amount) {
+    return 'Old channel balance found: $amount. These funds can be recovered to your on-chain wallet.';
+  }
+
+  @override
+  String recoveryHomeCardTitle(String amount) {
+    return 'Old channel balance found: $amount';
+  }
+
+  @override
+  String get recoveryHomeCardBody =>
+      'Tap to recover it to your on-chain wallet.';
+
+  @override
+  String get recoveryStateOpen =>
+      'The old channel is still open at the LSP. Funds can be recovered once its closing is confirmed by the network — check again later.';
+
+  @override
+  String get recoveryStateWaitingClose =>
+      'The old channel is closed, waiting for its closing transaction to be broadcast. Check again later.';
+
+  @override
+  String get recoveryStateWaitingConfirmation =>
+      'Waiting for network confirmation. On this network blocks are mined on a schedule, so the wait can take days — that is normal, funds are not lost.';
+
+  @override
+  String get recoveryStateReady => 'Ready to recover to your on-chain wallet.';
+
+  @override
+  String get recoveryStateTooSmall =>
+      'This balance is too small to recover: the recovery fee exceeds its value.';
+
+  @override
+  String get recoveryStateAlreadySwept =>
+      'This balance was already recovered earlier.';
+
+  @override
+  String get recoveryStateBroadcast =>
+      'Recovery has been broadcast, waiting for network confirmation. Funds land in your on-chain wallet once confirmed.';
+
+  @override
+  String get recoveryStateUnverified =>
+      'This old channel data does not match your wallet, so nothing was recovered. Contact Admin KMKS if you believe this is wrong.';
+
+  @override
+  String recoveryAmountLine(String amount) {
+    return 'Old channel balance: $amount';
+  }
+
+  @override
+  String recoveryFeeLine(String amount) {
+    return 'Recovery fee: $amount';
+  }
+
+  @override
+  String recoveryNetLine(String amount) {
+    return 'You receive: $amount';
+  }
+
+  @override
+  String recoveryTotalLine(String amount) {
+    return 'Total you receive: $amount';
+  }
+
+  @override
+  String get recoverySweepButton => 'Recover Now';
+
+  @override
+  String get recoverySweepAllButton => 'Recover All';
+
+  @override
+  String get recoveryConfirmTitle => 'Recover channel balance?';
+
+  @override
+  String recoveryConfirmBody(String amount, String fee) {
+    return '$amount will be recovered to your on-chain wallet, after the $fee recovery fee. This cannot be undone once broadcast.';
+  }
+
+  @override
+  String get recoveryConfirmAction => 'Yes, Recover';
+
+  @override
+  String get recoveryCancel => 'Cancel';
+
+  @override
+  String get recoveryLegacy =>
+      'This wallet has no backup phrase, so channel balance recovery is not available. Contact Admin KMKS for help.';
+
+  @override
+  String get recoveryCustomLsp =>
+      'This automatic check only covers channels to the official KMKS LSP. Channels to your own chosen LSP cannot be checked from here yet — contact that LSP operator or Admin KMKS.';
+
+  @override
+  String get recoveryErrorNetwork =>
+      'The check failed because of the network. Check your connection and try again.';
+
+  @override
+  String get recoveryErrorServer =>
+      'The checking service is unreachable right now. Try again later.';
+
+  @override
+  String get recoveryErrorGeneric =>
+      'Recovery cannot run yet. Try again later.';
+
+  @override
+  String get recoveryRetry => 'Try Again';
+
+  @override
+  String get recoveryDoneLine =>
+      'Done — funds land in your on-chain wallet after network confirmation.';
 }
