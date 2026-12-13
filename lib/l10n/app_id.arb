@@ -280,6 +280,7 @@
   "txInvoiceNotSavedNote": "Invoice ini dibuat sebelum fitur simpan invoice tersedia, jadi string invoice-nya tidak tersimpan di aplikasi dan tidak bisa ditampilkan kembali.",
   "txProcessingNote": "Uangmu aman dan sedang menunggu giliran tercatat di jaringan. Akan selesai sendiri.",
   "txJitNote": "Pembayaran ini sekaligus membuatkan jalur penerimaan baru untukmu, jadi ada potongan biaya pembuatan 0,5%. Pembayaran berikutnya lewat jalur ini tidak dipotong lagi.",
+  "txHeldNote": "Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.",
   "txCopied": "Disalin",
   "receiveRestoredHint": "Invoice terakhir yang belum dibayar dipulihkan dari simpanan.",
   "backupWallet": "Pencadangan Dompet",
@@ -323,9 +324,19 @@
   "receiveNoteHint": "cth. SPP November",
   "receiveExpiryLabel": "Masa berlaku",
   "receiveExpiry1h": "1 jam",
+  "receiveExpiry24h": "24 jam",
   "receiveExpiry26h": "26 jam",
   "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
+  "receiveHoldNote": "Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.",
+  "@receiveHoldNote": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveHoldUnavailableNote": "Invoice biasa dibuat — perlindungan terima saat aplikasi tertutup sedang tidak tersedia. Buka aplikasi saat pembayaran dikirim supaya pembayaran bisa masuk.",
   "receiveJitMinimumNote": "Untuk penerimaan pertama (sekaligus membuatkan jalur penerimaanmu), jumlah terkecilnya 1.000 nusan. Setelah jalurmu jadi, kamu bisa menerima berapa pun, termasuk di bawah 1.000 nusan.",
   "receiveTitle": "Terima NUX",
   "jitInfo": "Invoice Lightning dengan channel instan (JIT). Tidak perlu tunggu konfirmasi block.",

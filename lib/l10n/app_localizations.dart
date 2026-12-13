@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Pembayaran ini sekaligus membuatkan jalur penerimaan baru untukmu, jadi ada potongan biaya pembuatan 0,5%. Pembayaran berikutnya lewat jalur ini tidak dipotong lagi.'**
   String get txJitNote;
 
+  /// No description provided for @txHeldNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.'**
+  String get txHeldNote;
+
   /// No description provided for @txCopied.
   ///
   /// In id, this message translates to:
@@ -1232,6 +1238,12 @@ abstract class AppLocalizations {
   /// **'1 jam'**
   String get receiveExpiry1h;
 
+  /// No description provided for @receiveExpiry24h.
+  ///
+  /// In id, this message translates to:
+  /// **'24 jam'**
+  String get receiveExpiry24h;
+
   /// No description provided for @receiveExpiry26h.
   ///
   /// In id, this message translates to:
@@ -1249,6 +1261,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membuat invoice. Coba lagi.'**
   String get createInvoiceFailed;
+
+  /// No description provided for @receiveHoldNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.'**
+  String receiveHoldNote(String duration);
+
+  /// No description provided for @receiveHoldUnavailableNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice biasa dibuat — perlindungan terima saat aplikasi tertutup sedang tidak tersedia. Buka aplikasi saat pembayaran dikirim supaya pembayaran bisa masuk.'**
+  String get receiveHoldUnavailableNote;
 
   /// No description provided for @receiveJitMinimumNote.
   ///
