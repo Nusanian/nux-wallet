@@ -1,6 +1,7 @@
-ELNUX testnet — Sewa, Tokow, dan perbaikan node:
-- Sewa: etalase tampil, ikon tier di kartu plan, daftar order ditarik dari server, lacak order lama lewat ID, nama paket mengikuti bahasa aplikasi
-- Tokow: bisa dibuka tanpa lisensi (versi gratis) + tombol Buka Kunci, chip "Atur Diskon" di pesanan, email kontak di cara beli lisensi
-- Dompet: kolom frasa pemulihan kini hanya-baca (tempel saja), tombol "Bagikan", gerbang lisensi header/footer nota di Pengaturan Printer, lengkapi-otomatis Kategori produk
-- Node: node yatim diperbaiki (dimatikan saat aplikasi ditutup, dibersihkan saat dibuka lagi) dan di-boot ulang saat aplikasi kembali dibuka bila node mati
-- Ikon launcher kini oranye khas testnet, ikon 4 tab bawah baru, nama kelas manifest ditulis lengkap
+ELNUX testnet — masa berlaku invoice, FCM, keamanan channel:
+- Terima: pilihan masa berlaku invoice 1 jam / 26 jam / 2 hari (invoice buyer NuxP2P minimal 26 jam)
+- Status koneksi LSP di pil Beranda: kuning saat peer LSP putus
+- FCM: notifikasi pembayaran menunggu saat HTLC tertahan di LSP
+- Pencegahan kehilangan channel: peringatan restore nominal persis + peringatan restore menghapus dompet aktif, layar keamanan dana, alur pindah HP yang aman, edukasi channel besar pertama
+- Pemulihan saldo channel: deteksi channel yatim, sapu lokal, layar pemulihan
+- Ikon launcher tetap oranye khas testnet

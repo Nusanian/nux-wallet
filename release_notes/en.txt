@@ -1,6 +1,7 @@
-ELNUX testnet — Rental, Tokow, and node fixes:
-- Rental: showcase visible, tier icons on plan cards, order list pulled from the server, look up old orders by ID, package names follow the app language
-- Tokow: opens without a license (free version) + Unlock button, "Set Discount" chip on orders, contact email in the license purchase guide
-- Wallet: the restore phrase field is now read-only (paste only), "Share" button, license gate for receipt header/footer in Printer Settings, category autocomplete for products
-- Node: orphaned nodes fixed (stopped when the app closes, cleaned up when it opens again) and re-booted when the app resumes if the node died
-- Launcher icon is now testnet orange, new icons on the 4 bottom tabs, manifest class names fully qualified
+ELNUX testnet — invoice expiry, FCM, channel safety:
+- Receive: invoice expiry options 1 hour / 26 hours / 2 days (NuxP2P buyer invoices need at least 26 hours)
+- LSP connection status on the Home pill: yellow when the LSP peer is disconnected
+- FCM: pending payment notifications when an HTLC is held at the LSP
+- Channel-loss prevention: exact-amount restore warning + restore-deletes-active-wallet warning, funds safety screen, safe phone-move flow, first large-channel education
+- Channel balance recovery: orphan detection, local sweep, recovery screen
+- Launcher icon stays testnet orange
