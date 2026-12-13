@@ -86,6 +86,70 @@
     }
   },
   "onchainDepositConfirmationsUnknown": "Konfirmasi belum dapat dimuat",
+  "onchainSendTitle": "Kirim On-chain",
+  "onchainSendButton": "Kirim On-chain",
+  "onchainSendAddressLabel": "Alamat tujuan",
+  "onchainSendAddressHint": "nu1… atau alamat lama",
+  "onchainSendAmountLabel": "Nominal",
+  "onchainSendAll": "Kirim semua",
+  "onchainSendSpendable": "Bisa dikirim: {amount}",
+  "@onchainSendSpendable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendFeeEstimate": "Biaya jaringan (perkiraan): ≈ {amount}",
+  "@onchainSendFeeEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendFeeFallback": "Perkiraan biaya tidak tersedia — memakai tarif minimum jaringan. Transaksi bisa menunggu konfirmasi lebih lama.",
+  "onchainSendReceivedEstimate": "Tujuan menerima (perkiraan): ≈ {amount}",
+  "@onchainSendReceivedEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendAddressEmpty": "Isi alamat tujuan dulu.",
+  "onchainSendAddressInvalid": "Alamat tujuan tidak sah. Periksa kembali huruf demi huruf.",
+  "onchainSendAddressWrongNetworkMainnet": "Itu alamat testnet — aplikasi ini mainnet. Gunakan alamat mainnet (nu1…).",
+  "onchainSendAddressWrongNetworkTestnet": "Itu alamat mainnet — aplikasi ini testnet. Gunakan alamat testnet (tn1…).",
+  "onchainSendAmountInvalid": "Nominal tidak sah.",
+  "onchainSendAmountTooSmall": "Nominal terlalu kecil untuk dikirim on-chain.",
+  "onchainSendAmountTooBig": "Nominal + biaya melebihi saldo yang bisa dikirim.",
+  "onchainSendConfirmTitle": "Kirim on-chain?",
+  "onchainSendConfirmBody": "Periksa alamat tujuan huruf demi huruf. Kiriman on-chain tidak bisa dibatalkan.",
+  "onchainSendConfirmAmount": "Nominal: {amount}",
+  "@onchainSendConfirmAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendConfirmAll": "Kirim semua saldo yang bisa dikirim (cadangan channel disisakan).",
+  "onchainSendConfirmFee": "Biaya jaringan (perkiraan): ≈ {amount}",
+  "@onchainSendConfirmFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onchainSendConfirmMining": "Konfirmasi mengikuti jadwal penambangan jaringan — bisa menunggu, itu normal.",
+  "onchainSendConfirmButton": "Kirim",
+  "onchainSendSending": "Mengirim…",
+  "onchainSendSuccessTitle": "Terkirim ke jaringan",
+  "onchainSendSuccessBody": "Transaksi disiarkan dan menunggu konfirmasi jaringan terjadwal. Statusnya tampil di Riwayat sebagai diproses sampai terkonfirmasi.",
+  "onchainSendTxid": "ID transaksi",
+  "onchainSendFailed": "Pengiriman gagal. Dana tidak bergerak — coba lagi.",
   "networkTestnet": "Lightning Network • Testnet",
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning aktif — siap terima instan",

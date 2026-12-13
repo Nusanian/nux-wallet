@@ -153,6 +153,28 @@ class FeeEstimateService {
     }
   }
 
+  /// Tarif biaya live (nusan/vB) dari `/fee-estimates` target 6
+  /// konfirmasi — bahan Kirim On-chain, yang mengirim dengan
+  /// tarif EKSPLISIT ini supaya angka yang ditampilkan ke user
+  /// sebelum konfirmasi adalah tarif yang benar-benar dipakai
+  /// node (dan supaya estimator internal node yang bisa gagal
+  /// di testnet tidak mengunci pengiriman). Null bila
+  /// pengambilan atau parse-nya gagal — pemanggil memakai
+  /// tarif minimum jaringan yang ditampilkan terbuka.
+  Future<double?> fetchFeeRateSatPerVb() async {
+    try {
+      final respons = await _client
+          .get(Uri.parse('${AppConfig.electrsRestBase}/fee-estimates'))
+          .timeout(feeEstimateTimeout);
+      if (respons.statusCode != 200) return null;
+      final rates = parseFeeEstimates(jsonDecode(respons.body));
+      if (rates == null) return null;
+      return pickFeeRate(rates);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Tinggi blok ujung (tip) saat ini dari endpoint
   /// `/blocks/tip/height` — bahan perkiraan tinggi buka kunci
   /// dana tutup paksa (dialog tutup paksa, R3). Null bila

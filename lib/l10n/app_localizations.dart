@@ -410,6 +410,180 @@ abstract class AppLocalizations {
   /// **'Konfirmasi belum dapat dimuat'**
   String get onchainDepositConfirmationsUnknown;
 
+  /// No description provided for @onchainSendTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim On-chain'**
+  String get onchainSendTitle;
+
+  /// No description provided for @onchainSendButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim On-chain'**
+  String get onchainSendButton;
+
+  /// No description provided for @onchainSendAddressLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat tujuan'**
+  String get onchainSendAddressLabel;
+
+  /// No description provided for @onchainSendAddressHint.
+  ///
+  /// In id, this message translates to:
+  /// **'nu1… atau alamat lama'**
+  String get onchainSendAddressHint;
+
+  /// No description provided for @onchainSendAmountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal'**
+  String get onchainSendAmountLabel;
+
+  /// No description provided for @onchainSendAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim semua'**
+  String get onchainSendAll;
+
+  /// No description provided for @onchainSendSpendable.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dikirim: {amount}'**
+  String onchainSendSpendable(String amount);
+
+  /// No description provided for @onchainSendFeeEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan (perkiraan): ≈ {amount}'**
+  String onchainSendFeeEstimate(String amount);
+
+  /// No description provided for @onchainSendFeeFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan biaya tidak tersedia — memakai tarif minimum jaringan. Transaksi bisa menunggu konfirmasi lebih lama.'**
+  String get onchainSendFeeFallback;
+
+  /// No description provided for @onchainSendReceivedEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tujuan menerima (perkiraan): ≈ {amount}'**
+  String onchainSendReceivedEstimate(String amount);
+
+  /// No description provided for @onchainSendAddressEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi alamat tujuan dulu.'**
+  String get onchainSendAddressEmpty;
+
+  /// No description provided for @onchainSendAddressInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat tujuan tidak sah. Periksa kembali huruf demi huruf.'**
+  String get onchainSendAddressInvalid;
+
+  /// No description provided for @onchainSendAddressWrongNetworkMainnet.
+  ///
+  /// In id, this message translates to:
+  /// **'Itu alamat testnet — aplikasi ini mainnet. Gunakan alamat mainnet (nu1…).'**
+  String get onchainSendAddressWrongNetworkMainnet;
+
+  /// No description provided for @onchainSendAddressWrongNetworkTestnet.
+  ///
+  /// In id, this message translates to:
+  /// **'Itu alamat mainnet — aplikasi ini testnet. Gunakan alamat testnet (tn1…).'**
+  String get onchainSendAddressWrongNetworkTestnet;
+
+  /// No description provided for @onchainSendAmountInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal tidak sah.'**
+  String get onchainSendAmountInvalid;
+
+  /// No description provided for @onchainSendAmountTooSmall.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal terlalu kecil untuk dikirim on-chain.'**
+  String get onchainSendAmountTooSmall;
+
+  /// No description provided for @onchainSendAmountTooBig.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal + biaya melebihi saldo yang bisa dikirim.'**
+  String get onchainSendAmountTooBig;
+
+  /// No description provided for @onchainSendConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim on-chain?'**
+  String get onchainSendConfirmTitle;
+
+  /// No description provided for @onchainSendConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa alamat tujuan huruf demi huruf. Kiriman on-chain tidak bisa dibatalkan.'**
+  String get onchainSendConfirmBody;
+
+  /// No description provided for @onchainSendConfirmAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal: {amount}'**
+  String onchainSendConfirmAmount(String amount);
+
+  /// No description provided for @onchainSendConfirmAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim semua saldo yang bisa dikirim (cadangan channel disisakan).'**
+  String get onchainSendConfirmAll;
+
+  /// No description provided for @onchainSendConfirmFee.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya jaringan (perkiraan): ≈ {amount}'**
+  String onchainSendConfirmFee(String amount);
+
+  /// No description provided for @onchainSendConfirmMining.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi mengikuti jadwal penambangan jaringan — bisa menunggu, itu normal.'**
+  String get onchainSendConfirmMining;
+
+  /// No description provided for @onchainSendConfirmButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim'**
+  String get onchainSendConfirmButton;
+
+  /// No description provided for @onchainSendSending.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim…'**
+  String get onchainSendSending;
+
+  /// No description provided for @onchainSendSuccessTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Terkirim ke jaringan'**
+  String get onchainSendSuccessTitle;
+
+  /// No description provided for @onchainSendSuccessBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi disiarkan dan menunggu konfirmasi jaringan terjadwal. Statusnya tampil di Riwayat sebagai diproses sampai terkonfirmasi.'**
+  String get onchainSendSuccessBody;
+
+  /// No description provided for @onchainSendTxid.
+  ///
+  /// In id, this message translates to:
+  /// **'ID transaksi'**
+  String get onchainSendTxid;
+
+  /// No description provided for @onchainSendFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengiriman gagal. Dana tidak bergerak — coba lagi.'**
+  String get onchainSendFailed;
+
   /// No description provided for @networkTestnet.
   ///
   /// In id, this message translates to:

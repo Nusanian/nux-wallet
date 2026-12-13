@@ -182,6 +182,114 @@ class AppLocalizationsId extends AppLocalizations {
       'Konfirmasi belum dapat dimuat';
 
   @override
+  String get onchainSendTitle => 'Kirim On-chain';
+
+  @override
+  String get onchainSendButton => 'Kirim On-chain';
+
+  @override
+  String get onchainSendAddressLabel => 'Alamat tujuan';
+
+  @override
+  String get onchainSendAddressHint => 'nu1… atau alamat lama';
+
+  @override
+  String get onchainSendAmountLabel => 'Nominal';
+
+  @override
+  String get onchainSendAll => 'Kirim semua';
+
+  @override
+  String onchainSendSpendable(String amount) {
+    return 'Bisa dikirim: $amount';
+  }
+
+  @override
+  String onchainSendFeeEstimate(String amount) {
+    return 'Biaya jaringan (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendFeeFallback =>
+      'Perkiraan biaya tidak tersedia — memakai tarif minimum jaringan. Transaksi bisa menunggu konfirmasi lebih lama.';
+
+  @override
+  String onchainSendReceivedEstimate(String amount) {
+    return 'Tujuan menerima (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendAddressEmpty => 'Isi alamat tujuan dulu.';
+
+  @override
+  String get onchainSendAddressInvalid =>
+      'Alamat tujuan tidak sah. Periksa kembali huruf demi huruf.';
+
+  @override
+  String get onchainSendAddressWrongNetworkMainnet =>
+      'Itu alamat testnet — aplikasi ini mainnet. Gunakan alamat mainnet (nu1…).';
+
+  @override
+  String get onchainSendAddressWrongNetworkTestnet =>
+      'Itu alamat mainnet — aplikasi ini testnet. Gunakan alamat testnet (tn1…).';
+
+  @override
+  String get onchainSendAmountInvalid => 'Nominal tidak sah.';
+
+  @override
+  String get onchainSendAmountTooSmall =>
+      'Nominal terlalu kecil untuk dikirim on-chain.';
+
+  @override
+  String get onchainSendAmountTooBig =>
+      'Nominal + biaya melebihi saldo yang bisa dikirim.';
+
+  @override
+  String get onchainSendConfirmTitle => 'Kirim on-chain?';
+
+  @override
+  String get onchainSendConfirmBody =>
+      'Periksa alamat tujuan huruf demi huruf. Kiriman on-chain tidak bisa dibatalkan.';
+
+  @override
+  String onchainSendConfirmAmount(String amount) {
+    return 'Nominal: $amount';
+  }
+
+  @override
+  String get onchainSendConfirmAll =>
+      'Kirim semua saldo yang bisa dikirim (cadangan channel disisakan).';
+
+  @override
+  String onchainSendConfirmFee(String amount) {
+    return 'Biaya jaringan (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendConfirmMining =>
+      'Konfirmasi mengikuti jadwal penambangan jaringan — bisa menunggu, itu normal.';
+
+  @override
+  String get onchainSendConfirmButton => 'Kirim';
+
+  @override
+  String get onchainSendSending => 'Mengirim…';
+
+  @override
+  String get onchainSendSuccessTitle => 'Terkirim ke jaringan';
+
+  @override
+  String get onchainSendSuccessBody =>
+      'Transaksi disiarkan dan menunggu konfirmasi jaringan terjadwal. Statusnya tampil di Riwayat sebagai diproses sampai terkonfirmasi.';
+
+  @override
+  String get onchainSendTxid => 'ID transaksi';
+
+  @override
+  String get onchainSendFailed =>
+      'Pengiriman gagal. Dana tidak bergerak — coba lagi.';
+
+  @override
   String get networkTestnet => 'Lightning Network • Testnet';
 
   @override

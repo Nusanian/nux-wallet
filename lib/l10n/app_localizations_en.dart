@@ -182,6 +182,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainDepositConfirmationsUnknown => 'Confirmations unavailable';
 
   @override
+  String get onchainSendTitle => 'Send On-chain';
+
+  @override
+  String get onchainSendButton => 'Send On-chain';
+
+  @override
+  String get onchainSendAddressLabel => 'Destination address';
+
+  @override
+  String get onchainSendAddressHint => 'nu1… or a legacy address';
+
+  @override
+  String get onchainSendAmountLabel => 'Amount';
+
+  @override
+  String get onchainSendAll => 'Send all';
+
+  @override
+  String onchainSendSpendable(String amount) {
+    return 'Sendable: $amount';
+  }
+
+  @override
+  String onchainSendFeeEstimate(String amount) {
+    return 'Network fee (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendFeeFallback =>
+      'Fee estimate unavailable — using the network minimum rate. The transaction may wait longer for confirmation.';
+
+  @override
+  String onchainSendReceivedEstimate(String amount) {
+    return 'Destination receives (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendAddressEmpty => 'Enter a destination address first.';
+
+  @override
+  String get onchainSendAddressInvalid =>
+      'That destination address is not valid. Check it character by character.';
+
+  @override
+  String get onchainSendAddressWrongNetworkMainnet =>
+      'That is a testnet address — this app is mainnet. Use a mainnet address (nu1…).';
+
+  @override
+  String get onchainSendAddressWrongNetworkTestnet =>
+      'That is a mainnet address — this app is testnet. Use a testnet address (tn1…).';
+
+  @override
+  String get onchainSendAmountInvalid => 'That amount is not valid.';
+
+  @override
+  String get onchainSendAmountTooSmall =>
+      'That amount is too small to send on-chain.';
+
+  @override
+  String get onchainSendAmountTooBig =>
+      'Amount + fee exceeds the sendable balance.';
+
+  @override
+  String get onchainSendConfirmTitle => 'Send on-chain?';
+
+  @override
+  String get onchainSendConfirmBody =>
+      'Check the destination address character by character. An on-chain send cannot be undone.';
+
+  @override
+  String onchainSendConfirmAmount(String amount) {
+    return 'Amount: $amount';
+  }
+
+  @override
+  String get onchainSendConfirmAll =>
+      'Send all sendable balance (channel reserve is kept).';
+
+  @override
+  String onchainSendConfirmFee(String amount) {
+    return 'Network fee (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendConfirmMining =>
+      'Confirmation follows the network mining schedule — waiting is normal.';
+
+  @override
+  String get onchainSendConfirmButton => 'Send';
+
+  @override
+  String get onchainSendSending => 'Sending…';
+
+  @override
+  String get onchainSendSuccessTitle => 'Broadcast to the network';
+
+  @override
+  String get onchainSendSuccessBody =>
+      'The transaction is broadcast and waiting for scheduled network confirmation. It shows in History as processing until confirmed.';
+
+  @override
+  String get onchainSendTxid => 'Transaction ID';
+
+  @override
+  String get onchainSendFailed => 'Send failed. No funds moved — try again.';
+
+  @override
   String get networkTestnet => 'Lightning Network • Testnet';
 
   @override
