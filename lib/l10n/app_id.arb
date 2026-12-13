@@ -90,6 +90,7 @@
   "networkMainnet": "Lightning Network • Mainnet",
   "lightningActive": "Lightning aktif — siap terima instan",
   "lightningConnecting": "Menghubungkan Lightning…",
+  "lightningLspDisconnected": "LSP belum terhubung",
   "legacyStrip": "Dompet ini belum punya frasa backup. Buka tab Profil untuk membuat dompet baru dengan frasa sebelum menerima dana.",
   "send": "Kirim",
   "receive": "Terima",
@@ -320,6 +321,10 @@
   },
   "receiveNoteLabel": "Catatan (opsional)",
   "receiveNoteHint": "cth. SPP November",
+  "receiveExpiryLabel": "Masa berlaku",
+  "receiveExpiry1h": "1 jam",
+  "receiveExpiry26h": "26 jam",
+  "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
   "receiveJitMinimumNote": "Untuk penerimaan pertama (sekaligus membuatkan jalur penerimaanmu), jumlah terkecilnya 1.000 nusan. Setelah jalurmu jadi, kamu bisa menerima berapa pun, termasuk di bawah 1.000 nusan.",
   "receiveTitle": "Terima NUX",
@@ -477,7 +482,7 @@
   "restoreInvalidWords": "Frasa tidak valid — periksa ejaan dan urutan kata.",
   "restoreButton": "Pulihkan Dompet",
   "restoreConfirmTitle": "Pulihkan dompet ini?",
-  "restoreConfirmBody": "Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.",
+  "restoreConfirmBody": "Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Lanjutkan HANYA bila dompet aktif masih kosong, atau frasanya sudah dicadangkan. Frasa hanya memulihkan dompet — status channel Lightning tidak ikut pulih.",
   "restoreConfirmAction": "Hapus & Pulihkan",
   "restoreWorking": "Memulihkan dompet…",
   "restoreSuccess": "Dompet berhasil dipulihkan",
@@ -1647,5 +1652,166 @@
   "privacyLoadFailed": "Kebijakan privasi gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.",
   "privacyRetry": "Muat ulang",
   "privacySkipForNow": "Lewati untuk sekarang",
-  "channelOpenedLabel": "Dibuka"
+  "channelOpenedLabel": "Dibuka",
+  "restoreConfirmBodyAmount": "Dompet yang sedang aktif akan DIHAPUS PERMANEN beserta seluruh datanya. Memulihkan frasa apa pun — termasuk frasa dompet lain — menghapus dompet ini beserta channel-nya. Saldo channel kamu saat ini {amount}. Frasa TIDAK mengembalikannya dari dompet ini — channel dan saldonya tidak ikut pulih.",
+  "@restoreConfirmBodyAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckAmount": "Saya paham saldo channel sebesar {amount} tidak kembali dari frasa",
+  "@restoreConfirmCheckAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmCheckGeneric": "Saya paham saldo channel di dompet ini tidak kembali dari frasa",
+  "securityTitle": "Keamanan Dana",
+  "securitySubtitle": "Apa yang dilindungi frasa, apa yang hanya di HP ini",
+  "securityProtectedTitle": "Terlindungi frasa",
+  "securityProtectedBody": "Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.",
+  "securityPhoneOnlyTitle": "Hanya di HP ini",
+  "securityPhoneOnlyBody": "Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.",
+  "securityTimelockTitle": "Menunggu jeda pengaman",
+  "securityTimelockBody": "Dana channel tertutup yang masih terkunci sampai sekitar blok {height}. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
+  "@securityTimelockBody": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "securityTimelockBodyNoHeight": "Dana channel tertutup yang masih terkunci jeda pengaman. Sesudah jeda berakhir dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
+  "securityLegacyProtectedBody": "Dompet ini tidak punya frasa backup, jadi tidak ada dana yang terlindungi frasa. Semua saldo di bawah hanya hidup di HP ini.",
+  "securityLegacyAdvice": "Supaya dana aman: tutup semua channel, lalu buat dompet baru berfrasa dari Profil sesudah dompet ini kosong — atau kirim dana on-chain ke dompet berfrasa milikmu.",
+  "securityOnchainLine": "On-chain: {amount}",
+  "@securityOnchainLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityChannelLine": "Channel: {amount}",
+  "@securityChannelLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "securityNodeDown": "Node belum jalan, jadi angka keamanan belum bisa dibaca. Tunggu node menyala lalu coba lagi.",
+  "securityLoadFailed": "Angka keamanan gagal dibaca. Coba lagi.",
+  "safetyRetry": "Coba Lagi",
+  "securityViewPhrase": "Lihat Frasa Backup",
+  "movePhoneTitle": "Pindah HP dengan Aman",
+  "movePhoneSubtitle": "Tutup channel dulu, baru hapus atau ganti HP",
+  "movePhoneIntro": "Ikuti langkah ini berurutan. Jangan hapus aplikasi dan jangan ganti HP sebelum langkah terakhir selesai.",
+  "moveReminderTitle": "Pindah HP belum selesai",
+  "moveReminderBody": "Jangan hapus aplikasi dulu. Ketuk untuk melihat langkah yang masih menunggu.",
+  "moveStepCloseTitle": "Tutup semua channel",
+  "moveStepCloseBody": "Saldo channel kembali ke dompet on-chain kamu sesudah transaksi penutup terkonfirmasi.",
+  "moveStepCloseDone": "Tidak ada channel terbuka.",
+  "moveCloseAll": "Tutup Semua Channel",
+  "moveCloseAllConfirmTitle": "Tutup semua channel?",
+  "moveCloseAllConfirmBody": "Sebanyak {count} channel dengan total saldo {amount} akan ditutup bersama lawannya. Saldo kembali ke dompet on-chain sesudah transaksi penutup terkonfirmasi, dikurangi biaya jaringan penutupan.",
+  "@moveCloseAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCloseFailed": "Channel belum bisa ditutup bersama saat ini. Periksa koneksi lalu coba lagi. Bila lawan tetap tidak terjangkau, pilihan tutup paksa ada di Kelola Channel dengan penjelasan akibatnya.",
+  "moveStepWaitTitle": "Tunggu dana masuk on-chain",
+  "moveStepWaitBody": "Channel yang sedang ditutup dan dana jeda pengaman harus selesai dulu sebelum aman pindah HP.",
+  "moveStepWaitScheduledNote": "Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal. Dana tidak hilang selama aplikasi tidak dihapus.",
+  "moveStepWaitDone": "Semua dana sudah di dompet on-chain.",
+  "moveTimelockLine": "Masih terkunci jeda pengaman: {amount} (sekitar blok {height})",
+  "@moveTimelockLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "moveTimelockLineNoHeight": "Masih terkunci jeda pengaman: {amount}",
+  "@moveTimelockLineNoHeight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveStepPhraseTitle": "Pastikan frasa tercadangkan",
+  "moveStepPhraseBody": "Lihat frasa backup dan pastikan salinannya tersimpan aman di luar HP ini. Frasa inilah yang memulihkan dompet on-chain di HP baru.",
+  "moveStepPhraseButton": "Lihat & Verifikasi Frasa",
+  "moveStepPhraseDone": "Frasa sudah diverifikasi di HP ini.",
+  "moveLegacyPhraseBody": "Dompet ini tidak punya frasa, jadi langkah ini tidak bisa selesai di dompet ini. Tutup semua channel, kosongkan dompet, lalu buat dompet baru berfrasa dari Profil sebelum pindah HP.",
+  "moveStepDoneTitle": "Aman untuk pindah HP",
+  "moveStepDoneBody": "Aman — sekarang silakan pasang ELNUX di HP baru dan pulihkan frasa. Dana on-chain kamu akan muncul di sana sesudah sinkron.",
+  "moveStepDonePending": "Selesai bila semua langkah di atas beres.",
+  "bigChannelTitle": "Saldo channel kamu sudah besar",
+  "bigChannelBody": "Saldo channel kamu sekarang {amount}. Satu hal penting supaya dana ini tetap aman:\n\n• Frasa backup melindungi saldo on-chain.\n• Saldo channel hanya aman selama aplikasi ini tidak dihapus. Ganti HP atau hapus aplikasi tanpa menutup channel dulu bisa membuat saldo channel tidak kembali dari frasa.\n• Mau pindah HP? Pakai tombol Pindah HP dengan Aman di Profil.\n• Sudah terlanjur menghapus aplikasi? Hubungi Admin KMKS — saldo channel masih bisa diusahakan kembali. Jangan kirim frasa ke siapa pun.",
+  "@bigChannelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bigChannelUnderstand": "Mengerti",
+  "recoveryTitle": "Pulihkan Saldo Channel",
+  "recoverySubtitle": "Selamatkan saldo channel lama ke dompet on-chain",
+  "recoveryIntro": "Bila aplikasi pernah dihapus atau kamu ganti HP, saldo channel lama mungkin masih bisa dipulihkan ke dompet on-chain kamu. Pemeriksaan dan pemulihan hanya berjalan di dalam aplikasi ini.",
+  "recoveryAntiScam": "Admin KMKS tidak akan pernah meminta frasa kamu. Jangan kirim frasa ke siapa pun yang mengaku bisa memulihkan saldo.",
+  "recoveryChecking": "Memeriksa saldo channel lama…",
+  "recoveryCheckButton": "Periksa Saldo Channel Lama",
+  "recoveryNotFound": "Tidak ditemukan saldo channel lama untuk dompet ini.",
+  "recoveryFoundTitle": "Saldo channel lama ditemukan",
+  "recoveryFoundBody": "Saldo channel lama ditemukan: {amount}. Dana ini bisa dipulihkan ke dompet on-chain kamu.",
+  "@recoveryFoundBody": {"placeholders": {"amount": {"type": "String"}}},
+  "recoveryHomeCardTitle": "Saldo channel lama ditemukan: {amount}",
+  "@recoveryHomeCardTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "recoveryHomeCardBody": "Ketuk untuk memulihkannya ke dompet on-chain kamu.",
+  "recoveryStateOpen": "Channel lama masih terbuka di LSP. Dana bisa dipulihkan sesudah penutupannya terkonfirmasi jaringan — periksa lagi nanti.",
+  "recoveryStateWaitingClose": "Channel lama sudah ditutup, menunggu transaksi penutupnya disiarkan. Periksa lagi nanti.",
+  "recoveryStateWaitingConfirmation": "Menunggu konfirmasi jaringan. Di jaringan ini blok ditambang terjadwal, jadi penantian bisa berhari-hari — itu normal, dana tidak hilang.",
+  "recoveryStateReady": "Siap dipulihkan ke dompet on-chain kamu.",
+  "recoveryStateTooSmall": "Saldo ini terlalu kecil untuk dipulihkan: biaya pemulihan melebihi nilainya.",
+  "recoveryStateAlreadySwept": "Saldo ini sudah dipulihkan sebelumnya.",
+  "recoveryStateBroadcast": "Pemulihan sudah disiarkan, menunggu konfirmasi jaringan. Dana masuk dompet on-chain sesudah terkonfirmasi.",
+  "recoveryStateUnverified": "Data channel lama ini tidak cocok dengan dompet kamu, jadi tidak ada yang dipulihkan. Hubungi Admin KMKS bila kamu merasa ini keliru.",
+  "recoveryAmountLine": "Saldo channel lama: {amount}",
+  "@recoveryAmountLine": {"placeholders": {"amount": {"type": "String"}}},
+  "recoveryFeeLine": "Biaya pemulihan: {amount}",
+  "@recoveryFeeLine": {"placeholders": {"amount": {"type": "String"}}},
+  "recoveryNetLine": "Kamu menerima: {amount}",
+  "@recoveryNetLine": {"placeholders": {"amount": {"type": "String"}}},
+  "recoveryTotalLine": "Total kamu menerima: {amount}",
+  "@recoveryTotalLine": {"placeholders": {"amount": {"type": "String"}}},
+  "recoverySweepButton": "Pulihkan Sekarang",
+  "recoverySweepAllButton": "Pulihkan Semua",
+  "recoveryConfirmTitle": "Pulihkan saldo channel?",
+  "recoveryConfirmBody": "Sebesar {amount} akan dipulihkan ke dompet on-chain kamu, sesudah biaya pemulihan {fee}. Tindakan ini tidak bisa dibatalkan sesudah disiarkan.",
+  "@recoveryConfirmBody": {"placeholders": {"amount": {"type": "String"}, "fee": {"type": "String"}}},
+  "recoveryConfirmAction": "Ya, Pulihkan",
+  "recoveryCancel": "Batal",
+  "recoveryLegacy": "Dompet ini tidak punya frasa backup, jadi pemulihan saldo channel tidak tersedia. Hubungi Admin KMKS untuk dibantu.",
+  "recoveryCustomLsp": "Pemeriksaan otomatis ini hanya mencakup channel ke LSP resmi KMKS. Channel ke LSP pilihanmu sendiri belum bisa diperiksa dari sini — hubungi operator LSP itu atau Admin KMKS.",
+  "recoveryErrorNetwork": "Pemeriksaan gagal karena jaringan. Periksa koneksi lalu coba lagi.",
+  "recoveryErrorServer": "Layanan pemeriksaan sedang tidak terjangkau. Coba lagi nanti.",
+  "recoveryErrorGeneric": "Pemulihan belum bisa dijalankan. Coba lagi nanti.",
+  "recoveryRetry": "Coba Lagi",
+  "recoveryDoneLine": "Selesai — dana masuk dompet on-chain sesudah konfirmasi jaringan."
 }
