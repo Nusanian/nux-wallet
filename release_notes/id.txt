@@ -1,5 +1,5 @@
-ELNUX testnet — invoice tahan hold-SCID:
-- Terima: invoice tahan hold-SCID kini jadi jalur terima bawaan (pembayaran tertahan aman sampai channel siap, lalu dilepas)
-- Riwayat: detail transaksi invoice tahan ditampilkan jujur sesuai statusnya
-- Konteks offline tetap memakai invoice biasa
+ELNUX testnet — Kirim On-chain + ikon tray FCM:
+- Dompet On-chain: kini bisa menarik saldo ke alamat luar (Kirim On-chain, dengan estimasi biaya jaringan)
+- Notifikasi FCM: ikon tray siluet N + petir hijau elektrik, tidak lagi blank
+- Beranda: kartu saldo lebar penuh konsisten
 - Ikon launcher tetap oranye khas testnet

@@ -483,6 +483,48 @@ void main() {
     });
   });
 
+  group('SendScreen baris cadangan', () {
+    testWidgets('baris Dicadangkan tampil di bawah Bisa dikirim + '
+        'dialog penjelasan saat diketuk', (tester) async {
+      // Channel LSP bersaldo 7.000 nusan, reserve 3.000 —
+      // bisa kirim 4.000 (pola lapangan 19 Nov 2026).
+      final fake = _FakeLspService(
+        channels: [
+          _channel(
+            _lspId,
+            outboundMsat: 4000000,
+            unspendablePunishmentReserve: BigInt.from(3000),
+          ),
+        ],
+        peers: [_peer(_lspId)],
+        balanceMsat: BigInt.from(7000000),
+      );
+      await tester.pumpWidget(_app(SendScreen(lspService: fake)));
+      await _pumpManual(tester);
+      expect(find.text('Bisa dikirim: 4.000 nusan'), findsOneWidget);
+      expect(find.text('Dicadangkan: 3.000 nusan'), findsOneWidget);
+      await tester.tap(find.text('Dicadangkan: 3.000 nusan'));
+      await tester.pump();
+      expect(find.text('Cadangan pengaman jalur'), findsOneWidget);
+      expect(find.textContaining('tetap milikmu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tanpa cadangan: baris Dicadangkan disembunyikan',
+        (tester) async {
+      final fake = _FakeLspService(
+        channels: [_channel(_lspId, outboundMsat: 5000000000)],
+        peers: [_peer(_lspId)],
+        balanceMsat: BigInt.from(6000000000),
+      );
+      await tester.pumpWidget(_app(SendScreen(lspService: fake)));
+      await _pumpManual(tester);
+      expect(find.text('Bisa dikirim: 5.000.000 nusan'), findsOneWidget);
+      expect(find.textContaining('Dicadangkan:'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('SendScreen reset formulir sesudah sukses', () {
     testWidgets('kirim Bolt11 sukses: kolom kode kosong, baris '
         'nominal hilang, panel sukses tampil', (tester) async {

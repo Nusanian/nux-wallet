@@ -161,7 +161,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get onchainNewAddress => 'Alamat baru';
 
   @override
-  String get onchainPendingTitle => 'Menunggu konfirmasi';
+  String get onchainPendingTitle => 'Deposit masuk';
+
+  @override
+  String get onchainPendingHint =>
+      'Bisa dipakai sejak 1 konfirmasi; 6 konfirmasi disarankan.';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
@@ -176,6 +180,114 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onchainDepositConfirmationsUnknown =>
       'Konfirmasi belum dapat dimuat';
+
+  @override
+  String get onchainSendTitle => 'Kirim On-chain';
+
+  @override
+  String get onchainSendButton => 'Kirim On-chain';
+
+  @override
+  String get onchainSendAddressLabel => 'Alamat tujuan';
+
+  @override
+  String get onchainSendAddressHint => 'nu1… atau alamat lama';
+
+  @override
+  String get onchainSendAmountLabel => 'Nominal';
+
+  @override
+  String get onchainSendAll => 'Kirim semua';
+
+  @override
+  String onchainSendSpendable(String amount) {
+    return 'Bisa dikirim: $amount';
+  }
+
+  @override
+  String onchainSendFeeEstimate(String amount) {
+    return 'Biaya jaringan (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendFeeFallback =>
+      'Perkiraan biaya tidak tersedia — memakai tarif minimum jaringan. Transaksi bisa menunggu konfirmasi lebih lama.';
+
+  @override
+  String onchainSendReceivedEstimate(String amount) {
+    return 'Tujuan menerima (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendAddressEmpty => 'Isi alamat tujuan dulu.';
+
+  @override
+  String get onchainSendAddressInvalid =>
+      'Alamat tujuan tidak sah. Periksa kembali huruf demi huruf.';
+
+  @override
+  String get onchainSendAddressWrongNetworkMainnet =>
+      'Itu alamat testnet — aplikasi ini mainnet. Gunakan alamat mainnet (nu1…).';
+
+  @override
+  String get onchainSendAddressWrongNetworkTestnet =>
+      'Itu alamat mainnet — aplikasi ini testnet. Gunakan alamat testnet (tn1…).';
+
+  @override
+  String get onchainSendAmountInvalid => 'Nominal tidak sah.';
+
+  @override
+  String get onchainSendAmountTooSmall =>
+      'Nominal terlalu kecil untuk dikirim on-chain.';
+
+  @override
+  String get onchainSendAmountTooBig =>
+      'Nominal + biaya melebihi saldo yang bisa dikirim.';
+
+  @override
+  String get onchainSendConfirmTitle => 'Kirim on-chain?';
+
+  @override
+  String get onchainSendConfirmBody =>
+      'Periksa alamat tujuan huruf demi huruf. Kiriman on-chain tidak bisa dibatalkan.';
+
+  @override
+  String onchainSendConfirmAmount(String amount) {
+    return 'Nominal: $amount';
+  }
+
+  @override
+  String get onchainSendConfirmAll =>
+      'Kirim semua saldo yang bisa dikirim (cadangan channel disisakan).';
+
+  @override
+  String onchainSendConfirmFee(String amount) {
+    return 'Biaya jaringan (perkiraan): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendConfirmMining =>
+      'Konfirmasi mengikuti jadwal penambangan jaringan — bisa menunggu, itu normal.';
+
+  @override
+  String get onchainSendConfirmButton => 'Kirim';
+
+  @override
+  String get onchainSendSending => 'Mengirim…';
+
+  @override
+  String get onchainSendSuccessTitle => 'Terkirim ke jaringan';
+
+  @override
+  String get onchainSendSuccessBody =>
+      'Transaksi disiarkan dan menunggu konfirmasi jaringan terjadwal. Statusnya tampil di Riwayat sebagai diproses sampai terkonfirmasi.';
+
+  @override
+  String get onchainSendTxid => 'ID transaksi';
+
+  @override
+  String get onchainSendFailed =>
+      'Pengiriman gagal. Dana tidak bergerak — coba lagi.';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';
@@ -795,8 +907,35 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'Bisa diterima: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Invoice tetap bisa dibuat — jalur penerimaan baru akan dibuatkan untukmu (biaya 0,5%).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'Nominal ini melebihi daya terimamu ($receivable). Jalur penerimaan baru hanya bisa dibuat untuk 1.000 nusan ke atas.';
+  }
+
+  @override
+  String get receiveOfflineActiveLinked =>
+      'Mode Offline aktif dan terhubung — invoice dibuat lewat jalur langsung, tanpa jalur instan (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Mode Offline aktif — sedang mencari perangkat di dekatmu. Matikan di layar Mode Offline bila tidak dipakai.';
+
+  @override
   String get sendInsufficientBalance =>
       'Saldo tidak cukup untuk membayar invoice ini.';
+
+  @override
+  String get sendOwnInvoice =>
+      'Ini invoice kamu sendiri. Kamu tidak bisa membayar invoice yang kamu buat — minta invoice dari orang lain.';
 
   @override
   String sendReserveNote(String reserve, String sendable) {
@@ -940,6 +1079,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Gagal membagikan log. Coba lagi.';
+
+  @override
+  String get shareLogChoiceTitle => 'Bagikan log yang mana?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'Log disensor menyembunyikan ID node, hash pembayaran, txid, alamat, dan alamat IP — aman dibagikan ke siapa saja. Log lengkap berisi semuanya — hanya kirim ke pengembang yang kamu percaya.';
+
+  @override
+  String get shareLogRedacted => 'Disensor (disarankan)';
+
+  @override
+  String get shareLogFull => 'Lengkap (untuk pengembang)';
 
   @override
   String get printer => 'Printer';
@@ -2795,6 +2947,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get channelYourBalance => 'Saldo kamu';
+
+  @override
+  String channelReceiveRoom(String amount) {
+    return 'Ruang terima: $amount';
+  }
+
+  @override
+  String reserveLine(String amount) {
+    return 'Dicadangkan: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Cadangan pengaman jalur';
+
+  @override
+  String get reserveInfoBody =>
+      'Setiap channel menyisakan cadangan — paling sedikit 1.000 nusan, atau 1% dari kapasitas channel, mana yang lebih besar. Cadangan ini jaminan keamanan: bila satu pihak mencoba curang dengan menyiarkan keadaan lama, pihak yang dirugikan berhak mengambil dana cadangan pihak yang curang. Dana ini tetap milikmu, bukan potongan, dan kembali utuh saat channel ditutup.';
+
+  @override
+  String get reserveInfoClose => 'Mengerti';
 
   @override
   String get channelStatusReady => 'Siap';

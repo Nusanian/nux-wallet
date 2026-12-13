@@ -18,6 +18,7 @@ import '../unit_controller.dart';
 import '../utils/amount_input.dart';
 import '../utils/format.dart';
 import '../utils/friendly_error.dart';
+import '../widgets/reserve_info_dialog.dart';
 import 'onchain_screen.dart';
 
 /// Nominal bawaan pembukaan channel ke LSP (nusan utuh) —
@@ -1560,6 +1561,47 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
             style:
                 TextStyle(fontSize: 12.5, color: context.palette.muted),
           ),
+          // Ruang terima (sisa kapasitas masuk) per channel: angka
+          // yang sama dengan kontribusi channel ini ke "Bisa
+          // diterima" layar Terima — nol pada channel yang belum
+          // usable (belum siap / peer tidak tersambung), karena
+          // pembayaran tidak bisa mendarat lewat channel itu.
+          const SizedBox(height: 4),
+          Text(
+            l10n.channelReceiveRoom(
+              context.formatWalletAmount(usableInboundCapacityMsatOf(ch)),
+            ),
+            style:
+                TextStyle(fontSize: 12.5, color: context.palette.muted),
+          ),
+          // Cadangan pengaman yang tertahan dari saldo channel
+          // ini — bisa diketuk untuk penjelasan kenapa cadangan
+          // harus ada. Baris disembunyikan bila cadangan nol
+          // (mis. channel bersaldo nol): nol di semua kartu hanya
+          // menambah ramai.
+          if (channelReserveMsatOf(ch) > BigInt.zero) ...[
+            const SizedBox(height: 4),
+            InkWell(
+              onTap: () => showReserveInfoDialog(context),
+              borderRadius: BorderRadius.circular(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.reserveLine(
+                      context.formatWalletAmount(
+                          channelReserveMsatOf(ch)),
+                    ),
+                    style: TextStyle(
+                        fontSize: 12.5, color: context.palette.muted),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.info_outline,
+                      size: 14, color: context.palette.muted),
+                ],
+              ),
+            ),
+          ],
           // Waktu dibuat (dari waktu blok transaksi pendanaan):
           // tampil bila sudah diambil; disembunyikan bila belum
           // diketahui — channel yang belum terkonfirmasi belum

@@ -61,7 +61,7 @@ class JembatanLatarService : Service() {
         // dipakai. Ikon besar menampilkan logo ELNUX berwarna di
         // sisi kanan notifikasi (ikon kecil tidak bisa berwarna).
         val notifikasi: Notification = NotificationCompat.Builder(this, KANAL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_elnux)
             .setLargeIcon(
                 BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher),
             )
@@ -161,7 +161,7 @@ class JembatanLatarService : Service() {
             )
             val notifikasi: Notification =
                 NotificationCompat.Builder(context, KANAL_JALUR_SIAP_ID)
-                    .setSmallIcon(R.drawable.ic_notification)
+                    .setSmallIcon(R.drawable.ic_stat_elnux)
                     .setLargeIcon(
                         BitmapFactory.decodeResource(
                             context.resources,

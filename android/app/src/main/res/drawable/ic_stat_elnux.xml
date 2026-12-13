@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon tray notifikasi ELNUX: siluet huruf N tebal dengan petir
+     solid di tengah, dipisah celah transparan dari badan N.
+     Ikon notifikasi Android adalah masker alfa monokrom — sistem
+     yang mewarnainya (aksen hijau elektrik dari meta-data
+     default_notification_color di manifest), jadi path di sini
+     putih di atas transparan. Path pertama evenOdd: badan N
+     dikurangi petir yang diperbesar (celahnya); path kedua petir
+     aslinya. Bentuk diverifikasi terbaca di 24dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M3,21 L3,3 L7,3 L17,14 L17,3 L21,3 L21,21 L17,21 L7,10 L7,21 Z M13.89,0.44 L8.1,13.18 L11.87,13.18 L10.12,23.56 L16.5,10.11 L12.88,10.11 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.4,2.2 L9.4,13 L12,13 L10.8,21.8 L15.2,10.4 L12.7,10.4 Z" />
+</vector>

@@ -90,6 +90,15 @@
         <receiver
             android:name="com.example.nux_wallet.PenerimaStatusPasang"
             android:exported="false" />
+        <!-- Ikon + aksen tray notifikasi FCM (payload notification
+             dari mesin sewa): tanpa meta-data ini ikon tray blank.
+             Siluet N + petir, aksen hijau elektrik. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_elnux" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/elnux_notification" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

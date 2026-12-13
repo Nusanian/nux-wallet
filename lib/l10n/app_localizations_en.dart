@@ -162,7 +162,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainNewAddress => 'New address';
 
   @override
-  String get onchainPendingTitle => 'Waiting for confirmation';
+  String get onchainPendingTitle => 'Incoming deposits';
+
+  @override
+  String get onchainPendingHint =>
+      'Usable from 1 confirmation; 6 confirmations recommended.';
 
   @override
   String onchainDepositConfirmations(int done, int required) {
@@ -176,6 +180,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onchainDepositConfirmationsUnknown => 'Confirmations unavailable';
+
+  @override
+  String get onchainSendTitle => 'Send On-chain';
+
+  @override
+  String get onchainSendButton => 'Send On-chain';
+
+  @override
+  String get onchainSendAddressLabel => 'Destination address';
+
+  @override
+  String get onchainSendAddressHint => 'nu1… or a legacy address';
+
+  @override
+  String get onchainSendAmountLabel => 'Amount';
+
+  @override
+  String get onchainSendAll => 'Send all';
+
+  @override
+  String onchainSendSpendable(String amount) {
+    return 'Sendable: $amount';
+  }
+
+  @override
+  String onchainSendFeeEstimate(String amount) {
+    return 'Network fee (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendFeeFallback =>
+      'Fee estimate unavailable — using the network minimum rate. The transaction may wait longer for confirmation.';
+
+  @override
+  String onchainSendReceivedEstimate(String amount) {
+    return 'Destination receives (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendAddressEmpty => 'Enter a destination address first.';
+
+  @override
+  String get onchainSendAddressInvalid =>
+      'That destination address is not valid. Check it character by character.';
+
+  @override
+  String get onchainSendAddressWrongNetworkMainnet =>
+      'That is a testnet address — this app is mainnet. Use a mainnet address (nu1…).';
+
+  @override
+  String get onchainSendAddressWrongNetworkTestnet =>
+      'That is a mainnet address — this app is testnet. Use a testnet address (tn1…).';
+
+  @override
+  String get onchainSendAmountInvalid => 'That amount is not valid.';
+
+  @override
+  String get onchainSendAmountTooSmall =>
+      'That amount is too small to send on-chain.';
+
+  @override
+  String get onchainSendAmountTooBig =>
+      'Amount + fee exceeds the sendable balance.';
+
+  @override
+  String get onchainSendConfirmTitle => 'Send on-chain?';
+
+  @override
+  String get onchainSendConfirmBody =>
+      'Check the destination address character by character. An on-chain send cannot be undone.';
+
+  @override
+  String onchainSendConfirmAmount(String amount) {
+    return 'Amount: $amount';
+  }
+
+  @override
+  String get onchainSendConfirmAll =>
+      'Send all sendable balance (channel reserve is kept).';
+
+  @override
+  String onchainSendConfirmFee(String amount) {
+    return 'Network fee (estimate): ≈ $amount';
+  }
+
+  @override
+  String get onchainSendConfirmMining =>
+      'Confirmation follows the network mining schedule — waiting is normal.';
+
+  @override
+  String get onchainSendConfirmButton => 'Send';
+
+  @override
+  String get onchainSendSending => 'Sending…';
+
+  @override
+  String get onchainSendSuccessTitle => 'Broadcast to the network';
+
+  @override
+  String get onchainSendSuccessBody =>
+      'The transaction is broadcast and waiting for scheduled network confirmation. It shows in History as processing until confirmed.';
+
+  @override
+  String get onchainSendTxid => 'Transaction ID';
+
+  @override
+  String get onchainSendFailed => 'Send failed. No funds moved — try again.';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';
@@ -794,8 +905,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String receivableLine(String amount) {
+    return 'You can receive: $amount';
+  }
+
+  @override
+  String receiveExceedsReceivable(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). The invoice can still be made — a new receiving channel will be opened for you (0.5% fee).';
+  }
+
+  @override
+  String receiveExceedsReceivableSmall(String receivable) {
+    return 'This amount is more than you can currently receive ($receivable). A new receiving channel can only be opened for 1,000 nusan or more.';
+  }
+
+  @override
+  String get receiveOfflineActiveLinked =>
+      'Offline Mode is on and connected — invoices are created through the direct channel, without instant channels (JIT).';
+
+  @override
+  String get receiveOfflineActiveSearching =>
+      'Offline Mode is on — looking for a nearby device. Turn it off in the Offline Mode screen when not in use.';
+
+  @override
   String get sendInsufficientBalance =>
       'Your balance is not enough to pay this invoice.';
+
+  @override
+  String get sendOwnInvoice =>
+      'This is your own invoice. You can\'t pay an invoice you created — ask someone else for theirs.';
 
   @override
   String sendReserveNote(String reserve, String sendable) {
@@ -941,6 +1079,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLogFailed => 'Couldn\'t share the log. Try again.';
+
+  @override
+  String get shareLogChoiceTitle => 'Which log should I share?';
+
+  @override
+  String get shareLogChoiceBody =>
+      'The redacted log hides node IDs, payment hashes, txids, addresses, and IP addresses — safe to share with anyone. The full log contains everything — only send it to a developer you trust.';
+
+  @override
+  String get shareLogRedacted => 'Redacted (recommended)';
+
+  @override
+  String get shareLogFull => 'Full (for developers)';
 
   @override
   String get printer => 'Printer';
@@ -2790,6 +2941,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelYourBalance => 'Your balance';
+
+  @override
+  String channelReceiveRoom(String amount) {
+    return 'Receive room: $amount';
+  }
+
+  @override
+  String reserveLine(String amount) {
+    return 'Reserved: $amount';
+  }
+
+  @override
+  String get reserveInfoTitle => 'Channel safety reserve';
+
+  @override
+  String get reserveInfoBody =>
+      'Every channel keeps a reserve — at least 1,000 nusan, or 1% of the channel\'s capacity, whichever is larger. This reserve is a safety deposit: if one side tries to cheat by broadcasting an old channel state, the wronged side can claim the cheater\'s reserve. It stays yours, it is not a fee, and it returns in full when the channel closes.';
+
+  @override
+  String get reserveInfoClose => 'Got it';
 
   @override
   String get channelStatusReady => 'Ready';

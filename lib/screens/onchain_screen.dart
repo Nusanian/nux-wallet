@@ -10,6 +10,7 @@ import '../services/onchain_address_store.dart';
 import '../theme.dart';
 import '../unit_controller.dart';
 import '../utils/format.dart';
+import 'onchain_send_screen.dart';
 
 /// Layar Dompet On-chain — saldo dompet on-chain internal node
 /// beserta alamat depositnya. Dibuka dari baris Dompet On-chain
@@ -59,7 +60,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
     super.dispose();
   }
 
-  /// Muat deposit yang masih menunggu konfirmasi: riwayat dari
+  /// Muat deposit yang belum mencapai 6/6: riwayat dari
   /// node + tinggi ujung dari electrs. Gagal-terbuka penuh —
   /// kegagalan di sini tidak boleh merusak layar saldo: daftar
   /// terakhir tetap tampil (atau kosong bila belum pernah ada).
@@ -280,7 +281,40 @@ class _OnchainScreenState extends State<OnchainScreen> {
               '${amount(overview.timelockSats)} $unit'
                   '${overview.timelockHeight == null ? '' : ' • ${l10n.balanceTimelockUnlocks(overview.timelockHeight!)}'}',
             ),
-          // Deposit yang masih menunggu konfirmasi — satu baris
+          // Kirim On-chain: jalan menarik saldo ke alamat luar.
+          // Nonaktif bila tidak ada saldo spendable — tombol yang
+          // selalu gagal hanya membingungkan.
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: overview.spendableSats <= BigInt.zero
+                  ? null
+                  : () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => OnchainSendScreen(
+                            lspService: widget.lspService,
+                            spendableSats: overview.spendableSats,
+                          ),
+                        ),
+                      );
+                      if (!mounted) return;
+                      _muatUlangSaldo();
+                    },
+              icon: const Icon(Icons.arrow_upward_rounded),
+              label: Text(l10n.onchainSendButton),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ),
+          // Deposit yang belum mencapai 6/6 — satu baris
           // per deposit, dengan progres x/6. Bagian ini HILANG
           // seluruhnya bila tidak ada deposit tertunda (tanpa
           // pesan keadaan kosong): deposit yang mencapai 6/6
@@ -295,6 +329,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
                 fontWeight: FontWeight.w600,
                 color: context.palette.label,
               ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.onchainPendingHint,
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.muted),
             ),
             const SizedBox(height: 8),
             for (final deposit in _pendingDeposits)
