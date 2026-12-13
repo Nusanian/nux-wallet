@@ -7,6 +7,7 @@ import 'package:nux_wallet/screens/onchain_screen.dart';
 import 'package:nux_wallet/services/deposit_progress.dart';
 import 'package:nux_wallet/services/lsp_service.dart';
 import 'package:nux_wallet/services/onchain_address_store.dart';
+import 'package:nux_wallet/services/onchain_history_store.dart';
 import 'package:nux_wallet/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,11 +17,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeLspService extends LspService {
   @override
   Future<OnchainOverview> getOnchainOverview() async => (
-        totalSats: BigInt.from(100000),
-        spendableSats: BigInt.from(90000),
-        timelockSats: BigInt.from(10000),
-        timelockHeight: 73683,
-      );
+    totalSats: BigInt.from(100000),
+    spendableSats: BigInt.from(90000),
+    timelockSats: BigInt.from(10000),
+    timelockHeight: 73683,
+  );
 
   @override
   Future<String> onchainAddress() async =>
@@ -45,8 +46,7 @@ Future<void> _pumpScreen(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
-        data: MediaQueryData(
-            textScaler: TextScaler.linear(textScale)),
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         // Kunci berbeda per "buka": tanpa ini pumpWidget memakai
         // ulang State lama (initState tidak jalan lagi) sehingga
         // "buka lagi" tidak pernah teruji.
@@ -69,11 +69,11 @@ class _CountingFakeLspService extends LspService {
 
   @override
   Future<OnchainOverview> getOnchainOverview() async => (
-        totalSats: BigInt.from(100000),
-        spendableSats: BigInt.from(90000),
-        timelockSats: BigInt.from(10000),
-        timelockHeight: 73683,
-      );
+    totalSats: BigInt.from(100000),
+    spendableSats: BigInt.from(90000),
+    timelockSats: BigInt.from(10000),
+    timelockHeight: 73683,
+  );
 
   @override
   Future<String> ownNodeId() async => nodeId;
@@ -181,11 +181,15 @@ Future<void> _pumpScreenManual(
 const _platformChannel = MethodChannel('flutter/platform', JSONMethodCodec());
 
 String? _copiedText;
+String? _clipboardText;
 
 void _mockClipboard() {
   _copiedText = null;
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(_platformChannel, (call) async {
+        if (call.method == 'Clipboard.getData') {
+          return {'text': _clipboardText};
+        }
         if (call.method == 'Clipboard.setData') {
           final args = call.arguments;
           if (args is Map) _copiedText = args['text'] as String?;
@@ -195,48 +199,96 @@ void _mockClipboard() {
       });
 }
 
+/// Saldo berubah tertunda sesudah kirim: dua bacaan pertama
+/// sesudah siaran masih angka lama, baru kemudian berubah —
+/// layar harus memuat ulang sendiri sampai berubah.
+class _SendRefreshFakeLspService extends LspService {
+  int overviewCalls = 0;
+  bool sent = false;
+  int callsAfterSent = 0;
+
+  @override
+  Future<OnchainOverview> getOnchainOverview() async {
+    overviewCalls++;
+    var total = 100000;
+    if (sent) {
+      callsAfterSent++;
+      if (callsAfterSent > 2) total = 89500;
+    }
+    return (
+      totalSats: BigInt.from(total),
+      spendableSats: BigInt.from(total),
+      timelockSats: BigInt.zero,
+      timelockHeight: null,
+    );
+  }
+
+  @override
+  Future<String> ownNodeId() async => '02${'a' * 64}';
+
+  @override
+  Future<String> onchainAddress() async => 'tn1qtestalamatdeposit';
+
+  @override
+  Future<List<PaymentDetails>> listPayments() async => const [];
+
+  @override
+  Future<String> sendOnchain({
+    required String address,
+    required BigInt amountSats,
+    required BigInt feeRateSatPerKwu,
+  }) async {
+    sent = true;
+    return 'dd' * 32;
+  }
+}
+
 void main() {
   testWidgets(
-      'HP sempit 320: kartu timelock label di atas nilai, tanpa luapan',
-      (tester) async {
-    await _pumpScreen(tester, width: 320);
-    expect(tester.takeException(), isNull);
-    expect(find.text('Menunggu timelock'), findsOneWidget);
+    'HP sempit 320: kartu timelock label di atas nilai, tanpa luapan',
+    (tester) async {
+      await _pumpScreen(tester, width: 320);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Menunggu timelock'), findsOneWidget);
 
-    // Yang dijaga di sini adalah LABEL: bentuk Row lama membuat
-    // label "Menunggu timelock" kebagian lebar 0 dan menumpuk
-    // vertikal setinggi 320dp (nilai tetap satu baris horizontal
-    // dan meluber ke kanan) — koreksi NUX 13 Nov. Nilai boleh
-    // terlipat di batas kata, tapi tidak boleh menumpuk.
-    final labelFinder = find.text('Menunggu timelock');
-    expect(labelFinder, findsOneWidget);
-    final labelRect = tester.getRect(labelFinder);
-    expect(labelRect.height, lessThan(30));
+      // Yang dijaga di sini adalah LABEL: bentuk Row lama membuat
+      // label "Menunggu timelock" kebagian lebar 0 dan menumpuk
+      // vertikal setinggi 320dp (nilai tetap satu baris horizontal
+      // dan meluber ke kanan) — koreksi NUX 13 Nov. Nilai boleh
+      // terlipat di batas kata, tapi tidak boleh menumpuk.
+      final labelFinder = find.text('Menunggu timelock');
+      expect(labelFinder, findsOneWidget);
+      final labelRect = tester.getRect(labelFinder);
+      expect(labelRect.height, lessThan(30));
 
-    final valueFinder = find.textContaining('terbuka ~blok 73683');
-    expect(valueFinder, findsOneWidget);
-    final valueRect = tester.getRect(valueFinder);
-    // Momo (font aplikasi) punya tinggi baris ~21dp pada 15sp:
-    // nilai terlipat wajar jadi 3 baris pada lebar 320 — batas 70
-    // (3 baris) memisahkan ini dari bentuk Row lama yang meluber
-    // 247dp ke kanan kartu.
-    expect(valueRect.height, lessThan(70));
+      final valueFinder = find.textContaining('terbuka ~blok 73683');
+      expect(valueFinder, findsOneWidget);
+      final valueRect = tester.getRect(valueFinder);
+      // Momo (font aplikasi) punya tinggi baris ~21dp pada 15sp:
+      // nilai terlipat wajar jadi 3 baris pada lebar 320 — batas 70
+      // (3 baris) memisahkan ini dari bentuk Row lama yang meluber
+      // 247dp ke kanan kartu.
+      expect(valueRect.height, lessThan(70));
 
-    // Column: label di atas, nilai di bawah.
-    expect(labelRect.bottom, lessThanOrEqualTo(valueRect.top + 1));
-  });
+      // Column: label di atas, nilai di bawah.
+      expect(labelRect.bottom, lessThanOrEqualTo(valueRect.top + 1));
+    },
+  );
 
-  testWidgets('HP sempit 320 + skala teks 1.3: tetap tanpa luapan',
-      (tester) async {
+  testWidgets('HP sempit 320 + skala teks 1.3: tetap tanpa luapan', (
+    tester,
+  ) async {
     await _pumpScreen(tester, width: 320, textScale: 1.3);
     expect(tester.takeException(), isNull);
-    final valueRect =
-        tester.getRect(find.textContaining('terbuka ~blok 73683'));
+    final valueRect = tester.getRect(
+      find.textContaining('terbuka ~blok 73683'),
+    );
     expect(valueRect.height, lessThan(90));
   });
 
-  testWidgets('buka dua kali: alamat sama, node tidak diminta alamat baru',
-      (tester) async {
+  testWidgets('buka dua kali: alamat sama, node tidak diminta alamat baru', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final fake = _CountingFakeLspService();
     await _pumpScreen(tester, width: 360, service: fake);
@@ -248,8 +300,9 @@ void main() {
     expect(fake.addressCalls, 1);
   });
 
-  testWidgets('tombol Refresh: alamat baru, tersimpan, buka lagi tetap itu',
-      (tester) async {
+  testWidgets('tombol Refresh: alamat baru, tersimpan, buka lagi tetap itu', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final fake = _CountingFakeLspService();
     await _pumpScreen(tester, width: 360, service: fake);
@@ -259,18 +312,16 @@ void main() {
     expect(find.text('nu1qtestalamat2'), findsOneWidget);
     expect(fake.addressCalls, 2);
     final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getString(OnchainAddressStore.addressKey),
-      'nu1qtestalamat2',
-    );
+    expect(prefs.getString(OnchainAddressStore.addressKey), 'nu1qtestalamat2');
     // Buka lagi: tetap alamat baru, tanpa generate lagi.
     await _pumpScreen(tester, width: 360, service: fake, open: 1);
     expect(find.text('nu1qtestalamat2'), findsOneWidget);
     expect(fake.addressCalls, 2);
   });
 
-  testWidgets('dompet berganti (ID node berubah): simpanan lama tak berlaku',
-      (tester) async {
+  testWidgets('dompet berganti (ID node berubah): simpanan lama tak berlaku', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final fake = _CountingFakeLspService();
     await _pumpScreen(tester, width: 360, service: fake);
@@ -428,5 +479,101 @@ void main() {
     expect(find.text('aabbcc'), findsOneWidget);
     expect(find.text('Konfirmasi belum dapat dimuat'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+  testWidgets('riwayat kirim lokal tampil di bawah + status dari node', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final nodeId = '02${'a' * 64}';
+    await OnchainHistoryStore().add(
+      nodeId: nodeId,
+      record: OnchainSendRecord(
+        txid: 'cc' * 32,
+        amountSats: BigInt.from(10000),
+        address: 'tn1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysn94gs7l',
+        sentAtMs: 1700000000000,
+      ),
+    );
+    final fake = _DepositFakeLspService()
+      ..payments = [
+        PaymentDetails(
+          id: PaymentId(data: Uint8List.fromList([4, 5, 6])),
+          kind: PaymentKind_Onchain(
+            txid: Txid(hash: 'cc' * 32),
+            status: _confirmedAt(100),
+          ),
+          amountMsat: BigInt.from(10000000),
+          direction: PaymentDirection.outbound,
+          status: PaymentStatus.succeeded,
+          latestUpdateTimestamp: BigInt.from(1700000000),
+        ),
+      ];
+    final progress = _FakeDepositProgressService()..tipHeight = 106;
+    await _pumpScreenManual(tester, service: fake, progress: progress);
+    await tester.scrollUntilVisible(find.text('Riwayat kirim on-chain'), 200);
+    await tester.pump();
+    expect(find.text('Riwayat kirim on-chain'), findsOneWidget);
+    expect(find.textContaining('-10.000'), findsOneWidget);
+    expect(find.textContaining('Terkonfirmasi'), findsOneWidget);
+    // Ketuk baris: detail + salin txid.
+    await tester.tap(find.textContaining('-10.000'));
+    await tester.pumpAndSettle();
+    expect(find.text('cc' * 32), findsOneWidget);
+    expect(find.text('Salin ID transaksi'), findsOneWidget);
+  });
+
+  testWidgets('belum ada riwayat: keadaan kosong jujur', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final fake = _DepositFakeLspService();
+    final progress = _FakeDepositProgressService()..tipHeight = 102;
+    await _pumpScreenManual(tester, service: fake, progress: progress);
+    await tester.scrollUntilVisible(find.text('Riwayat kirim on-chain'), 200);
+    await tester.pump();
+    expect(
+      find.text('Belum ada kiriman on-chain dari aplikasi ini.'),
+      findsOneWidget,
+    );
+  });
+  testWidgets('sesudah kirim saldo segar sendiri tanpa refresh manual', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    _mockClipboard();
+    _clipboardText = 'tn1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysn94gs7l';
+    tester.view.physicalSize = const Size(400, 1100);
+    final fake = _SendRefreshFakeLspService();
+    final progress = _FakeDepositProgressService()..tipHeight = 102;
+    await _pumpScreenManual(tester, service: fake, progress: progress);
+    expect(find.textContaining('100.000'), findsWidgets);
+    await tester.tap(find.text('Kirim On-chain'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Tarif estimasi gagal di lingkungan tes -> tarif minimum.
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Tempel'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).last, '10000');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Kirim'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Terkirim ke jaringan'), findsOneWidget);
+    await tester.tap(find.text('Kembali'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Indikator memuat ulang tampil, saldo masih lama sesaat.
+    expect(find.text('Memuat ulang saldo…'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('89.500'), findsWidgets);
+    expect(find.text('Memuat ulang saldo…'), findsNothing);
+    // Riwayat lokal kiriman ini ikut tampil.
+    await tester.scrollUntilVisible(find.text('Riwayat kirim on-chain'), 200);
+    await tester.pump();
+    expect(find.textContaining('-10.000'), findsOneWidget);
   });
 }

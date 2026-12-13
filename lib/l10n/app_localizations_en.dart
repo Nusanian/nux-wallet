@@ -96,7 +96,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitBody =>
-      'The app will close. While the app is closed, the wallet cannot receive payments.';
+      'The app will close. Payments to your ELNUX invoice will be held by the LSP and you will be notified — open ELNUX to receive them.';
 
   @override
   String get cancel => 'Cancel';
@@ -191,7 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onchainSendAddressLabel => 'Destination address';
 
   @override
-  String get onchainSendAddressHint => 'nu1… or a legacy address';
+  String get onchainSendAddressHint => 'Paste or scan the destination address';
 
   @override
   String get onchainSendAmountLabel => 'Amount';
@@ -219,7 +219,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onchainSendAddressEmpty => 'Enter a destination address first.';
+  String get onchainSendAddressEmpty =>
+      'Paste or scan a destination address first.';
 
   @override
   String get onchainSendAddressInvalid =>
@@ -287,6 +288,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onchainSendFailed => 'Send failed. No funds moved — try again.';
+
+  @override
+  String get onchainSendClearAddress => 'Clear address';
+
+  @override
+  String get onchainSendBack => 'Back';
+
+  @override
+  String get onchainRefreshing => 'Refreshing balance…';
+
+  @override
+  String get onchainHistoryTitle => 'On-chain send history';
+
+  @override
+  String get onchainHistoryHint =>
+      'Stored on this phone only, starting from sends after this feature arrived.';
+
+  @override
+  String get onchainHistoryEmpty => 'No on-chain sends from this app yet.';
+
+  @override
+  String get onchainHistoryWaiting =>
+      'Waiting for scheduled network confirmation';
+
+  @override
+  String get onchainHistoryDone => 'Confirmed';
+
+  @override
+  String get onchainHistoryFailed => 'Failed';
+
+  @override
+  String get onchainHistoryCopyTxid => 'Copy transaction ID';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';

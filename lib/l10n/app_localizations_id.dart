@@ -95,7 +95,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exitBody =>
-      'Aplikasi akan ditutup. Selama aplikasi tertutup, dompet tidak dapat menerima pembayaran.';
+      'Aplikasi akan ditutup. Pembayaran ke invoice ELNUX akan ditahan LSP dan kamu akan diberi notifikasi — buka ELNUX untuk menerimanya.';
 
   @override
   String get cancel => 'Batal';
@@ -191,7 +191,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get onchainSendAddressLabel => 'Alamat tujuan';
 
   @override
-  String get onchainSendAddressHint => 'nu1… atau alamat lama';
+  String get onchainSendAddressHint => 'Tempel atau pindai QR alamat tujuan';
 
   @override
   String get onchainSendAmountLabel => 'Nominal';
@@ -219,7 +219,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get onchainSendAddressEmpty => 'Isi alamat tujuan dulu.';
+  String get onchainSendAddressEmpty =>
+      'Tempel atau pindai alamat tujuan dulu.';
 
   @override
   String get onchainSendAddressInvalid =>
@@ -288,6 +289,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onchainSendFailed =>
       'Pengiriman gagal. Dana tidak bergerak — coba lagi.';
+
+  @override
+  String get onchainSendClearAddress => 'Hapus alamat';
+
+  @override
+  String get onchainSendBack => 'Kembali';
+
+  @override
+  String get onchainRefreshing => 'Memuat ulang saldo…';
+
+  @override
+  String get onchainHistoryTitle => 'Riwayat kirim on-chain';
+
+  @override
+  String get onchainHistoryHint =>
+      'Tersimpan di HP ini saja, mulai dari kiriman sesudah fitur ini ada.';
+
+  @override
+  String get onchainHistoryEmpty =>
+      'Belum ada kiriman on-chain dari aplikasi ini.';
+
+  @override
+  String get onchainHistoryWaiting => 'Menunggu konfirmasi jaringan terjadwal';
+
+  @override
+  String get onchainHistoryDone => 'Terkonfirmasi';
+
+  @override
+  String get onchainHistoryFailed => 'Gagal';
+
+  @override
+  String get onchainHistoryCopyTxid => 'Salin ID transaksi';
 
   @override
   String get networkTestnet => 'Lightning Network • Testnet';
