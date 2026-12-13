@@ -1846,8 +1846,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                // Balance hero card
+                // Balance hero card — lebar penuh konsisten:
+                // kolom induk rata kiri, tanpa lebar paksa kartu
+                // menyempit mengikuti isi (saldo 0 = kartu sempit).
                 Container(
+                  width: double.infinity,
                   margin: const EdgeInsets.all(18),
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
