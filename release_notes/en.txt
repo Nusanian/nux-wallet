@@ -1,6 +1,4 @@
-ELNUX mainnet — On-chain Wallet polish:
-- On-chain Send destination address is now readonly (no accidental edits)
-- On-chain balance refreshes automatically
-- Local on-chain send history
-- Exit dialog mentions LSP hold + FCM
+ELNUX mainnet — Faster On-chain Wallet + connection resilience:
+- The On-chain Wallet screen loads faster; balance and confirmation progress refresh live while a deposit is pending
+- Fix: the node now connects even when the electrs fee estimator is empty/erroring (feerate fallback)
 - Launcher icon stays mainnet green

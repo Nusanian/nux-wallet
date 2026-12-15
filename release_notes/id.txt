@@ -1,6 +1,4 @@
-ELNUX mainnet — Dompet On-chain lebih rapi:
-- Alamat tujuan Kirim On-chain kini readonly (tidak bisa diubah tidak sengaja)
-- Saldo on-chain menyegar otomatis
-- Riwayat kirim on-chain tersimpan lokal
-- Dialog keluar menyebut tahan LSP + FCM
+ELNUX mainnet — Dompet On-chain lebih cepat + ketahanan koneksi:
+- Layar Dompet On-chain memuat lebih cepat; saldo dan progres konfirmasi menyegar langsung selama deposit menunggu konfirmasi
+- Perbaikan: node tetap bisa terhubung walau estimator fee electrs kosong/error (fallback feerate)
 - Ikon launcher tetap hijau khas mainnet

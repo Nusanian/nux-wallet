@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ldk_node/src/generated/api/types.dart'
-    show PaymentDirection, PaymentKind_Onchain, PaymentStatus;
+    show
+        ConfirmationStatus_Unconfirmed,
+        PaymentDirection,
+        PaymentKind_Onchain,
+        PaymentStatus;
 
 import '../locale_controller.dart';
 import '../services/deposit_progress.dart';
@@ -61,9 +65,17 @@ class _OnchainScreenState extends State<OnchainScreen> {
     super.initState();
     _depositProgress =
         widget.depositProgressService ?? DepositProgressService();
-    _muat();
-    _muatDeposit();
-    _muatRiwayat();
+    // Muat utama dulu (saldo + alamat) supaya layar tampil
+    // secepatnya; deposit/riwayat menyusul sesudahnya. Menembak
+    // ketiganya bersamaan membuat panggilan FFI berebut antrean
+    // bridge yang sama dan spinner layar ikut menunggu
+    // listPayments yang paling berat (temuan NUX 15 Des 2026:
+    // Dompet On-chain slow response dibanding versi sebelumnya).
+    _muat().then((_) {
+      if (!mounted) return;
+      _muatDeposit();
+      _muatRiwayat();
+    });
   }
 
   @override
@@ -79,7 +91,18 @@ class _OnchainScreenState extends State<OnchainScreen> {
   Future<void> _muatDeposit() async {
     try {
       final payments = await widget.lspService.listPayments();
-      final tip = await _depositProgress.fetchTipHeight();
+      // Tinggi ujung hanya dibutuhkan bila ada pembayaran
+      // on-chain menunggu yang sudah terkonfirmasi sebagian
+      // (hitungan x/6). Tanpa itu, jangan bayar panggilan HTTP
+      // electrs di tiap muat/timer — itu ikut membuat layar
+      // terasa lambat, apalagi timer berjalan tiap 5 detik.
+      final butuhTip = payments.any((p) {
+        final kind = p.kind;
+        return kind is PaymentKind_Onchain &&
+            p.status == PaymentStatus.pending &&
+            kind.status is! ConfirmationStatus_Unconfirmed;
+      });
+      final tip = butuhTip ? await _depositProgress.fetchTipHeight() : null;
       if (!mounted) return;
       final outbound = <String, (PaymentStatus, int?)>{};
       for (final payment in payments) {
@@ -104,18 +127,43 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
-  /// Timer 5 detik HANYA selama ada deposit tertunda (pola yang
-  /// sama dengan timer kartu "disiapkan" Kelola Channel) — tanpa
-  /// deposit tertunda tidak ada polling yang berjalan.
+  /// Ada yang masih menunggu konfirmasi? Deposit masuk tertunda
+  /// ATAU kiriman keluar lokal yang status nodenya belum final.
+  /// Kiriman keluar ikut dihitung: tanpa itu layar sunyi sesudah
+  /// kirim — transaksi sudah 1 konfirmasi tapi saldo/riwayat
+  /// tidak berubah karena tidak ada yang memuat ulang
+  /// (temuan lapangan NUX 15 Des 2026).
+  bool get _adaYangMenunggu =>
+      _pendingDeposits.isNotEmpty ||
+      _history.any((r) {
+        final info = _outboundStatus[r.txid];
+        return info == null || info.$1 == PaymentStatus.pending;
+      });
+
+  /// Timer 15 detik HANYA selama ada yang menunggu konfirmasi —
+  /// tanpa itu tidak ada polling yang berjalan. Tiap putaran
+  /// memuat ulang status pembayaran DAN saldo, supaya layar
+  /// yang sedang dibuka mengikuti keadaan terbaru sendiri.
   void _syncDepositTimer() {
-    if (_pendingDeposits.isNotEmpty && _depositTimer == null) {
-      _depositTimer = Timer.periodic(
-        const Duration(seconds: 5),
-        (_) => _muatDeposit(),
-      );
-    } else if (_pendingDeposits.isEmpty) {
+    if (_adaYangMenunggu && _depositTimer == null) {
+      _depositTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+        _muatDeposit();
+        _segarkanSaldoDiam();
+      });
+    } else if (!_adaYangMenunggu) {
       _depositTimer?.cancel();
       _depositTimer = null;
+    }
+  }
+
+  /// Baca ulang saldo tanpa indikator/snackbar (putaran timer).
+  Future<void> _segarkanSaldoDiam() async {
+    try {
+      final overview = await widget.lspService.getOnchainOverview();
+      if (!mounted) return;
+      setState(() => _overview = overview);
+    } catch (_) {
+      // Nilai terakhir tetap tampil.
     }
   }
 
@@ -125,8 +173,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
   /// kunjungan.
   Future<void> _muat() async {
     try {
-      final overview = await widget.lspService.getOnchainOverview();
-      final address = await _alamatTersimpanAtauBaru();
+      // Saldo dan alamat independen: jalan paralel, bukan
+      // berurutan menunggu satu sama lain.
+      final (overview, address) = await (
+        widget.lspService.getOnchainOverview(),
+        _alamatTersimpanAtauBaru(),
+      ).wait;
       if (!mounted) return;
       setState(() {
         _overview = overview;
@@ -195,6 +247,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
       );
       if (!mounted) return;
       setState(() => _history = history);
+      _syncDepositTimer();
     } catch (_) {
       // Riwayat lokal gagal dimuat: daftar terakhir tetap tampil.
     }
@@ -209,9 +262,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
     final sebelum = _overview;
     setState(() => _refreshing = true);
     try {
+      // Deposit/riwayat cukup sekali di awal penantian, bukan
+      // di tiap putaran: enam kali listPayments + HTTP berturut
+      // hanya membebani antrean FFI yang sama.
+      _muatDeposit();
+      _muatRiwayat();
       for (var percobaan = 0; percobaan < 6; percobaan++) {
-        _muatDeposit();
-        _muatRiwayat();
         try {
           final overview = await widget.lspService.getOnchainOverview();
           if (!mounted) return;
