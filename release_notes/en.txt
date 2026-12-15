@@ -1,5 +1,7 @@
-ELNUX testnet — On-chain Send + FCM tray icon:
-- On-chain Wallet: you can now withdraw your balance to an external address (On-chain Send, with network fee estimate)
-- FCM notifications: N-silhouette + electric-green bolt tray icon, no longer blank
-- Home: full-width balance card, consistent
+ELNUX testnet — On-chain Wallet polish + node connection fix:
+- Fix: the node now connects even when the electrs fee estimator is empty/erroring (feerate fallback)
+- On-chain Send destination address is now readonly (no accidental edits)
+- On-chain balance refreshes automatically
+- Local on-chain send history
+- Exit dialog mentions LSP hold + FCM
 - Launcher icon stays testnet orange

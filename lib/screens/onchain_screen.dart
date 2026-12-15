@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ldk_node/src/generated/api/types.dart'
+    show PaymentDirection, PaymentKind_Onchain, PaymentStatus;
 
 import '../locale_controller.dart';
 import '../services/deposit_progress.dart';
 import '../services/lsp_service.dart';
 import '../services/onchain_address_store.dart';
+import '../services/onchain_history_store.dart';
 import '../theme.dart';
 import '../unit_controller.dart';
 import '../utils/format.dart';
@@ -24,11 +27,13 @@ import 'onchain_send_screen.dart';
 class OnchainScreen extends StatefulWidget {
   final LspService lspService;
   final DepositProgressService? depositProgressService;
+  final OnchainHistoryStore? historyStore;
 
   const OnchainScreen({
     super.key,
     required this.lspService,
     this.depositProgressService,
+    this.historyStore,
   });
 
   @override
@@ -44,6 +49,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
   bool _refreshingAddress = false;
   List<PendingDeposit> _pendingDeposits = const [];
   Timer? _depositTimer;
+  List<OnchainSendRecord> _history = const [];
+
+  /// Status kiriman keluar dari riwayat node per txid:
+  /// (status pembayaran, konfirmasi tercapai atau null).
+  Map<String, (PaymentStatus, int?)> _outboundStatus = const {};
+  bool _refreshing = false;
 
   @override
   void initState() {
@@ -52,6 +63,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
         widget.depositProgressService ?? DepositProgressService();
     _muat();
     _muatDeposit();
+    _muatRiwayat();
   }
 
   @override
@@ -69,8 +81,20 @@ class _OnchainScreenState extends State<OnchainScreen> {
       final payments = await widget.lspService.listPayments();
       final tip = await _depositProgress.fetchTipHeight();
       if (!mounted) return;
+      final outbound = <String, (PaymentStatus, int?)>{};
+      for (final payment in payments) {
+        final kind = payment.kind;
+        if (kind is PaymentKind_Onchain &&
+            payment.direction == PaymentDirection.outbound) {
+          outbound[kind.txid.hash] = (
+            payment.status,
+            depositConfirmations(status: kind.status, tipHeight: tip),
+          );
+        }
+      }
       setState(() {
         _pendingDeposits = pendingDeposits(payments, tip);
+        _outboundStatus = outbound;
       });
       _syncDepositTimer();
     } catch (_) {
@@ -154,11 +178,59 @@ class _OnchainScreenState extends State<OnchainScreen> {
       setState(() => _address = address);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.onchainLoadFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.onchainLoadFailed)));
     } finally {
       if (mounted) setState(() => _refreshingAddress = false);
+    }
+  }
+
+  /// Riwayat kirim on-chain lokal (tersimpan di HP saja).
+  Future<void> _muatRiwayat() async {
+    try {
+      final nodeId = await widget.lspService.ownNodeId();
+      final history = await (widget.historyStore ?? OnchainHistoryStore()).load(
+        nodeId: nodeId,
+      );
+      if (!mounted) return;
+      setState(() => _history = history);
+    } catch (_) {
+      // Riwayat lokal gagal dimuat: daftar terakhir tetap tampil.
+    }
+  }
+
+  /// Sesudah kembali dari layar Kirim On-chain: muat ulang saldo
+  /// otomatis sampai angkanya berubah (node bisa perlu sesaat
+  /// menyelaraskan saldo sesudah siaran) — pengguna tidak perlu
+  /// menekan refresh manual (temuan NUX 14 Des 2026). Indikator
+  /// memuat tampil selama penantian ini.
+  Future<void> _segarkanSesudahKirim() async {
+    final sebelum = _overview;
+    setState(() => _refreshing = true);
+    try {
+      for (var percobaan = 0; percobaan < 6; percobaan++) {
+        _muatDeposit();
+        _muatRiwayat();
+        try {
+          final overview = await widget.lspService.getOnchainOverview();
+          if (!mounted) return;
+          setState(() => _overview = overview);
+          if (sebelum == null ||
+              overview.totalSats != sebelum.totalSats ||
+              overview.spendableSats != sebelum.spendableSats) {
+            break;
+          }
+        } catch (_) {
+          break;
+        }
+        if (percobaan < 5) {
+          await Future<void>.delayed(const Duration(seconds: 1));
+          if (!mounted) return;
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
   }
 
@@ -168,6 +240,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
   /// alamat yang belum sempat dipakai.
   Future<void> _muatUlangSaldo() async {
     _muatDeposit();
+    _muatRiwayat();
     try {
       final overview = await widget.lspService.getOnchainOverview();
       if (!mounted) return;
@@ -176,9 +249,9 @@ class _OnchainScreenState extends State<OnchainScreen> {
       // Nilai terakhir tetap tampil; kegagalan refresh hanya
       // diberitahukan lewat snackbar.
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.onchainLoadFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.onchainLoadFailed)));
     }
   }
 
@@ -200,23 +273,23 @@ class _OnchainScreenState extends State<OnchainScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _overview == null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.onchainLoadFailed),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: () {
-                          setState(() => _loading = true);
-                          _muat();
-                        },
-                        child: Text(l10n.bootFailedRetry),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.onchainLoadFailed),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _loading = true);
+                      _muat();
+                    },
+                    child: Text(l10n.bootFailedRetry),
                   ),
-                )
-              : _buildBody(context),
+                ],
+              ),
+            )
+          : _buildBody(context),
     );
   }
 
@@ -264,6 +337,15 @@ class _OnchainScreenState extends State<OnchainScreen> {
               ],
             ),
           ),
+          if (_refreshing) ...[
+            const SizedBox(height: 10),
+            const LinearProgressIndicator(color: Color(0xFF34D399)),
+            const SizedBox(height: 6),
+            Text(
+              l10n.onchainRefreshing,
+              style: TextStyle(fontSize: 12, color: context.palette.muted),
+            ),
+          ],
           const SizedBox(height: 14),
           // Baris turunan: hanya yang menambah informasi — porsi
           // yang belum bisa dipakai, dan dana yang masih terkunci
@@ -279,7 +361,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
               context,
               l10n.balanceTimelock,
               '${amount(overview.timelockSats)} $unit'
-                  '${overview.timelockHeight == null ? '' : ' • ${l10n.balanceTimelockUnlocks(overview.timelockHeight!)}'}',
+              '${overview.timelockHeight == null ? '' : ' • ${l10n.balanceTimelockUnlocks(overview.timelockHeight!)}'}',
             ),
           // Kirim On-chain: jalan menarik saldo ke alamat luar.
           // Nonaktif bila tidak ada saldo spendable — tombol yang
@@ -301,7 +383,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
                         ),
                       );
                       if (!mounted) return;
-                      _muatUlangSaldo();
+                      _segarkanSesudahKirim();
                     },
               icon: const Icon(Icons.arrow_upward_rounded),
               label: Text(l10n.onchainSendButton),
@@ -333,8 +415,7 @@ class _OnchainScreenState extends State<OnchainScreen> {
             const SizedBox(height: 4),
             Text(
               l10n.onchainPendingHint,
-              style:
-                  TextStyle(fontSize: 12, color: context.palette.muted),
+              style: TextStyle(fontSize: 12, color: context.palette.muted),
             ),
             const SizedBox(height: 8),
             for (final deposit in _pendingDeposits)
@@ -346,9 +427,10 @@ class _OnchainScreenState extends State<OnchainScreen> {
             Text(
               l10n.onchainAddress,
               style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.palette.label),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: context.palette.label,
+              ),
             ),
             const SizedBox(height: 8),
             Container(
@@ -364,7 +446,9 @@ class _OnchainScreenState extends State<OnchainScreen> {
                     child: Text(
                       _address!,
                       style: TextStyle(
-                          fontSize: 12, color: context.palette.label),
+                        fontSize: 12,
+                        color: context.palette.label,
+                      ),
                     ),
                   ),
                   // Refresh manual: satu-satunya jalan membuat alamat
@@ -374,10 +458,11 @@ class _OnchainScreenState extends State<OnchainScreen> {
                   // SALDO dan sengaja tidak menyentuh alamat.
                   IconButton(
                     tooltip: l10n.onchainNewAddress,
-                    icon: const Icon(Icons.refresh_rounded,
-                        color: Color(0xFF34D399)),
-                    onPressed:
-                        _refreshingAddress ? null : _segarkanAlamat,
+                    icon: const Icon(
+                      Icons.refresh_rounded,
+                      color: Color(0xFF34D399),
+                    ),
+                    onPressed: _refreshingAddress ? null : _segarkanAlamat,
                   ),
                   IconButton(
                     icon: const Icon(Icons.copy, color: Color(0xFF34D399)),
@@ -394,11 +479,181 @@ class _OnchainScreenState extends State<OnchainScreen> {
             const SizedBox(height: 8),
             Text(
               l10n.onchainAddressHint,
-              style:
-                  TextStyle(fontSize: 12, color: context.palette.muted),
+              style: TextStyle(fontSize: 12, color: context.palette.muted),
             ),
           ],
+
+          // Riwayat kirim on-chain lokal di HP (permintaan NUX
+          // 14 Des 2026): daftar di bagian bawah layar. Status
+          // konfirmasi dibaca dari riwayat node, bukan disimpan.
+          const SizedBox(height: 22),
+          Text(
+            l10n.onchainHistoryTitle,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: context.palette.label,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.onchainHistoryHint,
+            style: TextStyle(fontSize: 12, color: context.palette.muted),
+          ),
+          const SizedBox(height: 8),
+          if (_history.isEmpty)
+            Text(
+              l10n.onchainHistoryEmpty,
+              style: TextStyle(fontSize: 12.5, color: context.palette.muted),
+            )
+          else
+            for (final record in _history)
+              _historyCard(context, record, amount),
         ],
+      ),
+    );
+  }
+
+  String _historyStatusText(BuildContext context, OnchainSendRecord record) {
+    final l10n = context.l10n;
+    final info = _outboundStatus[record.txid];
+    if (info == null) return l10n.onchainHistoryWaiting;
+    final (status, confirmations) = info;
+    return switch (status) {
+      PaymentStatus.succeeded => l10n.onchainHistoryDone,
+      PaymentStatus.failed => l10n.onchainHistoryFailed,
+      PaymentStatus.pending =>
+        (confirmations == null || confirmations == 0)
+            ? l10n.onchainHistoryWaiting
+            : l10n.onchainDepositConfirmations(
+                confirmations,
+                depositConfirmationsRequired,
+              ),
+    };
+  }
+
+  String _formatWaktu(int sentAtMs) {
+    final t = DateTime.fromMillisecondsSinceEpoch(sentAtMs).toLocal();
+    String dua(int n) => n.toString().padLeft(2, '0');
+    return '${dua(t.day)}/${dua(t.month)}/${t.year} '
+        '${dua(t.hour)}:${dua(t.minute)}';
+  }
+
+  void _showHistoryDetail(
+    BuildContext context,
+    OnchainSendRecord record,
+    String Function(BigInt) amount,
+  ) {
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.onchainHistoryTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '-${amount(record.amountSats)} ${context.displayUnit.label}'
+              '${record.sendAll ? ' (${l10n.onchainSendAll})' : ''}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(_historyStatusText(context, record)),
+            Text(
+              _formatWaktu(record.sentAtMs),
+              style: TextStyle(color: context.palette.muted),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.onchainSendAddressLabel,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: context.palette.muted,
+              ),
+            ),
+            SelectableText(
+              record.address,
+              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.onchainSendTxid,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: context.palette.muted,
+              ),
+            ),
+            SelectableText(
+              record.txid,
+              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _copyTxid(record.txid);
+              Navigator.pop(dialogContext);
+            },
+            child: Text(l10n.onchainHistoryCopyTxid),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.onchainSendBack),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyCard(
+    BuildContext context,
+    OnchainSendRecord record,
+    String Function(BigInt) amount,
+  ) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: context.palette.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _showHistoryDetail(context, record, amount),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '-${amount(record.amountSats)} ${context.displayUnit.label}',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.label,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${_historyStatusText(context, record)} • '
+                '${_formatWaktu(record.sentAtMs)}',
+                style: TextStyle(fontSize: 12, color: context.palette.muted),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                record.address,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -407,9 +662,8 @@ class _OnchainScreenState extends State<OnchainScreen> {
   /// channel): teks maupun ikon bisa diketuk.
   void _copyTxid(String txid) {
     Clipboard.setData(ClipboardData(text: txid));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.txCopied)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.txCopied)));
   }
 
   /// Kartu satu deposit tertunda: jumlah, progres konfirmasi
@@ -532,15 +786,19 @@ class _OnchainScreenState extends State<OnchainScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: TextStyle(
-                  fontSize: 13, color: context.palette.muted)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 13, color: context.palette.muted),
+          ),
           const SizedBox(height: 4),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: context.palette.label)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: context.palette.label,
+            ),
+          ),
         ],
       ),
     );
