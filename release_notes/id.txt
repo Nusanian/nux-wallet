@@ -1,7 +1,4 @@
-ELNUX testnet — Dompet On-chain lebih rapi + perbaikan koneksi node:
-- Perbaikan: node tetap bisa terhubung walau estimator fee electrs kosong/error (fallback feerate)
-- Alamat tujuan Kirim On-chain kini readonly (tidak bisa diubah tidak sengaja)
-- Saldo on-chain menyegar otomatis
-- Riwayat kirim on-chain tersimpan lokal
-- Dialog keluar menyebut tahan LSP + FCM
+ELNUX testnet — Dompet On-chain lebih cepat:
+- Layar Dompet On-chain memuat lebih cepat
+- Saldo dan progres konfirmasi menyegar langsung selama deposit menunggu konfirmasi
 - Ikon launcher tetap oranye khas testnet

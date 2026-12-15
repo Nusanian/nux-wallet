@@ -18,6 +18,15 @@ class LspService {
   int? _lspPort;
   String? _lspNodeId;
 
+  /// Cache ID node sendiri: identitas node tidak berubah selama
+  /// node yang sama hidup, dan banyak layar memintanya berurutan
+  /// (alamat on-chain, riwayat lokal, registrasi push) — tanpa
+  /// cache tiap permintaan adalah panggilan FFI yang berebut
+  /// antrean bridge dengan listBalances/listPayments. Dibersihkan
+  /// saat node dilepas/berhenti supaya dompet berganti tidak
+  /// mewarisi ID lama.
+  String? _ownNodeIdCache;
+
   bool get isRunning => _running;
 
   /// True bila node dijalankan lewat boot mode offline: node dibangun
@@ -37,6 +46,7 @@ class LspService {
     final node = _node;
     _node = null;
     _running = false;
+    _ownNodeIdCache = null;
     if (node == null) return;
     try {
       await node.stop();
@@ -269,8 +279,10 @@ class LspService {
   /// jembatan offline.
   Future<String> ownNodeId() async {
     _ensureRunning();
+    final cached = _ownNodeIdCache;
+    if (cached != null) return cached;
     final id = await _node!.nodeId();
-    return id.hex;
+    return _ownNodeIdCache = id.hex;
   }
 
   /// Sambungkan node ke peer [nodeIdHex] di alamat IPv4
@@ -674,6 +686,7 @@ class LspService {
       await _node!.stop();
       _running = false;
       _node = null;
+      _ownNodeIdCache = null;
     }
   }
 

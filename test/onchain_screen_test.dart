@@ -89,9 +89,13 @@ class _CountingFakeLspService extends LspService {
 /// antar-pompa supaya tes timer bisa memajukan progres.
 class _FakeDepositProgressService extends DepositProgressService {
   int? tipHeight;
+  int fetchCalls = 0;
 
   @override
-  Future<int?> fetchTipHeight() async => tipHeight;
+  Future<int?> fetchTipHeight() async {
+    fetchCalls++;
+    return tipHeight;
+  }
 }
 
 /// Layanan palsu dengan riwayat yang bisa diatur: deposit
@@ -460,7 +464,7 @@ void main() {
     await _pumpScreenManual(tester, service: fake, progress: progress);
     expect(find.text('Konfirmasi 1/6'), findsOneWidget);
     progress.tipHeight = 103;
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 15));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Konfirmasi 4/6'), findsOneWidget);
@@ -534,6 +538,62 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('tidak ada yang menunggu: tinggi ujung tidak diambil', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final fake = _DepositFakeLspService()..payments = const [];
+    final progress = _FakeDepositProgressService()..tipHeight = 102;
+    await _pumpScreenManual(tester, service: fake, progress: progress);
+    expect(progress.fetchCalls, 0);
+  });
+
+  testWidgets(
+    'kiriman keluar menunggu: layar menyegarkan status + saldo sendiri',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final nodeId = '02${'a' * 64}';
+      await OnchainHistoryStore().add(
+        nodeId: nodeId,
+        record: OnchainSendRecord(
+          txid: 'ee' * 32,
+          amountSats: BigInt.from(10000),
+          address: 'tn1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysn94gs7l',
+          sentAtMs: 1700000000000,
+        ),
+      );
+      PaymentDetails keluar(PaymentStatus status) => PaymentDetails(
+        id: PaymentId(data: Uint8List.fromList([7, 8, 9])),
+        kind: PaymentKind_Onchain(
+          txid: Txid(hash: 'ee' * 32),
+          status: _confirmedAt(100),
+        ),
+        amountMsat: BigInt.from(10000000),
+        direction: PaymentDirection.outbound,
+        status: status,
+        latestUpdateTimestamp: BigInt.from(1700000000),
+      );
+      final fake = _DepositFakeLspService()
+        ..payments = [keluar(PaymentStatus.pending)];
+      final progress = _FakeDepositProgressService()..tipHeight = 100;
+      await _pumpScreenManual(tester, service: fake, progress: progress);
+      await tester.scrollUntilVisible(
+        find.text('Riwayat kirim on-chain'),
+        200,
+      );
+      await tester.pump();
+      expect(find.textContaining('Konfirmasi 1/6'), findsOneWidget);
+      // Node memfinalkan pembayaran + ujung naik: putaran timer
+      // berikutnya harus menampilkannya tanpa refresh manual.
+      fake.payments = [keluar(PaymentStatus.succeeded)];
+      progress.tipHeight = 106;
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.textContaining('Terkonfirmasi'), findsOneWidget);
+    },
+  );
+
   testWidgets('sesudah kirim saldo segar sendiri tanpa refresh manual', (
     tester,
   ) async {
