@@ -133,6 +133,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// dibuat di sesi ini — ditandai dengan petunjuk di bawah QR.
   bool _restored = false;
 
+  /// True bila invoice simpanan terakhir sengaja TIDAK dipulihkan
+  /// karena jalurnya JIT (atau simpanan lama tanpa jalur):
+  /// registrasi intercept JIT di LSP tidak ikut pulih, membayar
+  /// invoice pulihan membuat HTLC tertahan tanpa pemicu forward.
+  /// Nominalnya tetap terisi supaya user tinggal menekan Buat
+  /// Invoice untuk invoice baru yang registrasinya segar.
+  bool _restoredJitSkipped = false;
+
   /// Jalur invoice yang sedang tampil; null bila belum ada
   /// invoice. Menentukan catatan di bawah QR: invoice tahan
   /// menampilkan masa berlaku sebenarnya + keterangan penahanan,
@@ -447,6 +455,19 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final holdRecords = await HoldInvoiceStore().loadAll();
     if (!mounted || _invoice != null) return;
     final isHold = holdRecords.containsKey(restored.paymentHashHex);
+    if (!restored.restorable(isHoldRecorded: isHold)) {
+      // Invoice JIT/simpanan lama tanpa jalur: jangan tampilkan
+      // sebagai QR yang bisa dibayar (lihat SavedInvoice.route).
+      // Simpanannya sendiri tidak dihapus — string-nya masih
+      // bahan detail Riwayat. Nominal terisi, user buat baru.
+      setState(() {
+        _restoredJitSkipped = true;
+        _amountController.text = formatAmountNumber(
+            restored.amountMsat, UnitController.unit.value,
+            locale: LocaleController.locale.value.languageCode);
+      });
+      return;
+    }
     setState(() {
       _invoice = restored.invoice;
       _restored = true;
@@ -505,6 +526,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _received = false;
       _receivedMsat = null;
       _restored = false;
+      _restoredJitSkipped = false;
       _invoiceRoute = null;
       _invoiceExpirySecs = null;
       _holdFallback = false;
@@ -660,6 +682,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           amountMsat: amountMsat,
           createdAt: DateTime.now(),
           expiresAt: info.expiresAt.toLocal(),
+          route: route.name,
         ));
         // Catatan user ditautkan ke hash invoice ini: catatan
         // pembayaran node tidak membawa deskripsi, jadi tanpa
@@ -1114,6 +1137,15 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   ),
               ],
             ),
+            if (_restoredJitSkipped && _invoice == null) ...[
+              const SizedBox(height: 12),
+              Text(
+                context.l10n.receiveRestoredJitSkippedHint,
+                style: TextStyle(
+                    fontSize: 12, color: context.palette.warningIcon),
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 16),
             // Create button
             ElevatedButton(

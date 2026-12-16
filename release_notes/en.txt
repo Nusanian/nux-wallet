@@ -1,4 +1,4 @@
-ELNUX mainnet — Proactive LSP connection:
-- The LSP peer now connects right when the app opens and on foreground resume, no longer waiting for an invoice or payment
-- Fresh installs no longer sit on the yellow "LSP not connected" pill; held HTLCs forward just by opening the app
+ELNUX mainnet — saved Receive invoice fix:
+- Saved JIT invoices are no longer restored as payable QR (their LSP intercept registration does not restore with them, so payment could sit held at the LSP with no forwarding trigger)
+- The amount stays prefilled with an honest hint to create a fresh invoice; regular and hold invoices still restore as before
 - Launcher icon stays mainnet green

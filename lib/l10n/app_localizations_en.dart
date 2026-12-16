@@ -715,6 +715,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your last unpaid invoice was restored from storage.';
 
   @override
+  String get receiveRestoredJitSkippedHint =>
+      'Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.';
+
+  @override
   String get backupWallet => 'Backup Wallet';
 
   @override

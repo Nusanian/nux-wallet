@@ -1,4 +1,4 @@
-ELNUX mainnet — LSP terhubung proaktif:
-- Peer LSP kini terhubung langsung saat aplikasi dibuka dan saat kembali ke depan, tidak lagi menunggu membuat invoice atau membayar
-- Instalasi segar tidak lagi duduk di pill kuning "LSP belum terhubung"; HTLC tertahan diteruskan cukup dengan membuka aplikasi
+ELNUX mainnet — perbaikan invoice Terima tersimpan:
+- Invoice JIT tersimpan tidak lagi dipulihkan sebagai QR yang bisa dibayar (registrasi intercept LSP-nya tidak ikut pulih, pembayaran bisa tertahan di LSP tanpa pemicu terus)
+- Nominalnya tetap terisi otomatis dengan petunjuk jujur untuk membuat invoice baru; invoice reguler dan invoice tahan tetap bisa dipulihkan seperti biasa
 - Ikon launcher tetap hijau khas mainnet
