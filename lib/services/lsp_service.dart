@@ -274,6 +274,37 @@ class LspService {
     }
   }
 
+  /// Sambungkan peer LSP secara proaktif memakai alamat + nodeId
+  /// profil aktif yang diberikan ke [init] (kulit branch/LSP
+  /// kustom — tidak ada nilai jaringan yang di-hardcode di sini).
+  /// Host di-resolve ulang tiap upaya: DNS/IP LSP bisa berubah
+  /// dan jaringan HP bisa baru pulih. Mode offline dilewati —
+  /// di sana LSP memang tidak terjangkau dan node dibangun
+  /// tanpa likuiditas. Kegagalan melempar ke pemanggil
+  /// (LspPeerConnector) yang menjadwalkan upaya berikutnya.
+  Future<void> connectToLsp() async {
+    _ensureRunning();
+    if (_offlineMode) return;
+    final host = _lspHost;
+    final port = _lspPort;
+    final nodeId = _lspNodeId;
+    if (host == null || port == null || nodeId == null) return;
+    final addrs = await InternetAddress.lookup(host);
+    final ipv4 = addrs.firstWhere(
+      (a) => a.type == InternetAddressType.IPv4,
+      orElse: () =>
+          throw StateError('Tidak ada alamat IPv4 untuk host "$host"'),
+    );
+    await _node!.connect(
+      nodeId: PublicKey(hex: nodeId),
+      address: SocketAddress.tcpIpV4(
+        addr: U8Array4(ipv4.rawAddress),
+        port: port,
+      ),
+      persist: true,
+    );
+  }
+
   /// ID node Lightning dompet ini (hex 66 karakter) — dibagikan
   /// ke HP lain yang mau menyambung sebagai peer, misalnya lewat
   /// jembatan offline.
