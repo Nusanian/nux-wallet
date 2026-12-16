@@ -45,6 +45,7 @@ import 'services/hold_scid_service.dart';
 import 'services/lsp_profile.dart';
 import 'services/payment_notes.dart';
 import 'services/saved_invoices.dart';
+import 'services/lsp_peer_connector.dart';
 import 'services/lsp_service.dart';
 import 'services/node_key.dart';
 import 'services/push_token_service.dart';
@@ -157,6 +158,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// (pil menampilkan "Menghubungkan…" sampai node jalan, lalu
   /// kuning "LSP belum terhubung" bila peer belum terkoneksi).
   bool _lspConnected = false;
+
+  /// Penyambung peer LSP proaktif: menyambung sesudah node start
+  /// dan saat aplikasi kembali foreground, mengulang dengan
+  /// backoff selama pil belum hijau. Tanpa ini koneksi peer
+  /// hanya lahir saat membuat invoice/membayar — install fresh
+  /// yang hanya dibuka pilnya kuning berlama-lama dan HTLC
+  /// tertahan tidak diteruskan (forensik log 16 Des 2026).
+  late final LspPeerConnector _lspPeerConnector = LspPeerConnector(
+    isConnected: () => lspService.isLspConnected(),
+    connect: () => lspService.connectToLsp(),
+    shouldRun: () => mounted && lspService.isRunning,
+  );
 
   /// Registrasi push-token FCM (Fase 3) — dibuat di _bootInner
   /// sesudah node jalan, dari kunci node turunan seed (hanya di
@@ -399,6 +412,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // juga karena kuncinya masih dipegang node yatim itu
       // (insiden 1 Des 08:12). Best-effort: tidak ditunggu,
       // isolate bisa mati sebelum stop selesai.
+      _lspPeerConnector.stop();
       unawaited(lspService.stop());
     }
     if (state == AppLifecycleState.resumed) {
@@ -419,6 +433,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           setState(() => _booting = true);
           _boot(offlineMode: _bootOfflineMode);
         } else {
+          // Kembali foreground: sambungkan peer LSP sekarang juga
+          // (jaringan mungkin baru pulih; HTLC tertahan menunggu
+          // peer tersambung untuk diteruskan).
+          _lspPeerConnector.wake();
           _refreshDashboard();
         }
       }
@@ -862,6 +880,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _refreshLspConnection() async {
     if (!lspService.isRunning || !mounted) return;
     final connected = await lspService.isLspConnected();
+    if (!connected) {
+      // Peer putus saat aplikasi terbuka (loop penyambung sudah
+      // berhenti saat tadi terhubung): hidupkan lagi upaya
+      // menyambung dengan backoff-nya.
+      _lspPeerConnector.start();
+    }
     if (mounted && connected != _lspConnected) {
       setState(() => _lspConnected = connected);
       if (connected) {
@@ -1170,6 +1194,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         isOfficialLsp: _isOfficialLsp,
       );
       _setupPushTokenRefresh();
+      // Sambungkan peer LSP proaktif sekarang juga — jangan
+      // menunggu aktivitas invoice/pembayaran (pil harus hijau
+      // saat aplikasi terbuka; HTLC tertahan diteruskan LSP
+      // begitu peer tersambung). Tidak memblokir boot.
+      _lspPeerConnector.start();
       // Muat himpunan "sudah diberitahu" pengamat jalur siap
       // SEBELUM refresh pertama — tanpa ini pemeriksaan pertama
       // dilewati dan garis dasarnya tidak terisi.

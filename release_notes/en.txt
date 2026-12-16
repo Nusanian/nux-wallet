@@ -1,4 +1,4 @@
-ELNUX mainnet — Faster On-chain Wallet + connection resilience:
-- The On-chain Wallet screen loads faster; balance and confirmation progress refresh live while a deposit is pending
-- Fix: the node now connects even when the electrs fee estimator is empty/erroring (feerate fallback)
+ELNUX mainnet — Proactive LSP connection:
+- The LSP peer now connects right when the app opens and on foreground resume, no longer waiting for an invoice or payment
+- Fresh installs no longer sit on the yellow "LSP not connected" pill; held HTLCs forward just by opening the app
 - Launcher icon stays mainnet green
