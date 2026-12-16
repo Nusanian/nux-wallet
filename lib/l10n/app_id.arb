@@ -357,6 +357,7 @@
   "txHeldNote": "Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.",
   "txCopied": "Disalin",
   "receiveRestoredHint": "Invoice terakhir yang belum dibayar dipulihkan dari simpanan.",
+  "receiveRestoredJitSkippedHint": "Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.",
   "backupWallet": "Pencadangan Dompet",
   "legacyWalletSubtitle": "Dompet ini dibuat sebelum fitur frasa backup ada",
   "backupSubtitle": "Lihat frasa backup dompet Anda",

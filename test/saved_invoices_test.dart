@@ -3,13 +3,14 @@ import 'package:nux_wallet/services/saved_invoices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 SavedInvoice _entry(String hash, int createdSecs, int expiresSecs,
-        {BigInt? amount}) =>
+        {BigInt? amount, String? route}) =>
     SavedInvoice(
       invoice: 'lntn-example-$hash',
       paymentHashHex: hash,
       amountMsat: amount ?? BigInt.from(5000000),
       createdAt: DateTime.fromMillisecondsSinceEpoch(createdSecs * 1000),
       expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresSecs * 1000),
+      route: route,
     );
 
 const _hashA =
@@ -30,6 +31,38 @@ void main() {
       expect(back.amountMsat, e.amountMsat);
       expect(back.createdAt, e.createdAt);
       expect(back.expiresAt, e.expiresAt);
+    });
+
+    test('jalur invoice ikut tersimpan dan terbaca kembali', () {
+      final e = _entry(_hashA, 1000, 4600, route: 'jit');
+      expect(SavedInvoice.fromJson(e.toJson())!.route, 'jit');
+      // Simpanan lama tanpa jalur: route null, bukan entri rusak.
+      final legacy = _entry(_hashA, 1000, 4600).toJson();
+      expect(legacy.containsKey('route'), isFalse);
+      expect(SavedInvoice.fromJson(legacy)!.route, isNull);
+    });
+
+    test('invoice JIT dan simpanan lama tidak dipulihkan sebagai '
+        'QR yang bisa dibayar', () {
+      // Lapangan 16 Des 2026: invoice JIT pulihan macet dibayar
+      // (intercept LSP tidak ikut pulih), invoice baru sukses.
+      expect(
+          _entry(_hashA, 1000, 4600, route: 'jit')
+              .restorable(isHoldRecorded: false),
+          isFalse);
+      expect(_entry(_hashA, 1000, 4600).restorable(isHoldRecorded: false),
+          isFalse);
+      expect(
+          _entry(_hashA, 1000, 4600, route: 'regular')
+              .restorable(isHoldRecorded: false),
+          isTrue);
+      expect(
+          _entry(_hashA, 1000, 4600, route: 'hold')
+              .restorable(isHoldRecorded: false),
+          isTrue);
+      // Simpanan lama invoice tahan dikenali dari catatan hold.
+      expect(_entry(_hashA, 1000, 4600).restorable(isHoldRecorded: true),
+          isTrue);
     });
 
     test('entri rusak ditolak', () {

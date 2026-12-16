@@ -1328,6 +1328,9 @@ abstract class AppLocalizations {
   /// **'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.'**
   String get receiveRestoredHint;
 
+  /// **'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.'**
+  String get receiveRestoredJitSkippedHint;
+
   /// No description provided for @backupWallet.
   ///
   /// In id, this message translates to:

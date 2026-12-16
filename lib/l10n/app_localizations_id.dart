@@ -717,6 +717,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.';
 
   @override
+  String get receiveRestoredJitSkippedHint =>
+      'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.';
+
+  @override
   String get backupWallet => 'Pencadangan Dompet';
 
   @override
