@@ -1,4 +1,4 @@
-ELNUX testnet — Faster On-chain Wallet:
-- The On-chain Wallet screen loads faster
-- Balance and confirmation progress refresh live while a deposit is pending
+ELNUX testnet — Proactive LSP connection:
+- The LSP peer now connects right when the app opens and on foreground resume, no longer waiting for an invoice or payment
+- Fresh installs no longer sit on the yellow "LSP not connected" pill; held HTLCs forward just by opening the app
 - Launcher icon stays testnet orange
