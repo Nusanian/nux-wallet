@@ -1481,11 +1481,11 @@ abstract class AppLocalizations {
   /// **'24 jam'**
   String get receiveExpiry24h;
 
-  /// No description provided for @receiveExpiry26h.
+  /// No description provided for @receiveExpiry30h.
   ///
   /// In id, this message translates to:
-  /// **'26 jam'**
-  String get receiveExpiry26h;
+  /// **'30 jam'**
+  String get receiveExpiry30h;
 
   /// No description provided for @receiveExpiry48h.
   ///

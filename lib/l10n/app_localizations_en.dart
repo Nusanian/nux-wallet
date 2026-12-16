@@ -802,7 +802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveExpiry24h => '24 hours';
 
   @override
-  String get receiveExpiry26h => '26 hours';
+  String get receiveExpiry30h => '30 hours';
 
   @override
   String get receiveExpiry48h => '2 days';

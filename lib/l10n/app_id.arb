@@ -400,7 +400,7 @@
   "receiveExpiryLabel": "Masa berlaku",
   "receiveExpiry1h": "1 jam",
   "receiveExpiry24h": "24 jam",
-  "receiveExpiry26h": "26 jam",
+  "receiveExpiry30h": "30 jam",
   "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
   "receiveHoldNote": "Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.",

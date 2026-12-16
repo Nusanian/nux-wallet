@@ -234,19 +234,19 @@ void main() {
       expect(fake.lastJitExpirySecs, 3600);
     });
 
-    testWidgets('chip 26 jam: invoice dibuat dengan masa berlaku 26 jam', (
+    testWidgets('chip 30 jam: invoice dibuat dengan masa berlaku 30 jam', (
       tester,
     ) async {
       final fake = _FakeLspService();
       await tester.pumpWidget(_app(ReceiveScreen(lspService: fake)));
       await _pumpManual(tester);
       expect(find.text('Masa berlaku'), findsOneWidget);
-      expect(find.text('26 jam'), findsOneWidget);
-      await tester.tap(find.text('26 jam'));
+      expect(find.text('30 jam'), findsOneWidget);
+      await tester.tap(find.text('30 jam'));
       await tester.pump();
       await _buatInvoice(tester);
       expect(tester.takeException(), isNull);
-      expect(fake.lastJitExpirySecs, 26 * 3600);
+      expect(fake.lastJitExpirySecs, 30 * 3600);
     });
 
     testWidgets('chip 2 hari: invoice dibuat dengan masa berlaku 2 hari', (
@@ -303,7 +303,7 @@ void main() {
     );
 
     testWidgets(
-      'chip 26 jam + jalur tahan: expiry tetap 26 jam dan tampil jujur',
+      'chip 30 jam + jalur tahan: expiry tetap 30 jam dan tampil jujur',
       (tester) async {
         final fake = fakeCukup();
         await tester.pumpWidget(
@@ -315,13 +315,13 @@ void main() {
           ),
         );
         await _pumpManual(tester);
-        await tester.tap(find.text('26 jam'));
+        await tester.tap(find.text('30 jam'));
         await tester.pump();
         await _buatInvoice(tester);
         expect(tester.takeException(), isNull);
-        expect(fake.lastHoldExpirySecs, 26 * 3600);
+        expect(fake.lastHoldExpirySecs, 30 * 3600);
         expect(
-          find.textContaining('Invoice ini berlaku 26 jam.'),
+          find.textContaining('Invoice ini berlaku 30 jam.'),
           findsOneWidget,
         );
       },

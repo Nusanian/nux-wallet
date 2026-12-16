@@ -1,4 +1,3 @@
-ELNUX mainnet — saved Receive invoice fix:
-- Saved JIT invoices are no longer restored as payable QR (their LSP intercept registration does not restore with them, so payment could sit held at the LSP with no forwarding trigger)
-- The amount stays prefilled with an honest hint to create a fresh invoice; regular and hold invoices still restore as before
-- Launcher icon stays mainnet green
+ELNUX mainnet — NuxP2P buyer invoice expiry:
+- The 26-hour Receive invoice expiry option is now 30 hours: the NuxP2P gateway requires at least 26 hours of remaining validity when the invoice is submitted, so an exactly-26-hour invoice went stale seconds after creation
+- The 30-hour option gives a 4-hour buffer to paste and submit the invoice; the 1-hour and 2-day options are unchanged
