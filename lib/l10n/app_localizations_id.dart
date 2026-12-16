@@ -805,7 +805,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get receiveExpiry24h => '24 jam';
 
   @override
-  String get receiveExpiry26h => '26 jam';
+  String get receiveExpiry30h => '30 jam';
 
   @override
   String get receiveExpiry48h => '2 hari';

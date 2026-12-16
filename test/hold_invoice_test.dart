@@ -94,8 +94,8 @@ void main() {
       expect(holdInvoiceExpirySecsFor(3600), 86400);
     });
 
-    test('pilihan 26 jam (NuxP2P) dipertahankan', () {
-      expect(holdInvoiceExpirySecsFor(93600), 93600);
+    test('pilihan 30 jam (NuxP2P) dipertahankan', () {
+      expect(holdInvoiceExpirySecsFor(108000), 108000);
     });
 
     test('pilihan 2 hari dipertahankan', () {

@@ -939,7 +939,7 @@ const int holdInvoiceMinExpirySecs = 86400;
 
 /// Masa berlaku invoice tahan dari pilihan user [selectedSecs]:
 /// pilihan yang lebih pendek dari 24 jam dinaikkan ke 24 jam,
-/// pilihan yang lebih panjang (26 jam untuk invoice buyer
+/// pilihan yang lebih panjang (30 jam untuk invoice buyer
 /// NuxP2P, 2 hari) dipertahankan apa adanya — menurunkannya ke
 /// 24 jam akan mematahkan syarat minimum 26 jam gateway NuxP2P.
 /// Layar Terima menampilkan masa berlaku hasil fungsi ini,
