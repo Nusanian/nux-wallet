@@ -541,6 +541,18 @@ class LspService {
     return totalUsableInboundCapacityMsat(await listChannels());
   }
 
+  /// Ruang terima channel usable TERBESAR (msat) — plafon satu
+  /// pembayaran yang benar-benar bisa mendarat utuh. Total
+  /// gabungan menyesatkan untuk nominal besar: pembayaran masuk
+  /// lewat satu channel, bukan dibagi ke semua channel (kasus
+  /// 18 Des 2026: total bisa diterima 1.250 NUX tetapi invoice
+  /// 367,5 gagal NO_ROUTE karena channel yang ditunjuk route
+  /// hint ruang terimanya nol). Pemilihan jalur invoice dan
+  /// angka "Bisa diterima" memakai angka ini.
+  Future<BigInt> largestUsableInboundCapacityMsat() async {
+    return largestUsableInboundCapacityMsatOf(await listChannels());
+  }
+
   /// Total kapasitas kirim (msat) dari channel yang usable saat
   /// ini — plafon nominal yang benar-benar bisa dikirim sekarang.
   /// Angka node ini sudah bersih dari cadangan pengaman channel,
@@ -973,6 +985,21 @@ BigInt totalUsableInboundCapacityMsat(List<ChannelDetails> channels) {
 /// "Bisa diterima" layar Terima.
 BigInt usableInboundCapacityMsatOf(ChannelDetails channel) =>
     channel.isUsable ? channel.inboundCapacityMsat : BigInt.zero;
+
+/// Ruang terima channel usable terbesar (msat) — plafon satu
+/// pembayaran utuh yang bisa mendarat lewat channel yang sudah
+/// ada. Pasangan [totalUsableInboundCapacityMsat] untuk
+/// keputusan per-pembayaran: total gabungan hanya benar untuk
+/// banyak pembayaran kecil, bukan satu nominal besar.
+BigInt largestUsableInboundCapacityMsatOf(
+    List<ChannelDetails> channels) {
+  var largest = BigInt.zero;
+  for (final c in channels) {
+    final inbound = usableInboundCapacityMsatOf(c);
+    if (inbound > largest) largest = inbound;
+  }
+  return largest;
+}
 
 /// Cadangan pengaman (msat) yang benar-benar tertahan dari saldo
 /// milik sendiri pada SATU channel.
