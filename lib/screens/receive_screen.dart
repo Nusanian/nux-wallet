@@ -267,7 +267,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   Future<void> _probeStaticGate() async {
     if (_konteksOffline) return;
     try {
-      final cap = await widget.lspService.usableInboundCapacityMsat();
+      final cap =
+          await widget.lspService.largestUsableInboundCapacityMsat();
       if (!mounted) return;
       setState(() {
         _staticActive =
@@ -561,7 +562,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       route = ReceiveInvoiceRoute.regular;
     } else {
       try {
-        final inbound = await widget.lspService.usableInboundCapacityMsat();
+        final inbound =
+            await widget.lspService.largestUsableInboundCapacityMsat();
         route = chooseReceiveInvoiceRoute(
           amountMsat: amountMsat,
           usableInboundCapacityMsat: inbound,

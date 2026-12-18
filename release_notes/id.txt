@@ -1,3 +1,3 @@
-ELNUX mainnet — masa berlaku invoice buyer NuxP2P:
-- Pilihan masa berlaku invoice Terima 26 jam diganti 30 jam: gateway NuxP2P mensyaratkan sisa masa berlaku minimal 26 jam saat invoice dikirim, jadi pilihan tepat 26 jam selalu basi beberapa detik sesudah dibuat
-- Pilihan 30 jam memberi buffer 4 jam untuk menempel dan mengirim invoice; pilihan 1 jam dan 2 hari tidak berubah
+ELNUX mainnet — jalur invoice Terima lebih tepat:
+- Pemilihan jalur invoice (reguler/JIT/tahan) dan angka "Bisa diterima" kini dinilai dari ruang terima channel terbesar, bukan total gabungan semua channel
+- Total gabungan menyesatkan untuk nominal besar karena satu pembayaran masuk lewat satu channel, bukan dibagi — invoice besar yang dulu bisa gagal NO_ROUTE kini diarahkan ke jalur yang benar sejak awal

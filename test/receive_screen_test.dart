@@ -41,6 +41,8 @@ class _FakeLspService extends LspService {
 
   @override
   Future<BigInt> usableInboundCapacityMsat() async => inboundMsat;
+  @override
+  Future<BigInt> largestUsableInboundCapacityMsat() async => inboundMsat;
 
   @override
   Future<String> ownNodeId() async => '02${'11' * 32}';
