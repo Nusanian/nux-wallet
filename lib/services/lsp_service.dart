@@ -709,18 +709,29 @@ class LspService {
     return event;
   }
 
-  /// Probe murah untuk heartbeat mode offline: true bila host LSP
-  /// bisa di-resolve ke alamat IPv4 — persis prasyarat boot normal
-  /// yang gagal saat boot offline dipilih. Tidak membuka koneksi
-  /// apa pun, hanya resolusi DNS.
+  /// Probe untuk heartbeat mode offline: true hanya bila port
+  /// peer LSP benar-benar menerima sambungan TCP. Resolusi DNS
+  /// saja tidak cukup — DNS menjawab membuktikan internet hidup,
+  /// bukan server LSP hidup (insiden 25 Des 2026: server LSP mati
+  /// tetapi DNS + electrs hidup, heartbeat salah baca lalu boot
+  /// ulang berputar splash → gagal → offline). Sambungan ditutup
+  /// seketika; tidak ada byte Lightning yang dikirim.
   Future<bool> probeLspReachable() async {
     final host = _lspHost;
-    if (host == null) return false;
+    final port = _lspPort;
+    if (host == null || port == null) return false;
+    Socket? socket;
     try {
-      final addrs = await InternetAddress.lookup(host);
-      return addrs.any((a) => a.type == InternetAddressType.IPv4);
+      socket = await Socket.connect(
+        host,
+        port,
+        timeout: const Duration(seconds: 5),
+      );
+      return true;
     } catch (_) {
       return false;
+    } finally {
+      socket?.destroy();
     }
   }
 
