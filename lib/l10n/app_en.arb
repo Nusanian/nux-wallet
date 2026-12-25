@@ -357,6 +357,7 @@
   "txHeldNote": "Held by the LSP while the app was closed, then forwarded when the app was opened again.",
   "txCopied": "Copied",
   "receiveRestoredHint": "Your last unpaid invoice was restored from storage.",
+  "receiveRestoredJitSkippedHint": "Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.",
   "backupWallet": "Backup Wallet",
   "legacyWalletSubtitle": "This wallet was created before the backup phrase feature existed",
   "backupSubtitle": "View your wallet backup phrase",
@@ -392,7 +393,7 @@
   "receiveExpiryLabel": "Valid for",
   "receiveExpiry1h": "1 hour",
   "receiveExpiry24h": "24 hours",
-  "receiveExpiry26h": "26 hours",
+  "receiveExpiry30h": "30 hours",
   "receiveExpiry48h": "2 days",
   "@receiveInvoiceDesc": {
     "placeholders": {

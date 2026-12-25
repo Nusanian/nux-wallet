@@ -26,13 +26,38 @@ class SavedInvoice {
   /// Kedaluwarsa menurut invoice itu sendiri (timestamp + tag 'x').
   final DateTime expiresAt;
 
+  /// Jalur invoice saat dibuat: 'jit', 'regular', atau 'hold'.
+  /// Null untuk simpanan lama sebelum jalur dicatat.
+  ///
+  /// Invoice JIT TIDAK boleh dipulihkan sebagai QR yang bisa
+  /// dibayar: registrasi intercept-nya di LSP tidak ikut pulih
+  /// bersama string invoice-nya, sehingga pembayaran ke invoice
+  /// pulihan tertahan di LSP tanpa pemicu forward (terbukti
+  /// lapangan 16 Des 2026: invoice pulihan 1.000 nusan macet,
+  /// invoice baru nominal sama sukses masuk 995). Simpanan lama
+  /// tanpa jalur diperlakukan sama — tidak bisa dibuktikan bukan
+  /// JIT. Invoice biasa/tahan aman dipulihkan: jalurnya channel
+  /// yang sudah ada / registrasi hold persisten di LSP.
+  final String? route;
+
   const SavedInvoice({
     required this.invoice,
     required this.paymentHashHex,
     required this.amountMsat,
     required this.createdAt,
     required this.expiresAt,
+    this.route,
   });
+
+  /// Bolehkah simpanan ini dipulihkan sebagai invoice yang bisa
+  /// dibayar di layar Terima? [isHoldRecorded] adalah catatan
+  /// lokal invoice tahan per payment hash (jalur tahan simpanan
+  /// lama yang belum mencatat [route]).
+  bool get restorableAsPayable =>
+      route == 'regular' || route == 'hold';
+
+  bool restorable({required bool isHoldRecorded}) =>
+      restorableAsPayable || isHoldRecorded;
 
   bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
 
@@ -42,6 +67,7 @@ class SavedInvoice {
         'amount_msat': amountMsat.toString(),
         'created_at': createdAt.millisecondsSinceEpoch,
         'expires_at': expiresAt.millisecondsSinceEpoch,
+        if (route != null) 'route': route,
       };
 
   /// Parse satu entri; null bila ada field yang hilang/salah bentuk
@@ -59,12 +85,14 @@ class SavedInvoice {
     final amountMsat = BigInt.tryParse(amount);
     if (amountMsat == null) return null;
     if (created is! int || expires is! int) return null;
+    final route = raw['route'];
     return SavedInvoice(
       invoice: invoice,
       paymentHashHex: hash,
       amountMsat: amountMsat,
       createdAt: DateTime.fromMillisecondsSinceEpoch(created),
       expiresAt: DateTime.fromMillisecondsSinceEpoch(expires),
+      route: route is String ? route : null,
     );
   }
 }

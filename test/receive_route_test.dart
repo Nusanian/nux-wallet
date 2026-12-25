@@ -68,6 +68,25 @@ void main() {
     });
   });
 
+  group('largestUsableInboundCapacityMsatOf', () {
+    test('tanpa channel: nol', () {
+      expect(largestUsableInboundCapacityMsatOf([]), BigInt.zero);
+    });
+
+    test('mengambil channel usable terbesar, bukan total', () {
+      // Kasus 18 Des 2026: channel 1.750 ruang terima 1.250,
+      // channel 1.000 ruang terima 0 — plafon satu pembayaran
+      // adalah 1.250, bukan gabungan.
+      final channels = [
+        _channel(usable: true, inboundMsat: 125000000000),
+        _channel(usable: true, inboundMsat: 0),
+        _channel(usable: false, inboundMsat: 900000000000),
+      ];
+      expect(largestUsableInboundCapacityMsatOf(channels),
+          BigInt.from(125000000000));
+    });
+  });
+
   group('usableInboundCapacityMsatOf', () {
     test('channel usable: ruang terima = inbound-nya', () {
       expect(

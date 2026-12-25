@@ -1,4 +1,5 @@
-ELNUX testnet — Proactive LSP connection:
-- The LSP peer now connects right when the app opens and on foreground resume, no longer waiting for an invoice or payment
-- Fresh installs no longer sit on the yellow "LSP not connected" pill; held HTLCs forward just by opening the app
-- Launcher icon stays testnet orange
+ELNUX testnet — Receive and offline-mode fixes:
+- Receive invoice routing and the "Can receive" figure are judged by the largest single channel's inbound room, not the combined total (large invoices no longer fail with NO_ROUTE)
+- The 26-hour invoice expiry option is now 30 hours, buffering the NuxP2P gateway's remaining-validity requirement
+- Saved JIT invoices are no longer restored as payable QR; the amount stays prefilled with a hint to create a fresh invoice
+- The offline-mode heartbeat now really connects to the LSP port instead of only checking DNS — no more false recovery looping splash-fail-offline while the LSP server is down

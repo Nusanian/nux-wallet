@@ -541,6 +541,18 @@ class LspService {
     return totalUsableInboundCapacityMsat(await listChannels());
   }
 
+  /// Ruang terima channel usable TERBESAR (msat) — plafon satu
+  /// pembayaran yang benar-benar bisa mendarat utuh. Total
+  /// gabungan menyesatkan untuk nominal besar: pembayaran masuk
+  /// lewat satu channel, bukan dibagi ke semua channel (kasus
+  /// 18 Des 2026: total bisa diterima 1.250 NUX tetapi invoice
+  /// 367,5 gagal NO_ROUTE karena channel yang ditunjuk route
+  /// hint ruang terimanya nol). Pemilihan jalur invoice dan
+  /// angka "Bisa diterima" memakai angka ini.
+  Future<BigInt> largestUsableInboundCapacityMsat() async {
+    return largestUsableInboundCapacityMsatOf(await listChannels());
+  }
+
   /// Total kapasitas kirim (msat) dari channel yang usable saat
   /// ini — plafon nominal yang benar-benar bisa dikirim sekarang.
   /// Angka node ini sudah bersih dari cadangan pengaman channel,
@@ -697,18 +709,29 @@ class LspService {
     return event;
   }
 
-  /// Probe murah untuk heartbeat mode offline: true bila host LSP
-  /// bisa di-resolve ke alamat IPv4 — persis prasyarat boot normal
-  /// yang gagal saat boot offline dipilih. Tidak membuka koneksi
-  /// apa pun, hanya resolusi DNS.
+  /// Probe untuk heartbeat mode offline: true hanya bila port
+  /// peer LSP benar-benar menerima sambungan TCP. Resolusi DNS
+  /// saja tidak cukup — DNS menjawab membuktikan internet hidup,
+  /// bukan server LSP hidup (insiden 25 Des 2026: server LSP mati
+  /// tetapi DNS + electrs hidup, heartbeat salah baca lalu boot
+  /// ulang berputar splash → gagal → offline). Sambungan ditutup
+  /// seketika; tidak ada byte Lightning yang dikirim.
   Future<bool> probeLspReachable() async {
     final host = _lspHost;
-    if (host == null) return false;
+    final port = _lspPort;
+    if (host == null || port == null) return false;
+    Socket? socket;
     try {
-      final addrs = await InternetAddress.lookup(host);
-      return addrs.any((a) => a.type == InternetAddressType.IPv4);
+      socket = await Socket.connect(
+        host,
+        port,
+        timeout: const Duration(seconds: 5),
+      );
+      return true;
     } catch (_) {
       return false;
+    } finally {
+      socket?.destroy();
     }
   }
 
@@ -939,7 +962,7 @@ const int holdInvoiceMinExpirySecs = 86400;
 
 /// Masa berlaku invoice tahan dari pilihan user [selectedSecs]:
 /// pilihan yang lebih pendek dari 24 jam dinaikkan ke 24 jam,
-/// pilihan yang lebih panjang (26 jam untuk invoice buyer
+/// pilihan yang lebih panjang (30 jam untuk invoice buyer
 /// NuxP2P, 2 hari) dipertahankan apa adanya — menurunkannya ke
 /// 24 jam akan mematahkan syarat minimum 26 jam gateway NuxP2P.
 /// Layar Terima menampilkan masa berlaku hasil fungsi ini,
@@ -973,6 +996,21 @@ BigInt totalUsableInboundCapacityMsat(List<ChannelDetails> channels) {
 /// "Bisa diterima" layar Terima.
 BigInt usableInboundCapacityMsatOf(ChannelDetails channel) =>
     channel.isUsable ? channel.inboundCapacityMsat : BigInt.zero;
+
+/// Ruang terima channel usable terbesar (msat) — plafon satu
+/// pembayaran utuh yang bisa mendarat lewat channel yang sudah
+/// ada. Pasangan [totalUsableInboundCapacityMsat] untuk
+/// keputusan per-pembayaran: total gabungan hanya benar untuk
+/// banyak pembayaran kecil, bukan satu nominal besar.
+BigInt largestUsableInboundCapacityMsatOf(
+    List<ChannelDetails> channels) {
+  var largest = BigInt.zero;
+  for (final c in channels) {
+    final inbound = usableInboundCapacityMsatOf(c);
+    if (inbound > largest) largest = inbound;
+  }
+  return largest;
+}
 
 /// Cadangan pengaman (msat) yang benar-benar tertahan dari saldo
 /// milik sendiri pada SATU channel.

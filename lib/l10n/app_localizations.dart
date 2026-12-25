@@ -1328,6 +1328,9 @@ abstract class AppLocalizations {
   /// **'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.'**
   String get receiveRestoredHint;
 
+  /// **'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.'**
+  String get receiveRestoredJitSkippedHint;
+
   /// No description provided for @backupWallet.
   ///
   /// In id, this message translates to:
@@ -1478,11 +1481,11 @@ abstract class AppLocalizations {
   /// **'24 jam'**
   String get receiveExpiry24h;
 
-  /// No description provided for @receiveExpiry26h.
+  /// No description provided for @receiveExpiry30h.
   ///
   /// In id, this message translates to:
-  /// **'26 jam'**
-  String get receiveExpiry26h;
+  /// **'30 jam'**
+  String get receiveExpiry30h;
 
   /// No description provided for @receiveExpiry48h.
   ///

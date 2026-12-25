@@ -85,9 +85,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String? _error;
 
   /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
-  /// lama), 26 jam (minimum invoice buyer NuxP2P — gateway menolak
-  /// yang lebih pendek), 2 hari.
-  static const _expiryOptions = <int>[3600, 93600, 172800];
+  /// lama), 30 jam (invoice buyer NuxP2P), 2 hari. Gateway NuxP2P
+  /// mensyaratkan SISA masa berlaku minimal 26 jam saat invoice
+  /// dikirim, jadi pilihan tepat 26 jam selalu basi beberapa detik
+  /// sesudah dibuat; 30 jam memberi buffer 4 jam untuk menempel dan
+  /// mengirim invoice (temuan lapangan 17 Des 2026).
+  static const _expiryOptions = <int>[3600, 108000, 172800];
 
   /// Masa berlaku invoice yang akan dibuat (detik).
   int _expirySecs = 3600;
@@ -132,6 +135,14 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// pending terakhir dipulihkan saat layar dibuka), bukan baru
   /// dibuat di sesi ini — ditandai dengan petunjuk di bawah QR.
   bool _restored = false;
+
+  /// True bila invoice simpanan terakhir sengaja TIDAK dipulihkan
+  /// karena jalurnya JIT (atau simpanan lama tanpa jalur):
+  /// registrasi intercept JIT di LSP tidak ikut pulih, membayar
+  /// invoice pulihan membuat HTLC tertahan tanpa pemicu forward.
+  /// Nominalnya tetap terisi supaya user tinggal menekan Buat
+  /// Invoice untuk invoice baru yang registrasinya segar.
+  bool _restoredJitSkipped = false;
 
   /// Jalur invoice yang sedang tampil; null bila belum ada
   /// invoice. Menentukan catatan di bawah QR: invoice tahan
@@ -256,7 +267,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   Future<void> _probeStaticGate() async {
     if (_konteksOffline) return;
     try {
-      final cap = await widget.lspService.usableInboundCapacityMsat();
+      final cap =
+          await widget.lspService.largestUsableInboundCapacityMsat();
       if (!mounted) return;
       setState(() {
         _staticActive =
@@ -447,6 +459,19 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final holdRecords = await HoldInvoiceStore().loadAll();
     if (!mounted || _invoice != null) return;
     final isHold = holdRecords.containsKey(restored.paymentHashHex);
+    if (!restored.restorable(isHoldRecorded: isHold)) {
+      // Invoice JIT/simpanan lama tanpa jalur: jangan tampilkan
+      // sebagai QR yang bisa dibayar (lihat SavedInvoice.route).
+      // Simpanannya sendiri tidak dihapus — string-nya masih
+      // bahan detail Riwayat. Nominal terisi, user buat baru.
+      setState(() {
+        _restoredJitSkipped = true;
+        _amountController.text = formatAmountNumber(
+            restored.amountMsat, UnitController.unit.value,
+            locale: LocaleController.locale.value.languageCode);
+      });
+      return;
+    }
     setState(() {
       _invoice = restored.invoice;
       _restored = true;
@@ -478,7 +503,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String _expiryLabel(int seconds) {
     final l10n = context.l10n;
     if (seconds == 86400) return l10n.receiveExpiry24h;
-    if (seconds == 93600) return l10n.receiveExpiry26h;
+    if (seconds == 108000) return l10n.receiveExpiry30h;
     if (seconds == 172800) return l10n.receiveExpiry48h;
     return l10n.receiveExpiry1h;
   }
@@ -505,6 +530,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _received = false;
       _receivedMsat = null;
       _restored = false;
+      _restoredJitSkipped = false;
       _invoiceRoute = null;
       _invoiceExpirySecs = null;
       _holdFallback = false;
@@ -536,7 +562,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       route = ReceiveInvoiceRoute.regular;
     } else {
       try {
-        final inbound = await widget.lspService.usableInboundCapacityMsat();
+        final inbound =
+            await widget.lspService.largestUsableInboundCapacityMsat();
         route = chooseReceiveInvoiceRoute(
           amountMsat: amountMsat,
           usableInboundCapacityMsat: inbound,
@@ -660,6 +687,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           amountMsat: amountMsat,
           createdAt: DateTime.now(),
           expiresAt: info.expiresAt.toLocal(),
+          route: route.name,
         ));
         // Catatan user ditautkan ke hash invoice ini: catatan
         // pembayaran node tidak membawa deskripsi, jadi tanpa
@@ -1097,8 +1125,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             // Masa berlaku invoice: bawaan 1 jam seperti sebelumnya.
             // Pilihan lebih panjang untuk invoice yang dibagikan
             // jauh-jauh hari — mis. invoice buyer NuxP2P yang
-            // wajib berlaku minimal 26 jam (gateway menolak yang
-            // lebih pendek, 7 Des 2026).
+            // sisa masa berlakunya wajib minimal 26 jam saat
+            // dikirim; pilihan 30 jam memberi buffer-nya.
             Text(context.l10n.receiveExpiryLabel,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -1114,6 +1142,15 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   ),
               ],
             ),
+            if (_restoredJitSkipped && _invoice == null) ...[
+              const SizedBox(height: 12),
+              Text(
+                context.l10n.receiveRestoredJitSkippedHint,
+                style: TextStyle(
+                    fontSize: 12, color: context.palette.warningIcon),
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 16),
             // Create button
             ElevatedButton(

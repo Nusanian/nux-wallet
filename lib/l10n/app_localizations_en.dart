@@ -715,6 +715,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your last unpaid invoice was restored from storage.';
 
   @override
+  String get receiveRestoredJitSkippedHint =>
+      'Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.';
+
+  @override
   String get backupWallet => 'Backup Wallet';
 
   @override
@@ -798,7 +802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveExpiry24h => '24 hours';
 
   @override
-  String get receiveExpiry26h => '26 hours';
+  String get receiveExpiry30h => '30 hours';
 
   @override
   String get receiveExpiry48h => '2 days';

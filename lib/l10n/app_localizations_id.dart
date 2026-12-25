@@ -717,6 +717,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.';
 
   @override
+  String get receiveRestoredJitSkippedHint =>
+      'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.';
+
+  @override
   String get backupWallet => 'Pencadangan Dompet';
 
   @override
@@ -801,7 +805,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get receiveExpiry24h => '24 jam';
 
   @override
-  String get receiveExpiry26h => '26 jam';
+  String get receiveExpiry30h => '30 jam';
 
   @override
   String get receiveExpiry48h => '2 hari';
