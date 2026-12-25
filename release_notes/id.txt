@@ -1,3 +1,3 @@
-ELNUX mainnet — jalur invoice Terima lebih tepat:
-- Pemilihan jalur invoice (reguler/JIT/tahan) dan angka "Bisa diterima" kini dinilai dari ruang terima channel terbesar, bukan total gabungan semua channel
-- Total gabungan menyesatkan untuk nominal besar karena satu pembayaran masuk lewat satu channel, bukan dibagi — invoice besar yang dulu bisa gagal NO_ROUTE kini diarahkan ke jalur yang benar sejak awal
+ELNUX mainnet — heartbeat mode offline lebih jujur:
+- Pemeriksaan pemulihan di mode offline kini benar-benar menyambung ke port LSP, bukan hanya mengecek DNS
+- Sebelumnya, bila server LSP mati tetapi internet hidup, aplikasi salah membaca sudah pulih lalu berputar splash-gagal-offline; sekarang ia tetap tenang di mode offline sampai LSP benar-benar menjawab

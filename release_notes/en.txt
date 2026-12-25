@@ -1,3 +1,3 @@
-ELNUX mainnet — smarter Receive invoice routing:
-- Invoice route choice (regular/JIT/hold) and the "Can receive" figure are now judged by the largest single channel's inbound room, not the combined total across channels
-- The combined total misled large amounts because one payment arrives through one channel, not split across them — large invoices that could fail with NO_ROUTE are now routed correctly from the start
+ELNUX mainnet — honester offline-mode heartbeat:
+- The offline-mode recovery probe now really connects to the LSP port instead of only checking DNS
+- Before, with the LSP server down but internet up, the app misread recovery and looped splash-fail-offline; now it stays calmly offline until the LSP truly answers
