@@ -1,4 +1,5 @@
-ELNUX testnet — LSP terhubung proaktif:
-- Peer LSP kini terhubung langsung saat aplikasi dibuka dan saat kembali ke depan, tidak lagi menunggu membuat invoice atau membayar
-- Instalasi segar tidak lagi duduk di pill kuning "LSP belum terhubung"; HTLC tertahan diteruskan cukup dengan membuka aplikasi
-- Ikon launcher tetap oranye khas testnet
+ELNUX testnet — beberapa perbaikan Terima + mode offline:
+- Jalur invoice Terima dan angka "Bisa diterima" dinilai dari ruang terima channel terbesar, bukan total gabungan (invoice besar tidak lagi gagal NO_ROUTE)
+- Pilihan masa berlaku invoice 26 jam diganti 30 jam, memberi buffer syarat sisa masa berlaku gateway NuxP2P
+- Invoice JIT tersimpan tidak lagi dipulihkan sebagai QR terbayar; nominal terisi otomatis + petunjuk buat invoice baru
+- Heartbeat mode offline kini benar-benar menyambung ke port LSP, bukan hanya cek DNS — tidak lagi salah baca pulih lalu berputar splash-gagal-offline saat server LSP mati
