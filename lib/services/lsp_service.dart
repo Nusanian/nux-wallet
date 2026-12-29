@@ -284,7 +284,7 @@ class LspService {
   /// Melempar [StateError] bila sampai [timeout] belum terhubung;
   /// tidak ada pembayaran yang tercatat dalam keadaan itu.
   Future<void> waitForLspConnected({
-    Duration timeout = const Duration(seconds: 90),
+    Duration timeout = const Duration(seconds: 30),
     Duration interval = const Duration(seconds: 2),
   }) async {
     if (_offlineMode) return;
