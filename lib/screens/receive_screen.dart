@@ -85,12 +85,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String? _error;
 
   /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
-  /// lama), 30 jam (invoice buyer NuxP2P), 2 hari. Gateway NuxP2P
-  /// mensyaratkan SISA masa berlaku minimal 26 jam saat invoice
-  /// dikirim, jadi pilihan tepat 26 jam selalu basi beberapa detik
-  /// sesudah dibuat; 30 jam memberi buffer 4 jam untuk menempel dan
-  /// mengirim invoice (temuan lapangan 17 Des 2026).
-  static const _expiryOptions = <int>[3600, 108000, 172800];
+  /// lama), 26 jam (minimum invoice buyer NuxP2P — gateway menolak
+  /// yang lebih pendek), 2 hari.
+  static const _expiryOptions = <int>[3600, 93600, 172800];
 
   /// Masa berlaku invoice yang akan dibuat (detik).
   int _expirySecs = 3600;
@@ -186,6 +183,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// sesudah pembayaran diterima.
   BigInt? _receivableMsat;
 
+  /// Pengukur ulang berkala ruang terima selagi layar terbuka:
+  /// layar yang dibuka sebelum peer LSP tersambung mengukur 0,
+  /// dan tanpa pengukuran ulang angka itu basi walau pil sudah
+  /// hijau (temuan lapangan NUX 29 Des 2026).
+  Timer? _receivableTimer;
+
   /// Konteks Terima offline sesi ini (dinilai segar setiap
   /// kali dibaca — tautan jembatan bisa berubah selama
   /// aplikasi terbuka): invoice dipaksa Bolt11 biasa dan Kode
@@ -210,6 +213,10 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       if (!mounted) return;
       _prefetchStaticOffer();
       _probeStaticGate();
+      _receivableTimer = Timer.periodic(
+        const Duration(seconds: 5),
+        (_) => _probeStaticGate(),
+      );
     });
   }
 
@@ -267,8 +274,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   Future<void> _probeStaticGate() async {
     if (_konteksOffline) return;
     try {
-      final cap =
-          await widget.lspService.largestUsableInboundCapacityMsat();
+      final cap = await widget.lspService.usableInboundCapacityMsat();
       if (!mounted) return;
       setState(() {
         _staticActive =
@@ -492,6 +498,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   @override
   void dispose() {
     _disposed = true;
+    _receivableTimer?.cancel();
     _stopWatching();
     _amountController.dispose();
     _noteController.dispose();
@@ -503,7 +510,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String _expiryLabel(int seconds) {
     final l10n = context.l10n;
     if (seconds == 86400) return l10n.receiveExpiry24h;
-    if (seconds == 108000) return l10n.receiveExpiry30h;
+    if (seconds == 93600) return l10n.receiveExpiry26h;
     if (seconds == 172800) return l10n.receiveExpiry48h;
     return l10n.receiveExpiry1h;
   }
@@ -562,8 +569,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       route = ReceiveInvoiceRoute.regular;
     } else {
       try {
-        final inbound =
-            await widget.lspService.largestUsableInboundCapacityMsat();
+        final inbound = await widget.lspService.usableInboundCapacityMsat();
         route = chooseReceiveInvoiceRoute(
           amountMsat: amountMsat,
           usableInboundCapacityMsat: inbound,
@@ -1125,8 +1131,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             // Masa berlaku invoice: bawaan 1 jam seperti sebelumnya.
             // Pilihan lebih panjang untuk invoice yang dibagikan
             // jauh-jauh hari — mis. invoice buyer NuxP2P yang
-            // sisa masa berlakunya wajib minimal 26 jam saat
-            // dikirim; pilihan 30 jam memberi buffer-nya.
+            // wajib berlaku minimal 26 jam (gateway menolak yang
+            // lebih pendek, 7 Des 2026).
             Text(context.l10n.receiveExpiryLabel,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
