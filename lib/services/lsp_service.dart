@@ -274,6 +274,31 @@ class LspService {
     }
   }
 
+  /// Tunggu koneksi peer LSP (pil Beranda hijau) sebelum kirim.
+  ///
+  /// Pembayaran Lightning yang dilepas selagi peer belum terhubung
+  /// menggantung tanpa kepastian dan mengundang kirim ulang/dobel
+  /// bayar; menunda perintah kirim sampai pil hijau membuat layar
+  /// jujur: belum terhubung, belum kirim. Mode offline dilewati —
+  /// di sana jalur kirim memang lewat jembatan perangkat tertaut.
+  /// Melempar [StateError] bila sampai [timeout] belum terhubung;
+  /// tidak ada pembayaran yang tercatat dalam keadaan itu.
+  Future<void> waitForLspConnected({
+    Duration timeout = const Duration(seconds: 90),
+    Duration interval = const Duration(seconds: 2),
+  }) async {
+    if (_offlineMode) return;
+    final deadline = DateTime.now().add(timeout);
+    while (!await isLspConnected()) {
+      if (!DateTime.now().add(interval).isBefore(deadline)) {
+        throw StateError(
+            'LSP belum terhubung. Periksa koneksi internet Anda, '
+            'lalu coba lagi.');
+      }
+      await Future<void>.delayed(interval);
+    }
+  }
+
   /// Sambungkan peer LSP secara proaktif memakai alamat + nodeId
   /// profil aktif yang diberikan ke [init] (kulit branch/LSP
   /// kustom — tidak ada nilai jaringan yang di-hardcode di sini).
@@ -570,6 +595,7 @@ class LspService {
   /// hanya dari send() adalah centang prematur.
   Future<PaymentId> payInvoice(String invoiceStr) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt11Payment(ptr: _node!);
     final invoice = Bolt11Invoice(signedRawInvoice: invoiceStr);
     return await payment.send(invoice: invoice);
@@ -592,6 +618,7 @@ class LspService {
   /// (lihat parseOfferInfo di utils/bolt12_info.dart).
   Future<PaymentId> payOffer(String offerStr) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt12Payment(ptr: _node!);
     return await payment.send(offer: Offer(s: offerStr));
   }
@@ -605,6 +632,7 @@ class LspService {
     BigInt amountMsat,
   ) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt12Payment(ptr: _node!);
     return await payment.sendUsingAmount(
       offer: Offer(s: offerStr),
