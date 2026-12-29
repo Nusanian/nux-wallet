@@ -13,6 +13,8 @@ const _peerId =
 ChannelDetails _channel({
   required BigInt outboundMsat,
   BigInt? reserveSats,
+  BigInt? inboundMsat,
+  BigInt? counterpartyReserveSats,
   String counterpartyHex = _lspId,
   bool isOutbound = true,
 }) {
@@ -26,11 +28,12 @@ ChannelDetails _channel({
     userChannelId: UserChannelId(data: Uint8List.fromList(List.filled(16, 0))),
     feerateSatPer1000Weight: 1000,
     outboundCapacityMsat: outboundMsat,
-    inboundCapacityMsat: BigInt.zero,
+    inboundCapacityMsat: inboundMsat ?? BigInt.zero,
     isOutbound: isOutbound,
     isChannelReady: true,
     isUsable: true,
-    counterpartyUnspendablePunishmentReserve: BigInt.from(1000),
+    counterpartyUnspendablePunishmentReserve:
+        counterpartyReserveSats ?? BigInt.from(1000),
     nextOutboundHtlcLimitMsat: BigInt.zero,
     nextOutboundHtlcMinimumMsat: BigInt.zero,
     inboundHtlcMinimumMsat: BigInt.from(1000),
@@ -54,6 +57,7 @@ void main() {
       final ch = _channel(
         outboundMsat: BigInt.from(24000000),
         reserveSats: BigInt.from(1000),
+        counterpartyReserveSats: BigInt.zero,
       );
       expect(countedChannelBalanceMsat(ch), BigInt.from(25000000));
     });
@@ -64,18 +68,33 @@ void main() {
       final ch = _channel(
         outboundMsat: BigInt.zero,
         reserveSats: BigInt.from(1000),
+        inboundMsat: BigInt.from(24000000),
       );
       expect(countedChannelBalanceMsat(ch), BigInt.zero);
     });
 
-    test('cadangan dibatasi sebesar kapasitas keluar', () {
-      // Saldo 500 nusan dengan cadangan tercetak 1.000: yang dihitung
-      // hanya cadangan sebatas saldo yang benar-benar ada.
+    test('saldo di atas cadangan: keluar + cadangan penuh', () {
+      // Kapasitas keluar 500 nusan + cadangan tertahan 1.000 =
+      // saldo channel 1.500 nusan utuh.
       final ch = _channel(
         outboundMsat: BigInt.from(500000),
         reserveSats: BigInt.from(1000),
+        inboundMsat: BigInt.from(22500000),
       );
-      expect(countedChannelBalanceMsat(ch), BigInt.from(1000000));
+      expect(countedChannelBalanceMsat(ch), BigInt.from(1500000));
+    });
+
+    test('saldo di bawah cadangan tetap tampil utuh (995 JIT)', () {
+      // Lapangan 29 Des 2026: terima JIT pertama 995 nusan,
+      // cadangan 1.000, kapasitas keluar nol — kartu harus
+      // menampilkan 995, bukan nol.
+      final ch = _channel(
+        outboundMsat: BigInt.zero,
+        reserveSats: BigInt.from(1000),
+        inboundMsat: BigInt.from(23005000),
+        isOutbound: false,
+      );
+      expect(countedChannelBalanceMsat(ch), BigInt.from(995000));
     });
 
     test('tanpa cadangan (null): hanya kapasitas keluar', () {
@@ -109,6 +128,7 @@ void main() {
         _channel(
           outboundMsat: BigInt.zero,
           reserveSats: BigInt.from(3000),
+          inboundMsat: BigInt.from(24000000),
           counterpartyHex: _peerId,
         ),
       ];
@@ -160,6 +180,7 @@ void main() {
         _channel(
           outboundMsat: BigInt.zero,
           reserveSats: BigInt.from(1000),
+          inboundMsat: BigInt.from(24000000),
           counterpartyHex: _peerId,
         ),
       ];

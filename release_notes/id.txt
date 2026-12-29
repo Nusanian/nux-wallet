@@ -1,3 +1,4 @@
-ELNUX mainnet — heartbeat mode offline lebih jujur:
-- Pemeriksaan pemulihan di mode offline kini benar-benar menyambung ke port LSP, bukan hanya mengecek DNS
-- Sebelumnya, bila server LSP mati tetapi internet hidup, aplikasi salah membaca sudah pulih lalu berputar splash-gagal-offline; sekarang ia tetap tenang di mode offline sampai LSP benar-benar menjawab
+ELNUX mainnet — saldo channel kecil kini tampil di kartu:
+- Terima pertama lewat JIT sebesar 995 nusan dengan cadangan 1.000 sebelumnya tampil nol di kartu saldo
+- Sekarang saldo lokal sebenarnya dihitung dari nilai channel dikurangi kapasitas terima dan cadangan pihak seberang, dan porsi cadangan yang tertahan ikut dihitung
+- Channel bersaldo nol tetap tampil nol, tidak ada saldo hantu

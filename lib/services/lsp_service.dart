@@ -752,22 +752,34 @@ class LspService {
 }
 
 /// Saldo satu channel yang dihitung ke kartu saldo, dalam msat:
-/// kapasitas keluar ditambah cadangan hukuman milik sendiri
+/// kapasitas keluar ditambah porsi cadangan hukuman milik sendiri
 /// (unspendablePunishmentReserve, berdenominasi sat, dikonversi ke
-/// msat) — tetapi cadangan hanya dihitung sebatas kapasitas keluar
-/// channel itu. Cadangan adalah syarat tercetak atas saldo milik
-/// sendiri ("kelak wajib menyisakan sekian"), bukan uang yang sedang
-/// dipegang: pada channel yang saldonya nol (mis. channel langsung
-/// yang seluruhnya didanai pihak seberang) cadangan penuh akan tampil
-/// sebagai saldo hantu di kartu penerima. Pada channel bersaldo,
-/// cadangan memang bagian dari saldo (kembali saat channel ditutup),
-/// jadi rumus lama tidak berubah hasilnya di sana.
+/// msat) yang benar-benar tertahan dari saldo channel ini.
+///
+/// Cadangan adalah syarat tercetak ("kelak wajib menyisakan
+/// sekian"), bukan uang yang sedang dipegang: pada channel
+/// bersaldo nol cadangan penuh akan tampil sebagai saldo hantu.
+/// Tetapi membatasi cadangan sebatas kapasitas keluar menelan
+/// saldo asli di bawah cadangan — terima JIT pertama 995 nusan
+/// dengan cadangan 1.000 tampil nol di kartu (29 Des 2026).
+///
+/// Saldo lokal sebenarnya diturunkan dari nilai channel dikurangi
+/// kapasitas masuk dan cadangan lawan; porsi cadangan yang
+/// dihitung adalah selisih saldo lokal terhadap kapasitas keluar,
+/// dibatasi cadangan tercetak. Channel nol tetap nol, saldo 995
+/// tampil 995.
 BigInt countedChannelBalanceMsat(ChannelDetails channel) {
   final outboundMsat = channel.outboundCapacityMsat;
-  var reserveMsat =
+  final reserveMsat =
       (channel.unspendablePunishmentReserve ?? BigInt.zero) * BigInt.from(1000);
-  if (reserveMsat > outboundMsat) reserveMsat = outboundMsat;
-  return outboundMsat + reserveMsat;
+  final localMsat =
+      channel.channelValueSats * BigInt.from(1000) -
+      channel.inboundCapacityMsat -
+      channel.counterpartyUnspendablePunishmentReserve * BigInt.from(1000);
+  var heldMsat = localMsat - outboundMsat;
+  if (heldMsat < BigInt.zero) heldMsat = BigInt.zero;
+  if (heldMsat > reserveMsat) heldMsat = reserveMsat;
+  return outboundMsat + heldMsat;
 }
 
 /// Pisahkan total saldo channel menjadi tiga subtotal per sumber:
