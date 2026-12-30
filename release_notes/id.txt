@@ -1,4 +1,4 @@
-ELNUX mainnet — saldo channel kecil kini tampil di kartu:
-- Terima pertama lewat JIT sebesar 995 nusan dengan cadangan 1.000 sebelumnya tampil nol di kartu saldo
-- Sekarang saldo lokal sebenarnya dihitung dari nilai channel dikurangi kapasitas terima dan cadangan pihak seberang, dan porsi cadangan yang tertahan ikut dihitung
-- Channel bersaldo nol tetap tampil nol, tidak ada saldo hantu
+ELNUX mainnet — kirim lebih sabar, saldo bisa disensor:
+- Kirim Lightning ditunda sampai pil LSP hijau, dengan batas tunggu 30 detik
+- Layar Terima mengukur ulang ruang terima secara berkala; angka "Bisa diterima" dan gerbang Kode Bayar Statis dinilai dari channel terbesar
+- Saldo di kartu Beranda kini bisa disensor dengan tombol mata

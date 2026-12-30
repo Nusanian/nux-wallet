@@ -1451,6 +1451,13 @@ class _SendScreenState extends State<SendScreen> {
                       const TextStyle(color: Colors.redAccent, fontSize: 13),
                   textAlign: TextAlign.center),
             ],
+            if (_loading && !_waitingOutcome) ...[
+              const SizedBox(height: 12),
+              Text(context.l10n.lightningLspDisconnected,
+                  style:
+                      TextStyle(fontSize: 13, color: context.palette.muted),
+                  textAlign: TextAlign.center),
+            ],
             if (_waitingOutcome) ...[
               const SizedBox(height: 12),
               Text(context.l10n.payWaitingOutcome,

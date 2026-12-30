@@ -272,6 +272,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Saldo Lightning terakhir dari node (msat); null = belum terbaca.
   BigInt? _balanceMsat;
 
+  /// Sensor saldo kartu Beranda: true = angka disembunyikan
+  /// (mata tertutup). Persisten per HP, usulan NUX 30 Des 2026.
+  bool _hideBalance = false;
+
   /// Bendera edukasi channel besar pertama: null = belum
   /// terbaca dari penyimpanan; true = lembarnya sudah pernah
   /// tampil di HP ini (sekali saja, tidak mengulang).
@@ -370,6 +374,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // pemicunya diperiksa tiap saldo segar terbaca.
     ChannelSafetyStore().educationShown().then((shown) {
       if (mounted) _bigChannelEducationShown = shown;
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted) {
+        setState(() => _hideBalance =
+            prefs.getBool('elnux_hide_balance') ?? false);
+      }
     });
     _boot();
   }
@@ -1897,9 +1907,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        context.l10n.totalBalance,
-                        style: TextStyle(fontSize: 13, color: Colors.white70),
+                      Row(
+                        children: [
+                          Text(
+                            context.l10n.totalBalance,
+                            style: const TextStyle(
+                                fontSize: 13, color: Colors.white70),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              _hideBalance
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 18,
+                              color: Colors.white70,
+                            ),
+                            onPressed: () async {
+                              final next = !_hideBalance;
+                              setState(() => _hideBalance = next);
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setBool(
+                                  'elnux_hide_balance', next);
+                            },
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       // FittedBox scaleDown: saldo besar (banyak digit)
@@ -1914,11 +1949,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              _balanceMsat == null
-                                  ? '\u2014'
-                                  : context.formatWalletAmountNumber(
-                                      _balanceMsat!,
-                                    ),
+                              _hideBalance
+                                  ? '\u2022\u2022\u2022\u2022\u2022\u2022'
+                                  : _balanceMsat == null
+                                      ? '\u2014'
+                                      : context.formatWalletAmountNumber(
+                                          _balanceMsat!,
+                                        ),
                               style: const TextStyle(
                                 fontSize: 44,
                                 fontWeight: FontWeight.w800,
@@ -1958,7 +1995,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       // on-chain tinggal di halaman Dompet On-chain di
                       // Profil (baris on-chain di kartu terbukti membuat
                       // kartu membengkak — QA visual build 109).
-                      if (_balanceBreakdown != null &&
+                      if (!_hideBalance &&
+                          _balanceBreakdown != null &&
                           [
                                 _balanceBreakdown!.jitMsat,
                                 _balanceBreakdown!.selfFundedMsat,

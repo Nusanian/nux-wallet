@@ -1,4 +1,4 @@
-ELNUX mainnet — small channel balances now show on the card:
-- A first JIT receive of 995 nusan against a 1,000 reserve previously showed zero on the balance card
-- The true local balance is now derived from channel value minus inbound capacity and the counterparty reserve, counting the held reserve portion
-- Zero-balance channels still show zero, no ghost balance
+ELNUX mainnet — patient sending, hideable balance:
+- Lightning sends wait until the LSP pill is green, with a 30-second wait limit
+- The Receive screen re-measures inbound room periodically; the "Can receive" figure and static-code gate are judged by the largest channel
+- The Home card balance can now be hidden with an eye toggle
