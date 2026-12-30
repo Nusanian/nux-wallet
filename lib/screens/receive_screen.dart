@@ -85,8 +85,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String? _error;
 
   /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
-  /// lama), 26 jam (minimum invoice buyer NuxP2P — gateway menolak
-  /// yang lebih pendek), 2 hari.
+  /// lama), 30 jam (di atas minimum 26 jam invoice buyer NuxP2P —
+  /// gateway menolak yang lebih pendek), 2 hari.
   static const _expiryOptions = <int>[3600, 108000, 172800];
 
   /// Masa berlaku invoice yang akan dibuat (detik).
@@ -1134,7 +1134,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             // Pilihan lebih panjang untuk invoice yang dibagikan
             // jauh-jauh hari — mis. invoice buyer NuxP2P yang
             // wajib berlaku minimal 26 jam (gateway menolak yang
-            // lebih pendek, 7 Des 2026).
+            // lebih pendek, 7 Des 2026) — chip 30 jam memberi margin.
             Text(context.l10n.receiveExpiryLabel,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
