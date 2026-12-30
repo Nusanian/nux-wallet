@@ -274,7 +274,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   Future<void> _probeStaticGate() async {
     if (_konteksOffline) return;
     try {
-      final cap = await widget.lspService.usableInboundCapacityMsat();
+      final cap =
+          await widget.lspService.largestUsableInboundCapacityMsat();
       if (!mounted) return;
       setState(() {
         _staticActive =
