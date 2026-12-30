@@ -130,6 +130,14 @@ class ChannelSafetyStore {
   static const _phraseVerifiedNodeKey =
       'channel_safety_phrase_verified_node_v1';
   static const _moveInProgressKey = 'channel_safety_move_in_progress_v1';
+  static const _moveInProgressSinceKey =
+      'channel_safety_move_in_progress_since_v1';
+
+  /// Pengingat pindah HP kedaluwarsa sesudah 24 jam: user yang
+  /// hanya melihat-lihat fitur Keamanan Dana tidak boleh
+  /// dikejar pengingat selamanya (keputusan NUX 30 Des 2026).
+  /// Membuka lagi alur Pindah HP menyalakannya kembali.
+  static const moveReminderMaxAge = Duration(hours: 24);
   static const _recoveryCheckPendingKey =
       'channel_safety_recovery_check_pending_v1';
 
@@ -191,7 +199,21 @@ class ChannelSafetyStore {
   Future<bool> moveInProgress() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(_moveInProgressKey) ?? false;
+      if (!(prefs.getBool(_moveInProgressKey) ?? false)) return false;
+      final since = prefs.getInt(_moveInProgressSinceKey);
+      if (since == null) {
+        // Bendera lama sebelum kedaluwarsa ada: mulai hitung
+        // 24 jam dari bacaan pertama ini.
+        await prefs.setInt(_moveInProgressSinceKey,
+            DateTime.now().millisecondsSinceEpoch);
+      } else if (
+          DateTime.now().millisecondsSinceEpoch - since >
+              moveReminderMaxAge.inMilliseconds) {
+        await prefs.remove(_moveInProgressKey);
+        await prefs.remove(_moveInProgressSinceKey);
+        return false;
+      }
+      return true;
     } catch (_) {
       return false;
     }
@@ -204,6 +226,8 @@ class ChannelSafetyStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_moveInProgressKey, true);
+      await prefs.setInt(_moveInProgressSinceKey,
+          DateTime.now().millisecondsSinceEpoch);
     } catch (_) {
       // Gagal simpan bukan fatal; checklist tetap benar saat
       // dibuka, hanya pengingat Beranda yang mungkin absen.

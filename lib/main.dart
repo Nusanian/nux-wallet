@@ -2240,9 +2240,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: context.palette.warningIcon,
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: context.palette.warningIcon,
+                            ),
+                            onPressed: () async {
+                              await ChannelSafetyStore()
+                                  .clearMoveInProgress();
+                              if (mounted) {
+                                setState(
+                                    () => _movePhoneReminder = false);
+                              }
+                            },
                           ),
                         ],
                       ),
