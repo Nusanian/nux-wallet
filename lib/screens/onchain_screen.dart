@@ -127,33 +127,20 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
-  /// Ada yang masih menunggu konfirmasi? Deposit masuk tertunda
-  /// ATAU kiriman keluar lokal yang status nodenya belum final.
-  /// Kiriman keluar ikut dihitung: tanpa itu layar sunyi sesudah
-  /// kirim — transaksi sudah 1 konfirmasi tapi saldo/riwayat
-  /// tidak berubah karena tidak ada yang memuat ulang
-  /// (temuan lapangan NUX 15 Des 2026).
-  bool get _adaYangMenunggu =>
-      _pendingDeposits.isNotEmpty ||
-      _history.any((r) {
-        final info = _outboundStatus[r.txid];
-        return info == null || info.$1 == PaymentStatus.pending;
-      });
-
-  /// Timer 15 detik HANYA selama ada yang menunggu konfirmasi —
-  /// tanpa itu tidak ada polling yang berjalan. Tiap putaran
-  /// memuat ulang status pembayaran DAN saldo, supaya layar
-  /// yang sedang dibuka mengikuti keadaan terbaru sendiri.
+  /// Timer 15 detik selalu jalan selagi layar terbuka. Dulu
+  /// hanya menyala bila sudah ada yang menunggu konfirmasi —
+  /// lingkaran ayam-telur: transaksi mempool baru yang belum
+  /// diketahui layar tidak pernah memicu timer, jadi ia baru
+  /// tampil sesudah refresh manual (temuan NUX 30 Des 2026).
+  /// Putaran pertama langsung jalan, berikutnya tiap 15 detik.
   void _syncDepositTimer() {
-    if (_adaYangMenunggu && _depositTimer == null) {
-      _depositTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-        _muatDeposit();
-        _segarkanSaldoDiam();
-      });
-    } else if (!_adaYangMenunggu) {
-      _depositTimer?.cancel();
-      _depositTimer = null;
-    }
+    if (_depositTimer != null) return;
+    _muatDeposit();
+    _segarkanSaldoDiam();
+    _depositTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      _muatDeposit();
+      _segarkanSaldoDiam();
+    });
   }
 
   /// Baca ulang saldo tanpa indikator/snackbar (putaran timer).
