@@ -87,7 +87,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
   /// lama), 26 jam (minimum invoice buyer NuxP2P — gateway menolak
   /// yang lebih pendek), 2 hari.
-  static const _expiryOptions = <int>[3600, 93600, 172800];
+  static const _expiryOptions = <int>[3600, 108000, 172800];
 
   /// Masa berlaku invoice yang akan dibuat (detik).
   int _expirySecs = 3600;
@@ -510,7 +510,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String _expiryLabel(int seconds) {
     final l10n = context.l10n;
     if (seconds == 86400) return l10n.receiveExpiry24h;
-    if (seconds == 93600) return l10n.receiveExpiry26h;
+    if (seconds == 108000) return l10n.receiveExpiry30h;
     if (seconds == 172800) return l10n.receiveExpiry48h;
     return l10n.receiveExpiry1h;
   }
@@ -569,7 +569,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       route = ReceiveInvoiceRoute.regular;
     } else {
       try {
-        final inbound = await widget.lspService.usableInboundCapacityMsat();
+        final inbound =
+            await widget.lspService.largestUsableInboundCapacityMsat();
         route = chooseReceiveInvoiceRoute(
           amountMsat: amountMsat,
           usableInboundCapacityMsat: inbound,
