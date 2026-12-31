@@ -61,6 +61,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Tautan dalam terima airdrop/faucet:
+                 elnux://terima?nominal=<nusan> membuka layar Terima
+                 dengan nominal terisi (lihat deeplink_terima.dart).
+                 Nama kelas activity tetap lengkap di atas — jangan
+                 relatif terhadap namespace. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="elnux" android:host="terima"/>
+            </intent-filter>
         </activity>
         <!-- Penyedia berkas untuk membuka installer sistem saat
              update OTA (jalur fallback intent): APK hasil unduhan

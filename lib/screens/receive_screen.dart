@@ -62,11 +62,18 @@ class ReceiveScreen extends StatefulWidget {
   /// ke invoice biasa dengan catatan jujur.
   final HoldScidService? holdScidService;
 
+  /// Nominal awal dari tautan dalam `elnux://terima?nominal=...`
+  /// (nusan), mis. klaim airdrop: kolom nominal terisi sejak layar
+  /// dibuka supaya penerima tidak mengetik sendiri. Null berarti
+  /// dibuka biasa dari Beranda.
+  final int? initialAmountNusan;
+
   const ReceiveScreen({
     super.key,
     required this.lspService,
     this.bridge,
     this.holdScidService,
+    this.initialAmountNusan,
   });
 
   @override
@@ -202,6 +209,17 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   @override
   void initState() {
     super.initState();
+    // Nominal tautan dalam (airdrop/faucet): isi kolom dalam
+    // satuan tampilan aktif dengan format yang sama seperti isian
+    // pemformat, supaya parser nominal membacanya persis.
+    final nominalAwal = widget.initialAmountNusan;
+    if (nominalAwal != null && nominalAwal > 0) {
+      _amountController.text = formatAmountNumber(
+        BigInt.from(nominalAwal) * BigInt.from(1000),
+        UnitController.unit.value,
+        locale: LocaleController.locale.value.languageCode,
+      );
+    }
     // Pengawas event bersenjata sejak layar dibuka (bukan hanya
     // sesudah ada invoice/panel statis): pembayaran offer yang
     // tiba kapan pun selama user di layar ini harus terayakan.
@@ -445,6 +463,10 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// lama, supaya simpanan yang sah tidak hilang hanya karena
   /// baca status gagal sesaat.
   Future<void> _restoreLastInvoice() async {
+    // Dibuka dari tautan dalam bernominal (airdrop): niat user
+    // adalah invoice baru sebesar nominal tautan — invoice lama
+    // tidak dipulihkan menimpanya.
+    if (widget.initialAmountNusan != null) return;
     final store = SavedInvoiceStore();
     var saved = await store.latestUnexpired();
     if (saved == null || !mounted || _invoice != null) return;
