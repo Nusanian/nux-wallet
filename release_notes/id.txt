@@ -1,4 +1,3 @@
-ELNUX mainnet — tautan terima + pengingat lebih rapi:
-- Tautan elnux://terima?nominal= membuka layar Terima dengan nominal terisi, untuk airdrop/faucet
-- Pengingat pindah HP kedaluwarsa 24 jam dan bisa ditutup
-- Layar On-chain terus memantau selagi terbuka
+ELNUX mainnet — update lebih mulus:
+- SHA-256 APK kini dihitung mengalir selagi mengunduh, jadi progres unduhan sekaligus progres verifikasi
+- Installer langsung dibuka begitu unduhan selesai, tanpa jeda hash di 100%
