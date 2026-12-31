@@ -1,4 +1,4 @@
-ELNUX mainnet — patient sending, hideable balance:
-- Lightning sends wait until the LSP pill is green, with a 30-second wait limit
-- The Receive screen re-measures inbound room periodically; the "Can receive" figure and static-code gate are judged by the largest channel
-- The Home card balance can now be hidden with an eye toggle
+ELNUX mainnet — receive deep link and tidier reminders:
+- elnux://terima?nominal= links open the Receive screen with the amount prefilled, for airdrops/faucets
+- The phone-move reminder expires after 24 hours and can be dismissed
+- The On-chain screen keeps polling while open

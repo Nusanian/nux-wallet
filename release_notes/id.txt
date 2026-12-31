@@ -1,4 +1,4 @@
-ELNUX mainnet — kirim lebih sabar, saldo bisa disensor:
-- Kirim Lightning ditunda sampai pil LSP hijau, dengan batas tunggu 30 detik
-- Layar Terima mengukur ulang ruang terima secara berkala; angka "Bisa diterima" dan gerbang Kode Bayar Statis dinilai dari channel terbesar
-- Saldo di kartu Beranda kini bisa disensor dengan tombol mata
+ELNUX mainnet — tautan terima + pengingat lebih rapi:
+- Tautan elnux://terima?nominal= membuka layar Terima dengan nominal terisi, untuk airdrop/faucet
+- Pengingat pindah HP kedaluwarsa 24 jam dan bisa ditutup
+- Layar On-chain terus memantau selagi terbuka

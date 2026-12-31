@@ -39,6 +39,7 @@ import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/channel_recovery_service.dart';
+import 'services/deeplink_terima.dart';
 import 'services/channel_safety.dart';
 import 'services/hold_invoice.dart';
 import 'services/hold_scid_service.dart';
@@ -365,11 +366,57 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// jaringan yang naik-turun tidak mengocok node.
   int _probeSuccessStreak = 0;
 
+  /// Saluran tautan dalam `elnux://terima?nominal=...` dari
+  /// MainActivity (airdrop/faucet): nominal menunggu boot selesai
+  /// sebelum layar Terima dibuka, supaya node dan layanan hold
+  /// sudah siap seperti dibuka dari Beranda.
+  static const _saluranTautan = MethodChannel('nux_wallet/tautan');
+  int? _nominalTautanMenunggu;
+
+  void _tanganiTautan(String? tautan) {
+    final nominal = parseDeeplinkTerimaNominal(tautan);
+    if (nominal == null) return;
+    _nominalTautanMenunggu = nominal;
+    _bukaTerimaDariTautan();
+  }
+
+  void _bukaTerimaDariTautan() {
+    final nominal = _nominalTautanMenunggu;
+    if (nominal == null || !mounted || _booting) return;
+    _nominalTautanMenunggu = null;
+    // Aturan yang sama dengan tombol Terima Beranda: dompet
+    // legacy tanpa frasa tidak menerima dana baru.
+    if (_legacyWallet) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReceiveScreen(
+          lspService: lspService,
+          bridge: offlineBridge,
+          holdScidService: _holdScidService,
+          initialAmountNusan: nominal,
+        ),
+      ),
+    ).then((_) => _refreshDashboard());
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _homeScrollController.addListener(_onHomeScroll);
+    // Tautan dalam: handler untuk tautan yang tiba selagi aplikasi
+    // hidup, lalu ambil tautan pembuka proses (cold start) yang
+    // disimpan MainActivity.
+    _saluranTautan.setMethodCallHandler((panggilan) async {
+      if (panggilan.method == 'tautanMasuk') {
+        _tanganiTautan(panggilan.arguments as String?);
+      }
+    });
+    _saluranTautan
+        .invokeMethod<String>('ambilTautanAwal')
+        .then(_tanganiTautan)
+        .catchError((_) {});
     // Bendera edukasi channel besar dibaca sekali di awal;
     // pemicunya diperiksa tiap saldo segar terbaca.
     ChannelSafetyStore().educationShown().then((shown) {
@@ -1215,6 +1262,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await _pathReadyWatcher.load();
       await _refreshDashboard();
       if (mounted) setState(() => _booting = false);
+      // Tautan dalam yang tiba selama boot: buka Terima sekarang.
+      _bukaTerimaDariTautan();
       _aturHeartbeatOffline(offlineMode);
       // Jembatan offline: pasang penyambung peer tamu (hanya
       // pemilik LspService yang bisa menyambungkan node) lalu
@@ -2240,9 +2289,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: context.palette.warningIcon,
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: context.palette.warningIcon,
+                            ),
+                            onPressed: () async {
+                              await ChannelSafetyStore()
+                                  .clearMoveInProgress();
+                              if (mounted) {
+                                setState(
+                                    () => _movePhoneReminder = false);
+                              }
+                            },
                           ),
                         ],
                       ),

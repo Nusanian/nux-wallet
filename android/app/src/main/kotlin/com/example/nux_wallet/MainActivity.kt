@@ -27,6 +27,27 @@ import java.io.FileInputStream
 class MainActivity : FlutterActivity() {
     private val saluranOta = "nux_wallet/ota"
     private val saluranJembatan = "nux_wallet/jembatan"
+    private val saluranTautan = "nux_wallet/tautan"
+
+    // Tautan dalam elnux://terima?nominal=... (airdrop/faucet):
+    // intent pembuka proses disimpan sampai sisi Dart mengambilnya
+    // lewat "ambilTautanAwal" (handler Dart belum tentu terpasang
+    // saat activity lahir, apalagi dengan mesin cache); tautan
+    // berikutnya diteruskan langsung lewat "tautanMasuk".
+    private var tautanAwal: String? = null
+    private var kanalTautan: MethodChannel? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val tautan = intent.dataString ?: return
+        val kanal = kanalTautan
+        if (kanal != null) {
+            kanal.invokeMethod("tautanMasuk", tautan)
+        } else {
+            tautanAwal = tautan
+        }
+    }
 
     // Mesin Flutter TIDAK dihancurkan bersama activity: jembatan
     // offline dan node berjalan di mesin ini, dan keduanya harus
@@ -49,6 +70,21 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Saluran tautan dalam terima (lihat tautanAwal di atas).
+        if (tautanAwal == null) tautanAwal = intent?.dataString
+        kanalTautan =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, saluranTautan)
+                .also { kanal ->
+                    kanal.setMethodCallHandler { panggilan, hasil ->
+                        when (panggilan.method) {
+                            "ambilTautanAwal" -> {
+                                hasil.success(tautanAwal)
+                                tautanAwal = null
+                            }
+                            else -> hasil.notImplemented()
+                        }
+                    }
+                }
         // Saluran layanan latar jembatan offline (tahap produksi B):
         // sisi Dart memulai/menghentikan JembatanLatarService
         // mengikuti niat sesi (lihat lib/services/offline_bridge.dart).
