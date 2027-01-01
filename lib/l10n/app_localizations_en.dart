@@ -811,6 +811,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
 
   @override
+  String get receivePendingQuota =>
+      'Too many unpaid invoices. Pay one or wait for one to expire, then try again.';
+
+  @override
   String receiveHoldNote(String duration) {
     return 'This invoice is valid for $duration. A payment sent while the app is closed is held by the LSP and forwarded when the app is opened again.';
   }

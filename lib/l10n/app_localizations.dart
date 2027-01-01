@@ -1328,6 +1328,9 @@ abstract class AppLocalizations {
   /// **'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.'**
   String get receiveRestoredHint;
 
+  /// No description provided for @receiveRestoredJitSkippedHint.
+  ///
+  /// In id, this message translates to:
   /// **'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.'**
   String get receiveRestoredJitSkippedHint;
 
@@ -1498,6 +1501,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membuat invoice. Coba lagi.'**
   String get createInvoiceFailed;
+
+  /// No description provided for @receivePendingQuota.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.'**
+  String get receivePendingQuota;
 
   /// No description provided for @receiveHoldNote.
   ///

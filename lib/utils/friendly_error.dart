@@ -28,6 +28,15 @@ String friendlyError(Object error,
     return l10n.errorConnection;
   }
 
+  // Kuota invoice JIT belum dibayar di LSP penuh (LSPS2
+  // pending per peer): penolakan LSP harus sampai ke pengguna
+  // apa adanya, bukan "gagal membuat invoice" umum
+  // (temuan lapangan 1 Jan 2027).
+  if (s.contains('maximum number of pending') ||
+      s.contains('pending requests')) {
+    return l10n.receivePendingQuota;
+  }
+
   // Saldo / dana tidak cukup.
   if (s.contains('insufficient') || s.contains('balance')) {
     return l10n.errorBalance;

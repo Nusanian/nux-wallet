@@ -504,8 +504,11 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     setState(() {
       _invoice = restored.invoice;
       _restored = true;
-      _invoiceRoute =
-          isHold ? ReceiveInvoiceRoute.hold : ReceiveInvoiceRoute.regular;
+      _invoiceRoute = isHold
+          ? ReceiveInvoiceRoute.hold
+          : restored.route == 'jit'
+              ? ReceiveInvoiceRoute.jit
+              : ReceiveInvoiceRoute.regular;
       _invoiceExpirySecs =
           restored.expiresAt.difference(restored.createdAt).inSeconds;
       _holdFallback = false;
@@ -686,11 +689,45 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           expirySecs: expirySecs,
         );
       } else {
-        invoice = await widget.lspService.createJitInvoice(
-          amountMsat: amountMsat,
-          description: description,
-          expirySecs: expirySecs,
-        );
+        // Pakai ulang invoice JIT yang masih berlaku untuk
+        // nominal sama (1 Jan 2027): tiap invoice JIT baru
+        // memakan kuota pending LSPS2 per peer di LSP selama
+        // opening-fee berlaku, jadi membuat baru berulang
+        // untuk klaim yang sama akhirnya ditolak LSP.
+        // Invoice tersimpan yang belum kedaluwarsa dan belum
+        // lunas ditampilkan lagi apa adanya.
+        SavedInvoice? reuse;
+        try {
+          final payments = await widget.lspService.listPayments();
+          final paid = <String>{
+            for (final pay in payments)
+              if (pay.direction == PaymentDirection.inbound &&
+                  pay.status == PaymentStatus.succeeded)
+                ...[
+                  if (pay.kind is PaymentKind_Bolt11)
+                    paymentHashHex((pay.kind as PaymentKind_Bolt11).hash),
+                  if (pay.kind is PaymentKind_Bolt11Jit)
+                    paymentHashHex((pay.kind as PaymentKind_Bolt11Jit).hash),
+                ],
+          };
+          reuse = await SavedInvoiceStore().reusableJitInvoice(
+            amountMsat: amountMsat,
+            paidHashes: paid,
+          );
+        } catch (_) {
+          reuse = null; // gagal baca: buat baru seperti lama
+        }
+        if (reuse != null) {
+          invoice = reuse.invoice;
+          expirySecs =
+              reuse.expiresAt.difference(reuse.createdAt).inSeconds;
+        } else {
+          invoice = await widget.lspService.createJitInvoice(
+            amountMsat: amountMsat,
+            description: description,
+            expirySecs: expirySecs,
+          );
+        }
       }
       setState(() {
         _invoice = invoice;

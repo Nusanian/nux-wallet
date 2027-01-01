@@ -403,6 +403,7 @@
   "receiveExpiry30h": "30 jam",
   "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
+  "receivePendingQuota": "Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.",
   "receiveHoldNote": "Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.",
   "@receiveHoldNote": {
     "placeholders": {

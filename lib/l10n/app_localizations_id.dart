@@ -814,6 +814,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
 
   @override
+  String get receivePendingQuota =>
+      'Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.';
+
+  @override
   String receiveHoldNote(String duration) {
     return 'Invoice ini berlaku $duration. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.';
   }
