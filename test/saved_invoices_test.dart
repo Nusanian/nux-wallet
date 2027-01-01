@@ -42,14 +42,14 @@ void main() {
       expect(SavedInvoice.fromJson(legacy)!.route, isNull);
     });
 
-    test('invoice JIT dan simpanan lama tidak dipulihkan sebagai '
-        'QR yang bisa dibayar', () {
-      // Lapangan 16 Des 2026: invoice JIT pulihan macet dibayar
-      // (intercept LSP tidak ikut pulih), invoice baru sukses.
+    test('invoice JIT masih berlaku dipulihkan, simpanan lama tidak',
+        () {
+      // 1 Jan 2027: intercept JIT tersimpan persisten di LSP;
+      // invoice baru nominal sama membakar kuota pending LSPS2.
       expect(
           _entry(_hashA, 1000, 4600, route: 'jit')
               .restorable(isHoldRecorded: false),
-          isFalse);
+          isTrue);
       expect(_entry(_hashA, 1000, 4600).restorable(isHoldRecorded: false),
           isFalse);
       expect(
@@ -102,6 +102,69 @@ void main() {
       final list = await store.load();
       expect(list.length, 1);
       expect(list.single.amountMsat, BigInt.from(7000));
+    });
+
+    test('reusableJitInvoice: nominal sama, hidup, belum lunas',
+        () async {
+      final store = SavedInvoiceStore();
+      await store.save(
+          _entry(_hashA, 1000, 9000, route: 'jit')); // 5.000.000 msat
+      await store.save(_entry(_hashB, 1500, 9000,
+          route: 'jit', amount: BigInt.from(1000000)));
+      final at = DateTime.fromMillisecondsSinceEpoch(3000 * 1000);
+      // Nominal sama -> invoice yang itu, bukan buat baru.
+      expect(
+          (await store.reusableJitInvoice(
+                  amountMsat: BigInt.from(5000000),
+                  paidHashes: const {},
+                  now: at))
+              ?.paymentHashHex,
+          _hashA);
+      // Sudah lunas -> tidak dipakai ulang.
+      expect(
+          await store.reusableJitInvoice(
+              amountMsat: BigInt.from(5000000),
+              paidHashes: const {_hashA},
+              now: at),
+          isNull);
+      // Kedaluwarsa -> tidak dipakai ulang.
+      expect(
+          await store.reusableJitInvoice(
+              amountMsat: BigInt.from(5000000),
+              paidHashes: const {},
+              now: DateTime.fromMillisecondsSinceEpoch(9500 * 1000)),
+          isNull);
+      // Nominal lain -> tidak ada yang cocok.
+      expect(
+          await store.reusableJitInvoice(
+              amountMsat: BigInt.from(7000),
+              paidHashes: const {},
+              now: at),
+          isNull);
+    });
+
+    test('filterPendingInvoices: hanya hidup, belum lunas, '
+        'jalur terbukti', () {
+      const hashC =
+          'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
+      const hashD =
+          'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+      final at = DateTime.fromMillisecondsSinceEpoch(3000 * 1000);
+      final saved = [
+        _entry(_hashA, 1000, 9000, route: 'jit'), // pending sah
+        _entry(_hashB, 1000, 9000, route: 'regular'), // sudah lunas
+        _entry(hashC, 1000, 2000, route: 'jit'), // kedaluwarsa
+        _entry(hashD, 1000, 9000), // simpanan lama tanpa jalur
+      ];
+      final pending = filterPendingInvoices(saved,
+          paidHashes: const {_hashB}, now: at);
+      expect(pending.map((e) => e.paymentHashHex), [_hashA]);
+      // Simpanan lama yang tercatat invoice tahan ikut tampil.
+      final withHold = filterPendingInvoices(saved,
+          paidHashes: const {_hashB},
+          holdHashes: const {hashD},
+          now: at);
+      expect(withHold.map((e) => e.paymentHashHex), [_hashA, hashD]);
     });
 
     test('latestUnexpired melewati yang sudah kedaluwarsa', () async {

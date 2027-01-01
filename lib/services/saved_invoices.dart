@@ -53,8 +53,18 @@ class SavedInvoice {
   /// dibayar di layar Terima? [isHoldRecorded] adalah catatan
   /// lokal invoice tahan per payment hash (jalur tahan simpanan
   /// lama yang belum mencatat [route]).
+  ///
+  /// Invoice JIT yang masih berlaku BOLEH ditampilkan lagi
+  /// (1 Jan 2027): registrasi intercept-nya tersimpan persisten
+  /// di LSP (outbound channel PendingInitialPayment), dan
+  /// membuat invoice baru untuk nominal sama hanya membakar
+  /// kuota pending LSPS2 per peer sampai LSP menolak
+  /// ("maximum number of pending requests"). Yang tetap tidak
+  /// dipulihkan: simpanan lama tanpa jalur (tidak bisa
+  /// dibuktikan bukan JIT basi) dan yang sudah kedaluwarsa/
+  /// lunas — keduanya disaring pemanggil.
   bool get restorableAsPayable =>
-      route == 'regular' || route == 'hold';
+      route == 'regular' || route == 'hold' || route == 'jit';
 
   bool restorable({required bool isHoldRecorded}) =>
       restorableAsPayable || isHoldRecorded;
@@ -95,6 +105,30 @@ class SavedInvoice {
       route: route is String ? route : null,
     );
   }
+}
+
+/// Saring simpanan menjadi invoice pending yang boleh
+/// ditampilkan lagi untuk dituntaskan (usulan pengguna ELNUX,
+/// 1 Jan 2027): belum kedaluwarsa, belum lunas menurut catatan
+/// pembayaran node ([paidHashes]), dan jalurnya terbukti bisa
+/// dipulihkan sebagai QR yang bisa dibayar — simpanan lama
+/// tanpa jalur hanya lolos bila tercatat invoice tahan
+/// ([holdHashes]). Urutan masukan dipertahankan (terbaru dulu
+/// dari [SavedInvoiceStore.load]).
+List<SavedInvoice> filterPendingInvoices(
+  List<SavedInvoice> saved, {
+  required Set<String> paidHashes,
+  Set<String> holdHashes = const {},
+  DateTime? now,
+}) {
+  final ref = now ?? DateTime.now();
+  return [
+    for (final e in saved)
+      if (!e.isExpiredAt(ref) &&
+          !paidHashes.contains(e.paymentHashHex) &&
+          e.restorable(isHoldRecorded: holdHashes.contains(e.paymentHashHex)))
+        e,
+  ];
 }
 
 /// Penyimpanan daftar [SavedInvoice] di SharedPreferences.
@@ -174,6 +208,40 @@ class SavedInvoiceStore {
     }
     return null;
   }
+
+  /// Invoice JIT tersimpan yang masih bisa dipakai ulang untuk
+  /// [amountMsat]: jalur jit, nominal persis sama, belum
+  /// kedaluwarsa, dan hash-nya tidak ada di [paidHashes].
+  /// Terbaru menang. Null berarti memang harus buat baru —
+  /// satu-satunya keadaan yang boleh membakar kuota pending
+  /// LSPS2 di LSP.
+  Future<SavedInvoice?> reusableJitInvoice({
+    required BigInt amountMsat,
+    required Set<String> paidHashes,
+    DateTime? now,
+  }) async {
+    final ref = now ?? DateTime.now();
+    for (final e in await load()) {
+      if (e.route == 'jit' &&
+          e.amountMsat == amountMsat &&
+          !e.isExpiredAt(ref) &&
+          !paidHashes.contains(e.paymentHashHex)) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  /// Seluruh invoice pending yang belum lunas dan belum
+  /// kedaluwarsa — bahan daftar "Invoice menunggu pembayaran"
+  /// di layar Terima. Lihat [filterPendingInvoices].
+  Future<List<SavedInvoice>> pendingInvoices({
+    required Set<String> paidHashes,
+    Set<String> holdHashes = const {},
+    DateTime? now,
+  }) async =>
+      filterPendingInvoices(await load(),
+          paidHashes: paidHashes, holdHashes: holdHashes, now: now);
 
   /// Hapus simpanan berdasarkan hash (mis. setelah lunas).
   Future<void> removeByHash(String paymentHashHex) async {

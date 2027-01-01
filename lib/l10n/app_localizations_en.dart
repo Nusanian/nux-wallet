@@ -715,6 +715,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your last unpaid invoice was restored from storage.';
 
   @override
+  String get receivePendingTitle => 'Invoices awaiting payment';
+
+  @override
+  String get receivePendingHint =>
+      'Tap an invoice to show its QR and complete the payment. Invoices that are paid or expired leave this list on their own.';
+
+  @override
+  String receivePendingRemaining(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String get receivePendingAlreadyPaid =>
+      'That invoice turns out to be paid already, so it was removed from the list.';
+
+  @override
   String get receiveRestoredJitSkippedHint =>
       'Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.';
 
@@ -809,6 +825,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
+
+  @override
+  String get receivePendingQuota =>
+      'Too many unpaid invoices. Pay one or wait for one to expire, then try again.';
 
   @override
   String receiveHoldNote(String duration) {

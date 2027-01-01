@@ -1,3 +1,4 @@
-ELNUX mainnet — smoother updates:
-- The APK SHA-256 is now computed while downloading, so download progress doubles as verification progress
-- The installer opens as soon as the download finishes, with no hashing pause at 100%
+ELNUX mainnet — clearer pending invoices:
+- The Receive screen now lists invoices waiting for payment
+- A valid unpaid JIT invoice is reused instead of creating a new one
+- When the pending-invoice quota is full, the error message is now honest and clear

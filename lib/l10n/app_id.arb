@@ -357,6 +357,15 @@
   "txHeldNote": "Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.",
   "txCopied": "Disalin",
   "receiveRestoredHint": "Invoice terakhir yang belum dibayar dipulihkan dari simpanan.",
+  "receivePendingTitle": "Invoice menunggu pembayaran",
+  "receivePendingHint": "Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.",
+  "receivePendingRemaining": "Sisa {duration}",
+  "@receivePendingRemaining": {
+    "placeholders": {
+      "duration": {"type": "String"}
+    }
+  },
+  "receivePendingAlreadyPaid": "Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.",
   "receiveRestoredJitSkippedHint": "Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.",
   "backupWallet": "Pencadangan Dompet",
   "legacyWalletSubtitle": "Dompet ini dibuat sebelum fitur frasa backup ada",
@@ -403,6 +412,7 @@
   "receiveExpiry30h": "30 jam",
   "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
+  "receivePendingQuota": "Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.",
   "receiveHoldNote": "Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.",
   "@receiveHoldNote": {
     "placeholders": {

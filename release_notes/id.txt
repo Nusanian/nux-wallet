@@ -1,3 +1,4 @@
-ELNUX mainnet — update lebih mulus:
-- SHA-256 APK kini dihitung mengalir selagi mengunduh, jadi progres unduhan sekaligus progres verifikasi
-- Installer langsung dibuka begitu unduhan selesai, tanpa jeda hash di 100%
+ELNUX mainnet — invoice menunggu lebih jelas:
+- Layar Terima kini menampilkan daftar invoice yang menunggu pembayaran
+- Invoice JIT yang belum dibayar dan masih berlaku dipakai ulang, tidak membuat yang baru
+- Bila kuota invoice pending penuh, pesan errornya kini jujur dan jelas
