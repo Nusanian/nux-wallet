@@ -107,6 +107,30 @@ class SavedInvoice {
   }
 }
 
+/// Saring simpanan menjadi invoice pending yang boleh
+/// ditampilkan lagi untuk dituntaskan (usulan pengguna ELNUX,
+/// 1 Jan 2027): belum kedaluwarsa, belum lunas menurut catatan
+/// pembayaran node ([paidHashes]), dan jalurnya terbukti bisa
+/// dipulihkan sebagai QR yang bisa dibayar — simpanan lama
+/// tanpa jalur hanya lolos bila tercatat invoice tahan
+/// ([holdHashes]). Urutan masukan dipertahankan (terbaru dulu
+/// dari [SavedInvoiceStore.load]).
+List<SavedInvoice> filterPendingInvoices(
+  List<SavedInvoice> saved, {
+  required Set<String> paidHashes,
+  Set<String> holdHashes = const {},
+  DateTime? now,
+}) {
+  final ref = now ?? DateTime.now();
+  return [
+    for (final e in saved)
+      if (!e.isExpiredAt(ref) &&
+          !paidHashes.contains(e.paymentHashHex) &&
+          e.restorable(isHoldRecorded: holdHashes.contains(e.paymentHashHex)))
+        e,
+  ];
+}
+
 /// Penyimpanan daftar [SavedInvoice] di SharedPreferences.
 ///
 /// Pola sama seperti LspProfileStore: semua kegagalan baca dianggap
@@ -207,6 +231,17 @@ class SavedInvoiceStore {
     }
     return null;
   }
+
+  /// Seluruh invoice pending yang belum lunas dan belum
+  /// kedaluwarsa — bahan daftar "Invoice menunggu pembayaran"
+  /// di layar Terima. Lihat [filterPendingInvoices].
+  Future<List<SavedInvoice>> pendingInvoices({
+    required Set<String> paidHashes,
+    Set<String> holdHashes = const {},
+    DateTime? now,
+  }) async =>
+      filterPendingInvoices(await load(),
+          paidHashes: paidHashes, holdHashes: holdHashes, now: now);
 
   /// Hapus simpanan berdasarkan hash (mis. setelah lunas).
   Future<void> removeByHash(String paymentHashHex) async {

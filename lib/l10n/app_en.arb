@@ -357,6 +357,15 @@
   "txHeldNote": "Held by the LSP while the app was closed, then forwarded when the app was opened again.",
   "txCopied": "Copied",
   "receiveRestoredHint": "Your last unpaid invoice was restored from storage.",
+  "receivePendingTitle": "Invoices awaiting payment",
+  "receivePendingHint": "Tap an invoice to show its QR and complete the payment. Invoices that are paid or expired leave this list on their own.",
+  "receivePendingRemaining": "{duration} left",
+  "@receivePendingRemaining": {
+    "placeholders": {
+      "duration": {"type": "String"}
+    }
+  },
+  "receivePendingAlreadyPaid": "That invoice turns out to be paid already, so it was removed from the list.",
   "receiveRestoredJitSkippedHint": "Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.",
   "backupWallet": "Backup Wallet",
   "legacyWalletSubtitle": "This wallet was created before the backup phrase feature existed",

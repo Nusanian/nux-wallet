@@ -717,6 +717,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.';
 
   @override
+  String get receivePendingTitle => 'Invoice menunggu pembayaran';
+
+  @override
+  String get receivePendingHint =>
+      'Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.';
+
+  @override
+  String receivePendingRemaining(String duration) {
+    return 'Sisa $duration';
+  }
+
+  @override
+  String get receivePendingAlreadyPaid =>
+      'Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.';
+
+  @override
   String get receiveRestoredJitSkippedHint =>
       'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.';
 

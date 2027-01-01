@@ -1328,6 +1328,30 @@ abstract class AppLocalizations {
   /// **'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.'**
   String get receiveRestoredHint;
 
+  /// No description provided for @receivePendingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice menunggu pembayaran'**
+  String get receivePendingTitle;
+
+  /// No description provided for @receivePendingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.'**
+  String get receivePendingHint;
+
+  /// No description provided for @receivePendingRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {duration}'**
+  String receivePendingRemaining(String duration);
+
+  /// No description provided for @receivePendingAlreadyPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.'**
+  String get receivePendingAlreadyPaid;
+
   /// No description provided for @receiveRestoredJitSkippedHint.
   ///
   /// In id, this message translates to:

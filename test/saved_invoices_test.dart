@@ -143,6 +143,30 @@ void main() {
           isNull);
     });
 
+    test('filterPendingInvoices: hanya hidup, belum lunas, '
+        'jalur terbukti', () {
+      const hashC =
+          'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
+      const hashD =
+          'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+      final at = DateTime.fromMillisecondsSinceEpoch(3000 * 1000);
+      final saved = [
+        _entry(_hashA, 1000, 9000, route: 'jit'), // pending sah
+        _entry(_hashB, 1000, 9000, route: 'regular'), // sudah lunas
+        _entry(hashC, 1000, 2000, route: 'jit'), // kedaluwarsa
+        _entry(hashD, 1000, 9000), // simpanan lama tanpa jalur
+      ];
+      final pending = filterPendingInvoices(saved,
+          paidHashes: const {_hashB}, now: at);
+      expect(pending.map((e) => e.paymentHashHex), [_hashA]);
+      // Simpanan lama yang tercatat invoice tahan ikut tampil.
+      final withHold = filterPendingInvoices(saved,
+          paidHashes: const {_hashB},
+          holdHashes: const {hashD},
+          now: at);
+      expect(withHold.map((e) => e.paymentHashHex), [_hashA, hashD]);
+    });
+
     test('latestUnexpired melewati yang sudah kedaluwarsa', () async {
       final store = SavedInvoiceStore();
       await store.save(_entry(_hashA, 1000, 2000)); // mati di t=2000
