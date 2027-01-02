@@ -3042,6 +3042,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelFundingTxid => 'Funding tx';
 
   @override
+  String get channelLspRental => 'Via LSP — Rental';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override

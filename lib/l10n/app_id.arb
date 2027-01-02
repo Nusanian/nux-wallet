@@ -1596,6 +1596,7 @@
   "channelStatusClosing": "Menutup…",
   "channelOpenToLsp": "Buka Channel ke LSP",
   "channelFundingTxid": "Tx pendanaan",
+  "channelLspRental": "Via LSP — Sewa",
   "channelLspJit": "Via LSP — JIT",
   "channelLspSelfFunded": "Via LSP — Self-Funded",
   "channelDirect": "Channel Langsung",

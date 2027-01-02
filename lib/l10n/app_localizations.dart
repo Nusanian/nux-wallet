@@ -5420,6 +5420,12 @@ abstract class AppLocalizations {
   /// **'Tx pendanaan'**
   String get channelFundingTxid;
 
+  /// No description provided for @channelLspRental.
+  ///
+  /// In id, this message translates to:
+  /// **'Via LSP — Sewa'**
+  String get channelLspRental;
+
   /// No description provided for @channelLspJit.
   ///
   /// In id, this message translates to:

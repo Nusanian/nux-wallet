@@ -1596,6 +1596,7 @@
   "channelStatusClosing": "Closing…",
   "channelOpenToLsp": "Open Channel to LSP",
   "channelFundingTxid": "Funding tx",
+  "channelLspRental": "Via LSP — Rental",
   "channelLspJit": "Via LSP — JIT",
   "channelLspSelfFunded": "Via LSP — Self-Funded",
   "channelDirect": "Direct Channel",

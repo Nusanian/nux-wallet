@@ -3048,6 +3048,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelFundingTxid => 'Tx pendanaan';
 
   @override
+  String get channelLspRental => 'Via LSP — Sewa';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override
