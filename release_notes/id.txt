@@ -1,5 +1,9 @@
-ELNUX testnet — beberapa perbaikan Terima + mode offline:
-- Jalur invoice Terima dan angka "Bisa diterima" dinilai dari ruang terima channel terbesar, bukan total gabungan (invoice besar tidak lagi gagal NO_ROUTE)
-- Pilihan masa berlaku invoice 26 jam diganti 30 jam, memberi buffer syarat sisa masa berlaku gateway NuxP2P
-- Invoice JIT tersimpan tidak lagi dipulihkan sebagai QR terbayar; nominal terisi otomatis + petunjuk buat invoice baru
-- Heartbeat mode offline kini benar-benar menyambung ke port LSP, bukan hanya cek DNS — tidak lagi salah baca pulih lalu berputar splash-gagal-offline saat server LSP mati
+ELNUX testnet — terima, on-chain, dan penutupan channel lebih jelas:
+- Saldo channel di bawah cadangan kini tampil di kartu saldo
+- Kirim Lightning menunggu pill LSP hijau (batas 30 detik); ruang terima diukur ulang berkala dan angka Bisa diterima dari channel terbesar
+- Tombol mata menyensor saldo kartu Beranda
+- Tautan elnux://terima?nominal= membuka Terima dengan nominal terisi; pengingat pindah HP kedaluwarsa 24 jam dan bisa ditutup
+- Layar On-chain terbarui sendiri selagi terbuka; dompet on-chain disinkronkan saat dibuka/refresh
+- SHA-256 OTA dihitung mengalir selagi mengunduh, installer langsung dibuka tanpa jeda hash
+- Daftar invoice menunggu pembayaran di layar Terima; invoice JIT belum dibayar yang masih berlaku dipakai ulang
+- Tahap penutupan channel pra-konfirmasi kini tampil; label channel sewa cocok lewat channel_id; baris cadangan tampil di channel dana sendiri
