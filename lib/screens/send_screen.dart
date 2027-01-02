@@ -6,6 +6,7 @@ import '../locale_controller.dart';
 import '../unit_controller.dart';
 import '../theme.dart';
 import 'package:flutter/services.dart';
+import '../services/lnurl_pay.dart';
 import '../services/lsp_service.dart';
 import '../services/offline_bridge.dart';
 import '../services/payment_notes.dart';
@@ -89,6 +90,19 @@ class _SendScreenState extends State<SendScreen> {
   /// tampil bila isi kolom kode terbaca sebagai offer tanpa
   /// nominal tetap (lihat [_offerInfo]).
   final _offerAmountController = TextEditingController();
+
+  /// Kolom nominal pembayaran LNURL-pay: pembayar menentukan
+  /// jumlah di dalam rentang min/maxSendable penerima.
+  final _lnurlAmountController = TextEditingController();
+  final _lnurlService = LnurlPayService();
+
+  /// True bila isi kolom kode terbaca sebagai LNURL-pay /
+  /// lightning address; parameter hasil resolve-nya disimpan di
+  /// [_lnurlParams] untuk panel rentang + jalur bayar.
+  bool _isLnurl = false;
+  LnurlPayParams? _lnurlParams;
+  String _lnurlParamsText = '';
+  bool _lnurlResolving = false;
 
   /// Info offer dari isi kolom kode saat ini; null bila isinya
   /// bukan offer atau strukturnya tidak terbaca. Diperbarui oleh
@@ -260,6 +274,7 @@ class _SendScreenState extends State<SendScreen> {
     _invoiceController.removeListener(_syncOfferInfo);
     _invoiceController.dispose();
     _offerAmountController.dispose();
+    _lnurlAmountController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -296,9 +311,20 @@ class _SendScreenState extends State<SendScreen> {
     final text = _invoiceController.text.trim();
     if (text == _offerInfoText) return;
     _offerInfoText = text;
+    final lnurl = isLnurlPayInput(text);
+    if (lnurl != _isLnurl && mounted) {
+      setState(() {
+        _isLnurl = lnurl;
+        if (!lnurl) {
+          _lnurlParams = null;
+          _lnurlParamsText = '';
+        }
+      });
+    }
+    if (lnurl) _resolveLnurlParams(text);
     final info = isBolt12Offer(text) ? parseOfferInfo(text) : null;
     final bolt11Amount =
-        info == null ? parseBolt11AmountMsat(text) : null;
+        info == null && !lnurl ? parseBolt11AmountMsat(text) : null;
     // Penjaga invoice-sendiri: penerima invoice Bolt11 dibaca
     // dari tag 'n' (lihat parseBolt11Info) dan dibandingkan
     // dengan ID node dompet ini. Invoice tanpa tag 'n' atau ID
@@ -480,6 +506,10 @@ class _SendScreenState extends State<SendScreen> {
     // jalur Bolt11: parser Bolt11 node menolak string offer dan
     // pengguna membaca pesan "tidak valid / kedaluwarsa" yang
     // menyesatkan — offer-nya sendiri sah dan tanpa kedaluwarsa.
+    if (isLnurlPayInput(invoice)) {
+      await _onPayLnurlPressed(invoice);
+      return;
+    }
     if (isBolt12Offer(invoice)) {
       await _onPayOfferPressed(invoice);
       return;
@@ -694,6 +724,168 @@ class _SendScreenState extends State<SendScreen> {
     return true;
   }
 
+  /// Resolve parameter LNURL-pay untuk panel rentang. Kegagalan
+  /// tidak ditampilkan di sini — jalur Bayar me-resolve ulang dan
+  /// menyatakan alasannya dengan jujur saat itu.
+  Future<void> _resolveLnurlParams(String text) async {
+    if (_lnurlParamsText == text || _lnurlResolving) return;
+    _lnurlResolving = true;
+    try {
+      final params = await _lnurlService.fetchParams(text);
+      if (!mounted || _invoiceController.text.trim() != text) return;
+      setState(() {
+        _lnurlParams = params;
+        _lnurlParamsText = text;
+      });
+    } catch (_) {
+      // Abaikan — lihat keterangan di atas.
+    } finally {
+      _lnurlResolving = false;
+    }
+  }
+
+  String _lnurlErrorText(LnurlPayException e, LnurlPayParams? params) {
+    return switch (e.kind) {
+      LnurlPayErrorKind.invalid => context.l10n.sendLnurlInvalid,
+      LnurlPayErrorKind.unreachable => context.l10n.sendLnurlUnreachable,
+      LnurlPayErrorKind.rejected => context.l10n.sendLnurlRejected,
+      LnurlPayErrorKind.invoiceMismatch =>
+        context.l10n.sendLnurlInvoiceMismatch,
+      LnurlPayErrorKind.amountOutOfRange =>
+        params == null
+            ? context.l10n.invalidAmount
+            : context.l10n.sendLnurlAmountRange(
+                context.formatWalletAmount(params.minSendableMsat),
+                context.formatWalletAmount(params.maxSendableMsat),
+              ),
+    };
+  }
+
+  /// Ketukan Bayar untuk LNURL-pay: resolve parameter, tentukan
+  /// nominal (tetap bila rentang satu angka, isian pembayar bila
+  /// tidak), minta invoice callback yang terverifikasi nominal +
+  /// HRP, lalu bayar lewat jalur invoice biasa (gerbang pil
+  /// hijau di payInvoice tetap berlaku).
+  Future<void> _onPayLnurlPressed(String raw) async {
+    LnurlPayParams params;
+    try {
+      params = (_lnurlParamsText == raw.trim() && _lnurlParams != null)
+          ? _lnurlParams!
+          : await _lnurlService.fetchParams(raw);
+    } on LnurlPayException catch (e) {
+      if (mounted) setState(() => _error = _lnurlErrorText(e, null));
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _lnurlParams = params;
+      _lnurlParamsText = raw.trim();
+    });
+    final BigInt amountMsat;
+    if (params.isFixedAmount) {
+      amountMsat = params.minSendableMsat;
+    } else {
+      final parsed = parseAmountInputToMsat(
+        _lnurlAmountController.text,
+        UnitController.unit.value,
+        locale: LocaleController.locale.value.languageCode,
+      );
+      if (parsed == null) {
+        setState(() => _error = context.l10n.invalidAmount);
+        return;
+      }
+      amountMsat = parsed;
+    }
+    if (amountMsat < params.minSendableMsat ||
+        amountMsat > params.maxSendableMsat) {
+      setState(
+        () => _error = _lnurlErrorText(
+          const LnurlPayException(
+            LnurlPayErrorKind.amountOutOfRange,
+            'di luar rentang',
+          ),
+          params,
+        ),
+      );
+      return;
+    }
+    if (!await _checkSendable(amountMsat, scopeToLinkedPeer: true)) {
+      return;
+    }
+    String invoice;
+    try {
+      invoice = await _lnurlService.fetchInvoice(
+        params,
+        amountMsat,
+        expectedHrp: AppConfig.isTestnet ? 'lntn' : 'lnnu',
+      );
+    } on LnurlPayException catch (e) {
+      if (mounted) setState(() => _error = _lnurlErrorText(e, params));
+      return;
+    }
+    if (!mounted) return;
+    await _vibrateConfirm();
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.l10n.confirmPayLnurlTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.l10n.confirmPayBody),
+            const SizedBox(height: 12),
+            Text(
+              context.l10n.sendOfferAmountLine(
+                context.formatWalletAmount(amountMsat),
+              ),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              context.formatWalletConversion(amountMsat),
+              style: const TextStyle(fontSize: 12.5),
+            ),
+            if (params.description != null) ...[
+              const SizedBox(height: 6),
+              Text(params.description!, style: const TextStyle(fontSize: 13)),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(context.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+            ),
+            child: Text(context.l10n.pay),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      final description = params.description;
+      await _pay(
+        () => widget.lspService.payInvoice(invoice),
+        onSent: () async {
+          final hash = parseBolt11Info(invoice)?.paymentHashHex;
+          if (hash != null && description != null) {
+            await PaymentNoteStore().save(hash, description);
+          }
+          if (hash != null && _directContext) {
+            await PaymentTagStore().saveDirect(hash);
+          }
+        },
+      );
+    }
+  }
+
   /// Ketukan Bayar untuk offer Bolt12: baca info offer, tentukan
   /// nominal (tetap dari offer, atau isian pembayar untuk offer
   /// variable), jalankan pemeriksaan pra-bayar yang sama dengan
@@ -891,6 +1083,7 @@ class _SendScreenState extends State<SendScreen> {
         // ulang invoice.
         _invoiceController.clear();
         _offerAmountController.clear();
+        _lnurlAmountController.clear();
         setState(() {
           _paid = true;
           _error = null;
@@ -1326,6 +1519,126 @@ class _SendScreenState extends State<SendScreen> {
                 style:
                     TextStyle(fontSize: 12.5, color: context.palette.muted),
               ),
+            ],
+            // Panel LNURL-pay — nominal ditentukan pembayar di
+            // dalam rentang penerima; rentang tampil sesudah
+            // resolve, nominal tetap ditampilkan sebagai angka.
+            if (_isLnurl) ...[
+              const SizedBox(height: 20),
+              Text(
+                context.l10n.sendLnurlHint,
+                style: TextStyle(fontSize: 13, color: context.palette.muted),
+              ),
+              if (_lnurlParams != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _lnurlParams!.isFixedAmount
+                      ? context.l10n.sendOfferAmountLine(
+                          context.formatWalletAmount(
+                            _lnurlParams!.minSendableMsat,
+                          ),
+                        )
+                      : context.l10n.sendLnurlRange(
+                          context.formatWalletAmount(
+                            _lnurlParams!.minSendableMsat,
+                          ),
+                          context.formatWalletAmount(
+                            _lnurlParams!.maxSendableMsat,
+                          ),
+                        ),
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.label,
+                  ),
+                ),
+                if (_lnurlParams!.description != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    _lnurlParams!.description!,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ],
+              ] else ...[
+                const SizedBox(height: 6),
+                Text(
+                  context.l10n.sendLnurlResolving,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ],
+              if (_lnurlParams == null || !_lnurlParams!.isFixedAmount) ...[
+                const SizedBox(height: 10),
+                Text(
+                  context.l10n.amountLabel,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _lnurlAmountController,
+                  inputFormatters: [
+                    AmountInputFormatter(
+                      thousandsSep:
+                          LocaleController.locale.value.languageCode == 'en'
+                          ? ','
+                          : '.',
+                      decimalSep:
+                          LocaleController.locale.value.languageCode == 'en'
+                          ? '.'
+                          : ',',
+                    ),
+                  ],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '0',
+                    hintStyle: TextStyle(color: context.palette.hint),
+                    filled: true,
+                    fillColor: context.palette.cardAlt,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    suffixText: context.displayUnit.label,
+                    suffixStyle: TextStyle(
+                      fontSize: 16,
+                      color: context.palette.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _lnurlAmountController,
+                  builder: (context, value, _) {
+                    final parsed = parseAmountInputToMsat(
+                      value.text,
+                      UnitController.unit.value,
+                      locale: LocaleController.locale.value.languageCode,
+                    );
+                    if (parsed == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        context.formatWalletConversion(parsed),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: context.palette.muted,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ],
             // Panel offer Bolt12 — hanya tampil bila isi kolom
             // kode terbaca sebagai offer. Nominal tetap cukup

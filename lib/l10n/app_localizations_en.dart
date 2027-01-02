@@ -929,6 +929,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendOfferExpired => 'This payment code has expired.';
 
   @override
+  String get sendLnurlHint => 'Recipient LNURL code — choose how much to pay.';
+
+  @override
+  String sendLnurlRange(String min, String max) {
+    return 'Payable: $min – $max';
+  }
+
+  @override
+  String get sendLnurlResolving => 'Checking the recipient LNURL code…';
+
+  @override
+  String get sendLnurlInvalid => 'This LNURL code is invalid.';
+
+  @override
+  String get sendLnurlUnreachable =>
+      'The recipient server is unreachable. Check your internet connection, then try again.';
+
+  @override
+  String get sendLnurlRejected => 'The recipient server rejected this payment.';
+
+  @override
+  String sendLnurlAmountRange(String min, String max) {
+    return 'Amount outside the recipient range. Payable: $min – $max.';
+  }
+
+  @override
+  String get sendLnurlInvoiceMismatch =>
+      'The invoice from the recipient server does not match the requested amount. Payment cancelled.';
+
+  @override
+  String get confirmPayLnurlTitle => 'Pay this recipient?';
+
+  @override
   String get pasteInvoiceFirst => 'Paste an invoice first';
 
   @override
@@ -953,7 +986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendInfo =>
-      'Paste or scan a Lightning invoice from the recipient. Instant payment via channel.';
+      'Paste or scan a recipient Lightning invoice / LNURL code. Instant payment via channel.';
 
   @override
   String sendableLine(String amount) {

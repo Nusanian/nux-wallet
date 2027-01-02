@@ -1694,6 +1694,60 @@ abstract class AppLocalizations {
   /// **'Kode bayar sudah kedaluwarsa.'**
   String get sendOfferExpired;
 
+  /// No description provided for @sendLnurlHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode LNURL penerima — tentukan jumlah yang mau dibayar.'**
+  String get sendLnurlHint;
+
+  /// No description provided for @sendLnurlRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dibayar: {min} – {max}'**
+  String sendLnurlRange(String min, String max);
+
+  /// No description provided for @sendLnurlResolving.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa kode LNURL penerima…'**
+  String get sendLnurlResolving;
+
+  /// No description provided for @sendLnurlInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode LNURL ini tidak valid.'**
+  String get sendLnurlInvalid;
+
+  /// No description provided for @sendLnurlUnreachable.
+  ///
+  /// In id, this message translates to:
+  /// **'Server penerima tidak terjangkau. Periksa koneksi internet Anda, lalu coba lagi.'**
+  String get sendLnurlUnreachable;
+
+  /// No description provided for @sendLnurlRejected.
+  ///
+  /// In id, this message translates to:
+  /// **'Server penerima menolak pembayaran ini.'**
+  String get sendLnurlRejected;
+
+  /// No description provided for @sendLnurlAmountRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah di luar rentang penerima. Bisa dibayar: {min} – {max}.'**
+  String sendLnurlAmountRange(String min, String max);
+
+  /// No description provided for @sendLnurlInvoiceMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice dari server penerima tidak cocok dengan jumlah yang diminta. Pembayaran dibatalkan.'**
+  String get sendLnurlInvoiceMismatch;
+
+  /// No description provided for @confirmPayLnurlTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar ke penerima ini?'**
+  String get confirmPayLnurlTitle;
+
   /// No description provided for @pasteInvoiceFirst.
   ///
   /// In id, this message translates to:
@@ -1739,7 +1793,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendInfo.
   ///
   /// In id, this message translates to:
-  /// **'Tempel atau scan invoice Lightning dari penerima. Pembayaran instan via channel.'**
+  /// **'Tempel atau scan invoice / kode LNURL penerima. Pembayaran instan via channel.'**
   String get sendInfo;
 
   /// No description provided for @sendableLine.

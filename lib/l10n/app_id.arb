@@ -461,6 +461,35 @@
   "sendOfferVariableHint": "Kode bayar ini tidak menetapkan nominal — tentukan sendiri jumlah yang mau dibayar.",
   "sendOfferInvalid": "Kode bayar tidak valid.",
   "sendOfferExpired": "Kode bayar sudah kedaluwarsa.",
+  "sendLnurlHint": "Kode LNURL penerima — tentukan jumlah yang mau dibayar.",
+  "sendLnurlRange": "Bisa dibayar: {min} – {max}",
+  "@sendLnurlRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLnurlResolving": "Memeriksa kode LNURL penerima…",
+  "sendLnurlInvalid": "Kode LNURL ini tidak valid.",
+  "sendLnurlUnreachable": "Server penerima tidak terjangkau. Periksa koneksi internet Anda, lalu coba lagi.",
+  "sendLnurlRejected": "Server penerima menolak pembayaran ini.",
+  "sendLnurlAmountRange": "Jumlah di luar rentang penerima. Bisa dibayar: {min} – {max}.",
+  "@sendLnurlAmountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLnurlInvoiceMismatch": "Invoice dari server penerima tidak cocok dengan jumlah yang diminta. Pembayaran dibatalkan.",
+  "confirmPayLnurlTitle": "Bayar ke penerima ini?",
   "pasteInvoiceFirst": "Tempel invoice dulu",
   "invalidInvoice": "Ini bukan invoice Lightning yang valid",
   "payFailed": "Pembayaran gagal. Coba lagi.",
@@ -468,7 +497,7 @@
   "payFailedFinal": "Pembayaran gagal. Dana tidak terkirim dan saldo Anda tetap utuh.",
   "payStillPending": "Pembayaran masih diproses melewati batas tunggu. Hasil akhirnya akan tampil di Riwayat — jangan bayar ulang invoice yang sama sebelum statusnya jelas.",
   "sendTitle": "Kirim NUX",
-  "sendInfo": "Tempel atau scan invoice Lightning dari penerima. Pembayaran instan via channel.",
+  "sendInfo": "Tempel atau scan invoice / kode LNURL penerima. Pembayaran instan via channel.",
   "sendableLine": "Bisa dikirim: {amount}",
   "@sendableLine": {
     "placeholders": {

@@ -461,6 +461,35 @@
   "sendOfferVariableHint": "This payment code doesn't set an amount — choose how much to pay.",
   "sendOfferInvalid": "This payment code is invalid.",
   "sendOfferExpired": "This payment code has expired.",
+  "sendLnurlHint": "Recipient LNURL code — choose how much to pay.",
+  "sendLnurlRange": "Payable: {min} – {max}",
+  "@sendLnurlRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLnurlResolving": "Checking the recipient LNURL code…",
+  "sendLnurlInvalid": "This LNURL code is invalid.",
+  "sendLnurlUnreachable": "The recipient server is unreachable. Check your internet connection, then try again.",
+  "sendLnurlRejected": "The recipient server rejected this payment.",
+  "sendLnurlAmountRange": "Amount outside the recipient range. Payable: {min} – {max}.",
+  "@sendLnurlAmountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLnurlInvoiceMismatch": "The invoice from the recipient server does not match the requested amount. Payment cancelled.",
+  "confirmPayLnurlTitle": "Pay this recipient?",
   "pasteInvoiceFirst": "Paste an invoice first",
   "invalidInvoice": "This is not a valid Lightning invoice",
   "payFailed": "Payment failed. Try again.",
@@ -468,7 +497,7 @@
   "payFailedFinal": "Payment failed. No funds were sent and your balance is unchanged.",
   "payStillPending": "The payment is still being processed past the wait limit. Its final result will appear in History — do not pay the same invoice again until its status is clear.",
   "sendTitle": "Send NUX",
-  "sendInfo": "Paste or scan a Lightning invoice from the recipient. Instant payment via channel.",
+  "sendInfo": "Paste or scan a recipient Lightning invoice / LNURL code. Instant payment via channel.",
   "sendableLine": "Available to send: {amount}",
   "@sendableLine": {
     "placeholders": {

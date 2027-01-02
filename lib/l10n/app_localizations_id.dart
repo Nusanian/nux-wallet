@@ -931,6 +931,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get sendOfferExpired => 'Kode bayar sudah kedaluwarsa.';
 
   @override
+  String get sendLnurlHint =>
+      'Kode LNURL penerima — tentukan jumlah yang mau dibayar.';
+
+  @override
+  String sendLnurlRange(String min, String max) {
+    return 'Bisa dibayar: $min – $max';
+  }
+
+  @override
+  String get sendLnurlResolving => 'Memeriksa kode LNURL penerima…';
+
+  @override
+  String get sendLnurlInvalid => 'Kode LNURL ini tidak valid.';
+
+  @override
+  String get sendLnurlUnreachable =>
+      'Server penerima tidak terjangkau. Periksa koneksi internet Anda, lalu coba lagi.';
+
+  @override
+  String get sendLnurlRejected => 'Server penerima menolak pembayaran ini.';
+
+  @override
+  String sendLnurlAmountRange(String min, String max) {
+    return 'Jumlah di luar rentang penerima. Bisa dibayar: $min – $max.';
+  }
+
+  @override
+  String get sendLnurlInvoiceMismatch =>
+      'Invoice dari server penerima tidak cocok dengan jumlah yang diminta. Pembayaran dibatalkan.';
+
+  @override
+  String get confirmPayLnurlTitle => 'Bayar ke penerima ini?';
+
+  @override
   String get pasteInvoiceFirst => 'Tempel invoice dulu';
 
   @override
@@ -955,7 +989,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sendInfo =>
-      'Tempel atau scan invoice Lightning dari penerima. Pembayaran instan via channel.';
+      'Tempel atau scan invoice / kode LNURL penerima. Pembayaran instan via channel.';
 
   @override
   String sendableLine(String amount) {
