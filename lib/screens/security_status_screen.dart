@@ -350,6 +350,19 @@ class _SecurityStatusScreenState extends State<SecurityStatusScreen> {
       );
     }
 
+    if (overview.closingSats > BigInt.zero) {
+      cards.add(const SizedBox(height: 12));
+      cards.add(
+        _card(
+          context,
+          icon: Icons.hourglass_top_rounded,
+          iconColor: const Color(0xFFF59E0B),
+          title: context.l10n.securityClosingTitle,
+          amount: '≈ ${context.formatWalletAmount(overview.closingSats * BigInt.from(1000))}',
+          body: context.l10n.securityClosingBody,
+        ),
+      );
+    }
     if (overview.timelockSats > BigInt.zero) {
       cards.add(const SizedBox(height: 12));
       cards.add(

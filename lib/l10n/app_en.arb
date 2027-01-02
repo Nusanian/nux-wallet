@@ -44,6 +44,7 @@
   "balanceDirectChannel": "Direct channels",
   "balanceOnchain": "On-chain",
   "balanceSpendable": "Spendable",
+  "balanceClosing": "Channel closure broadcast — awaiting block confirmation",
   "balanceTimelock": "Awaiting timelock",
   "balanceTimelockUnlocks": "unlocks ~block {height}",
   "@balanceTimelockUnlocks": {
@@ -1772,6 +1773,8 @@
   "securityProtectedBody": "On-chain balance. If the app is deleted or the phone is lost, these funds come back with your backup phrase alone.",
   "securityPhoneOnlyTitle": "Only on this phone",
   "securityPhoneOnlyBody": "Lightning channel balance. The phrase does not bring it back — these funds are safe only while this app is not deleted and you do not switch phones without closing channels first.",
+  "securityClosingTitle": "Channel closure broadcast",
+  "securityClosingBody": "The channel closing transaction has been broadcast but is not in a block yet. The safety delay starts after it confirms, then the funds arrive in the on-chain wallet by themselves. Do not uninstall the app or restore your phrase during this stage.",
   "securityTimelockTitle": "Waiting out the safety delay",
   "securityTimelockBody": "Closed-channel funds still locked until around block {height}. After that they land in the on-chain wallet and are protected by the phrase. Do not delete the app before these funds land.",
   "@securityTimelockBody": {

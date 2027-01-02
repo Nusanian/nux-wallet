@@ -502,7 +502,16 @@ class LspService {
   /// terlupakan walau frasa backup tersimpan.
   Future<OnchainOverview> getOnchainOverview() async {
     _ensureRunning();
-    return onchainOverviewFromBalances(await _node!.listBalances());
+    // Daftar channel aktif dibutuhkan untuk membedakan tahap
+    // penutupan pra-konfirmasi dari perkiraan channel terbuka
+    // (bukti lab regtest 2 Jan 2027: sesudah force-close
+    // disiarkan, channel hilang dari daftar tetapi saldonya
+    // tetap ClaimableOnChannelClose sampai commitment masuk blok).
+    final channels = await _node!.listChannels();
+    return onchainOverviewFromBalances(
+      await _node!.listBalances(),
+      activeChannelIds: channels.map((c) => channelIdHex(c.channelId)).toSet(),
+    );
   }
 
   /// Buat offer Bolt12 statis: nominal bebas (ditentukan pembayar)
@@ -861,12 +870,23 @@ splitBalanceBySource(
 ///   di totalSats).
 /// - timelockHeight: tinggi blok saat chunk terakhir dana
 ///   terkunci itu bisa diklaim; null bila tidak ada dana terkunci.
+/// - closingSats: dana channel yang penutupannya sudah
+///   disiarkan tetapi transaksi commitment-nya belum masuk
+///   blok (tahap sebelum timelock mulai dihitung). Nominal
+///   perkiraan sesudah fee commitment; belum termasuk di
+///   totalSats dan belum bisa dibelanjakan.
 typedef OnchainOverview = ({
   BigInt totalSats,
   BigInt spendableSats,
   BigInt timelockSats,
   int? timelockHeight,
+  BigInt closingSats,
 });
+
+/// Bentuk hex ID channel — kunci pencocokan entri saldo ke
+/// daftar channel aktif.
+String channelIdHex(ChannelId id) =>
+    id.data.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
 /// Turunkan [OnchainOverview] dari satu bacaan [BalanceDetails].
 /// Murni (tanpa node) supaya bisa diuji unit.
@@ -877,16 +897,34 @@ typedef OnchainOverview = ({
 ///   sudah berupa UTXO dompet dan sudah terhitung di
 ///   totalOnchainBalanceSats; memasukkannya akan menampilkan dana
 ///   yang sama dua kali selama ~6 blok sesudah penutupan.
-/// - Entri channel yang masih terbuka (ClaimableOnChannelClose)
-///   bukan dana tertutup — itu perkiraan "seandainya ditutup
-///   paksa sekarang", jadi tidak masuk.
+/// - Entri ClaimableOnChannelClose dibedakan memakai
+///   [activeChannelIds] (bukti lab regtest 2 Jan 2027, mining
+///   ditahan): channel terbuka ada di daftar aktif dan entrinya
+///   hanya perkiraan "seandainya ditutup paksa sekarang" —
+///   tidak masuk, supaya tidak terhitung dua kali sebagai saldo
+///   Lightning dan baris penutupan. Sesudah force-close
+///   disiarkan, channel HILANG dari daftar aktif tetapi
+///   entrinya tetap ClaimableOnChannelClose sampai commitment
+///   masuk blok; entri yatim itulah tahap penutupan
+///   pra-konfirmasi (closingSats). Tanpa daftar aktif (null)
+///   tahap ini tidak bisa dibedakan, jadi tidak dihitung —
+///   pemanggil produksi wajib menyerahkannya.
 /// - Bila beberapa entri terkunci, jumlahnya dijumlah dan tinggi
 ///   yang dipakai adalah yang TERBESAR — saat chunk terakhir
 ///   terbuka, bukan yang pertama.
-OnchainOverview onchainOverviewFromBalances(BalanceDetails balances) {
+OnchainOverview onchainOverviewFromBalances(
+  BalanceDetails balances, {
+  Set<String>? activeChannelIds,
+}) {
   var timelockSats = BigInt.zero;
+  var closingSats = BigInt.zero;
   int? timelockHeight;
   for (final balance in balances.lightningBalances) {
+    if (balance is LightningBalance_ClaimableOnChannelClose &&
+        activeChannelIds != null &&
+        !activeChannelIds.contains(channelIdHex(balance.channelId))) {
+      closingSats += balance.amountSatoshis;
+    }
     if (balance is LightningBalance_ClaimableAwaitingConfirmations) {
       if (balance.source == BalanceSource.coopClose) continue;
       timelockSats += balance.amountSatoshis;
@@ -901,6 +939,7 @@ OnchainOverview onchainOverviewFromBalances(BalanceDetails balances) {
     spendableSats: balances.spendableOnchainBalanceSats,
     timelockSats: timelockSats,
     timelockHeight: timelockHeight,
+    closingSats: closingSats,
   );
 }
 

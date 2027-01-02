@@ -20,6 +20,7 @@ class _FakeLspService extends LspService {
     totalSats: BigInt.from(100000),
     spendableSats: BigInt.from(90000),
     timelockSats: BigInt.from(10000),
+    closingSats: BigInt.zero,
     timelockHeight: 73683,
   );
 
@@ -72,6 +73,7 @@ class _CountingFakeLspService extends LspService {
     totalSats: BigInt.from(100000),
     spendableSats: BigInt.from(90000),
     timelockSats: BigInt.from(10000),
+    closingSats: BigInt.zero,
     timelockHeight: 73683,
   );
 
@@ -108,6 +110,7 @@ class _DepositFakeLspService extends LspService {
     totalSats: BigInt.from(100000),
     spendableSats: BigInt.from(100000),
     timelockSats: BigInt.zero,
+    closingSats: BigInt.zero,
     timelockHeight: null,
   );
 
@@ -223,6 +226,7 @@ class _SendRefreshFakeLspService extends LspService {
       totalSats: BigInt.from(total),
       spendableSats: BigInt.from(total),
       timelockSats: BigInt.zero,
+      closingSats: BigInt.zero,
       timelockHeight: null,
     );
   }

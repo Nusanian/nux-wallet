@@ -399,6 +399,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
               l10n.balanceSpendable,
               '${amount(overview.spendableSats)} $unit',
             ),
+          if (overview.closingSats > BigInt.zero)
+            _row(
+              context,
+              l10n.balanceClosing,
+              '≈ ${amount(overview.closingSats)} $unit',
+            ),
           if (overview.timelockSats > BigInt.zero)
             _row(
               context,

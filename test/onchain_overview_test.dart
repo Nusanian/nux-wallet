@@ -123,11 +123,67 @@ void main() {
     test('channel yang masih terbuka diabaikan', () {
       // ClaimableOnChannelClose adalah perkiraan "seandainya
       // ditutup paksa sekarang", bukan dana channel tertutup.
+      // Bukti lab regtest 2 Jan 2027: channel terbuka ada di
+      // daftar aktif dengan ID yang sama dengan entri saldonya.
+      final overview = onchainOverviewFromBalances(
+        _balances(lightning: [_openChannelClaimable(BigInt.from(25000))]),
+        activeChannelIds: {channelIdHex(_channelId(9))},
+      );
+      expect(overview.timelockSats, BigInt.zero);
+      expect(overview.timelockHeight, isNull);
+      expect(overview.closingSats, BigInt.zero);
+    });
+
+    test('penutupan disiarkan belum terkonfirmasi tampil sebagai closing',
+        () {
+      // Tahap user 1 Jan 2027 + bukti lab: force-close disiarkan,
+      // mining ditahan — channel hilang dari daftar aktif, saldo
+      // tetap ClaimableOnChannelClose (lab: 3.999.276 dari channel
+      // 5.000.000, fee commitment 724).
+      final overview = onchainOverviewFromBalances(
+        _balances(lightning: [_openChannelClaimable(BigInt.from(3999276))]),
+        activeChannelIds: const {},
+      );
+      expect(overview.closingSats, BigInt.from(3999276));
+      expect(overview.timelockSats, BigInt.zero);
+      expect(overview.timelockHeight, isNull);
+    });
+
+    test('tanpa daftar aktif tahap penutupan tidak ditebak', () {
       final overview = onchainOverviewFromBalances(_balances(
         lightning: [_openChannelClaimable(BigInt.from(25000))],
       ));
-      expect(overview.timelockSats, BigInt.zero);
-      expect(overview.timelockHeight, isNull);
+      expect(overview.closingSats, BigInt.zero);
+    });
+
+    test('tiga tahap sekaligus tidak dobel hitung', () {
+      // Satu channel terbuka (diabaikan), satu penutupan
+      // pra-konfirmasi (closing), satu timelock berjalan.
+      final overview = onchainOverviewFromBalances(
+        _balances(lightning: [
+          _openChannelClaimable(BigInt.from(25000)),
+          LightningBalance.claimableOnChannelClose(
+            channelId: _channelId(7),
+            counterpartyNodeId: PublicKey(hex: _peerId),
+            amountSatoshis: BigInt.from(3999276),
+            transactionFeeSatoshis: BigInt.from(724),
+            outboundPaymentHtlcRoundedMsat: BigInt.zero,
+            outboundForwardedHtlcRoundedMsat: BigInt.zero,
+            inboundClaimingHtlcRoundedMsat: BigInt.zero,
+            inboundHtlcRoundedMsat: BigInt.zero,
+          ),
+          _awaiting(
+            amountSats: BigInt.from(1000),
+            height: 167,
+            source: BalanceSource.holderForceClosed,
+            channelFill: 2,
+          ),
+        ]),
+        activeChannelIds: {channelIdHex(_channelId(9))},
+      );
+      expect(overview.closingSats, BigInt.from(3999276));
+      expect(overview.timelockSats, BigInt.from(1000));
+      expect(overview.timelockHeight, 167);
     });
 
     test('sumber HTLC ikut dihitung', () {

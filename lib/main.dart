@@ -919,6 +919,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final status = movePhoneStatus(
         channelCount: channels.length,
         timelockSats: overview.timelockSats,
+        closingSats: overview.closingSats,
         phraseVerified: verified,
         legacyWallet: _legacyWallet,
       );

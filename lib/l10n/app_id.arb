@@ -44,6 +44,7 @@
   "balanceDirectChannel": "Channel langsung",
   "balanceOnchain": "On-chain",
   "balanceSpendable": "Siap pakai",
+  "balanceClosing": "Penutupan channel disiarkan — menunggu konfirmasi blok",
   "balanceTimelock": "Menunggu timelock",
   "balanceTimelockUnlocks": "terbuka ~blok {height}",
   "@balanceTimelockUnlocks": {
@@ -1772,6 +1773,8 @@
   "securityProtectedBody": "Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.",
   "securityPhoneOnlyTitle": "Hanya di HP ini",
   "securityPhoneOnlyBody": "Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.",
+  "securityClosingTitle": "Penutupan channel disiarkan",
+  "securityClosingBody": "Transaksi penutupan channel sudah disiarkan, tetapi belum masuk blok. Masa tunggu pengaman baru mulai sesudah terkonfirmasi, lalu dana masuk sendiri ke dompet on-chain. Jangan uninstall aplikasi dan jangan memulihkan frasa selama tahap ini.",
   "securityTimelockTitle": "Menunggu jeda pengaman",
   "securityTimelockBody": "Dana channel tertutup yang masih terkunci sampai sekitar blok {height}. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
   "@securityTimelockBody": {

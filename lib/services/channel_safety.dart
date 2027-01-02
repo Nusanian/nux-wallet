@@ -89,17 +89,23 @@ typedef MovePhoneStatus = ({
 /// [channelCount] jumlah channel di daftar node saat ini
 /// (terbuka, menunggu konfirmasi, maupun sedang ditutup —
 /// semuanya menghalangi). [timelockSats] dana tutup paksa
-/// yang masih terkunci jeda pengaman. [phraseVerified] tanda
+/// yang masih terkunci jeda pengaman; [closingSats] dana yang
+/// penutupannya sudah disiarkan tetapi commitment-nya belum
+/// masuk blok — tahap sebelum timelock, sama-sama belum
+/// kembali. [phraseVerified] tanda
 /// lokal frasa dompet ini sudah diverifikasi. [legacyWallet]
 /// dompet tanpa frasa: langkah frasa tidak bisa selesai.
 MovePhoneStatus movePhoneStatus({
   required int channelCount,
   required BigInt timelockSats,
+  BigInt? closingSats,
   required bool phraseVerified,
   required bool legacyWallet,
 }) {
   final channelsDone = channelCount == 0;
-  final waitingDone = channelsDone && timelockSats == BigInt.zero;
+  final waitingDone = channelsDone &&
+      timelockSats == BigInt.zero &&
+      (closingSats ?? BigInt.zero) == BigInt.zero;
   final phraseDone = !legacyWallet && phraseVerified;
   return (
     channelsDone: channelsDone,
