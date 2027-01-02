@@ -27,6 +27,11 @@ class LspService {
   /// mewarisi ID lama.
   String? _ownNodeIdCache;
 
+  /// Sinkronisasi dompet yang sedang berjalan, bila ada — pemicu
+  /// berurutan (buka layar + refresh manual) berbagi satu
+  /// sinkronisasi yang sama, bukan menumpuk query electrum.
+  Future<void>? _syncWalletsInFlight;
+
   bool get isRunning => _running;
 
   /// True bila node dijalankan lewat boot mode offline: node dibangun
@@ -153,7 +158,22 @@ class LspService {
       maxFundingSatoshis: BigInt.parse('18446744073709551615'),
     );
 
-    final chainConfig = ChainDataSourceConfig.electrum(serverUrl: electrumUrl);
+    // Interval sinkronisasi latar dompet on-chain diturunkan dari
+    // bawaan ldk-node 80 detik ke 25 detik (temuan NUX 2 Jan 2027:
+    // transaksi mempool baru terasa lama muncul di Dompet On-chain
+    // karena node sendiri baru mengetahuinya sampai 80 detik
+    // kemudian). Interval Lightning (30) dan cache fee (600)
+    // tetap bawaan. Minimum yang ditegakkan node 10 detik.
+    final chainConfig = ChainDataSourceConfig.electrum(
+      serverUrl: electrumUrl,
+      syncConfig: ElectrumSyncConfig(
+        backgroundSyncConfig: BackgroundSyncConfig(
+          onchainWalletSyncIntervalSecs: BigInt.from(25),
+          lightningWalletSyncIntervalSecs: BigInt.from(30),
+          feeRateCacheUpdateIntervalSecs: BigInt.from(600),
+        ),
+      ),
+    );
 
     final builder = FfiBuilder.createBuilder(
       config: config,
@@ -500,6 +520,28 @@ class LspService {
   /// punya tempat yang terlihat di UI produksi — kartu saldo
   /// hanya menjumlahkan channel Lightning — sehingga mudah
   /// terlupakan walau frasa backup tersimpan.
+  /// Sinkronkan dompet on-chain + Lightning ke keadaan rantai
+  /// sekarang, tanpa menunggu interval latar (25 detik untuk
+  /// on-chain). Dipanggil saat Dompet On-chain dibuka dan saat
+  /// refresh manual ditekan, supaya refresh sungguhan
+  /// menyinkronkan — bukan hanya membaca ulang data lokal yang
+  /// bisa berumur puluhan detik (temuan NUX 2 Jan 2027).
+  /// Gagal-diam: node belum jalan / electrs tidak terjangkau
+  /// tidak melempar; pemanggil tetap membaca ulang nilai
+  /// terakhir dan interval latar mencoba lagi sendiri.
+  Future<void> syncWallets() {
+    if (!_running || _node == null) return Future<void>.value();
+    return _syncWalletsInFlight ??= () async {
+      try {
+        await _node!.syncWallets();
+      } catch (_) {
+        // Nilai terakhir tetap tampil; lihat doc di atas.
+      } finally {
+        _syncWalletsInFlight = null;
+      }
+    }();
+  }
+
   Future<OnchainOverview> getOnchainOverview() async {
     _ensureRunning();
     // Daftar channel aktif dibutuhkan untuk membedakan tahap

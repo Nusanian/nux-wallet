@@ -75,6 +75,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
       if (!mounted) return;
       _muatDeposit();
       _muatRiwayat();
+      // Buka layar memicu sinkronisasi sungguhan lalu baca ulang:
+      // tanpa ini layar hanya menampilkan data lokal yang bisa
+      // berumur sampai interval latar node (temuan NUX 2 Jan
+      // 2027). Sesudah muat pertama supaya layar tampil dulu
+      // dengan nilai terakhir, bukan menunggu electrum.
+      _sinkronLaluMuatUlang();
     });
   }
 
@@ -127,17 +133,21 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
-  /// Timer 15 detik selalu jalan selagi layar terbuka. Dulu
-  /// hanya menyala bila sudah ada yang menunggu konfirmasi —
-  /// lingkaran ayam-telur: transaksi mempool baru yang belum
-  /// diketahui layar tidak pernah memicu timer, jadi ia baru
-  /// tampil sesudah refresh manual (temuan NUX 30 Des 2026).
-  /// Putaran pertama langsung jalan, berikutnya tiap 15 detik.
+  /// Timer 5 detik selalu jalan selagi layar terbuka (sejalan
+  /// layar Terima). Dulu hanya menyala bila sudah ada yang
+  /// menunggu konfirmasi — lingkaran ayam-telur: transaksi
+  /// mempool baru yang belum diketahui layar tidak pernah
+  /// memicu timer, jadi ia baru tampil sesudah refresh manual
+  /// (temuan NUX 30 Des 2026). Interval dipendekkan 15 -> 5
+  /// detik 2 Jan 2027 bersama pemicu sinkronisasi saat layar
+  /// dibuka/refresh ditekan dan interval latar node 25 detik:
+  /// timer yang lebih rapat hanya berguna bila datanya segar.
+  /// Putaran pertama langsung jalan, berikutnya tiap 5 detik.
   void _syncDepositTimer() {
     if (_depositTimer != null) return;
     _muatDeposit();
     _segarkanSaldoDiam();
-    _depositTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    _depositTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       _muatDeposit();
       _segarkanSaldoDiam();
     });
@@ -277,11 +287,27 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
+  /// Sinkronkan dompet ke electrum lalu baca ulang saldo +
+  /// deposit. Dipakai saat layar dibuka; gagal-diam penuh
+  /// (syncWallets sendiri gagal-diam, bacaan ulang menjaga
+  /// nilai terakhir).
+  Future<void> _sinkronLaluMuatUlang() async {
+    await widget.lspService.syncWallets();
+    if (!mounted) return;
+    _muatDeposit();
+    _segarkanSaldoDiam();
+  }
+
   /// Muat ulang saldo + deposit tertunda. Alamat TIDAK dimuat
   /// ulang: setiap panggilan onchainAddress menurunkan alamat
   /// BARU dari dompet, jadi memuat ulang alamat akan membakar
-  /// alamat yang belum sempat dipakai.
+  /// alamat yang belum sempat dipakai. Refresh manual memicu
+  /// sinkronisasi sungguhan dulu (temuan NUX 2 Jan 2027: dulu
+  /// refresh hanya membaca ulang data lokal yang bisa berumur
+  /// puluhan detik, jadi terasa tidak melakukan apa-apa).
   Future<void> _muatUlangSaldo() async {
+    await widget.lspService.syncWallets();
+    if (!mounted) return;
     _muatDeposit();
     _muatRiwayat();
     try {

@@ -882,10 +882,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Segarkan saldo + riwayat sekaligus. Dipakai di titik-titik
   /// refresh yang sebelumnya hanya menyegarkan saldo.
   Future<void> _refreshDashboard() async {
+    // Pil koneksi LSP diperiksa PERTAMA (temuan NUX 2 Jan 2027:
+    // pil kuning terasa lama): pemeriksaan ini ringan (listPeers)
+    // sedangkan saldo/pembayaran di bawahnya makin berat seiring
+    // riwayat dan channel bertambah — dulu pil menunggu giliran
+    // sesudah semuanya, jadi peer yang sudah tersambung pun
+    // tampil kuning sampai refresh berat itu selesai. Urutan
+    // sisanya tidak berubah; timer ruang terima layar Terima dan
+    // probe TCP mode offline tidak disentuh.
+    await _refreshLspConnection();
     await _refreshBalance();
     await _refreshPayments();
     await _watchPathReady();
-    await _refreshLspConnection();
     await _refreshMovePhoneReminder();
   }
 

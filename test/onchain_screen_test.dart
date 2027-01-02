@@ -104,6 +104,12 @@ class _FakeDepositProgressService extends DepositProgressService {
 /// tertunda apa pun yang dibutuhkan tes.
 class _DepositFakeLspService extends LspService {
   List<PaymentDetails> payments = const [];
+  int syncCalls = 0;
+
+  @override
+  Future<void> syncWallets() async {
+    syncCalls++;
+  }
 
   @override
   Future<OnchainOverview> getOnchainOverview() async => (
@@ -468,7 +474,7 @@ void main() {
     await _pumpScreenManual(tester, service: fake, progress: progress);
     expect(find.text('Konfirmasi 1/6'), findsOneWidget);
     progress.tipHeight = 103;
-    await tester.pump(const Duration(seconds: 15));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Konfirmasi 4/6'), findsOneWidget);
@@ -552,6 +558,25 @@ void main() {
     expect(progress.fetchCalls, 0);
   });
 
+  testWidgets('buka layar + refresh manual memicu sinkronisasi dompet', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final fake = _DepositFakeLspService()..payments = const [];
+    final progress = _FakeDepositProgressService()..tipHeight = 102;
+    await _pumpScreenManual(tester, service: fake, progress: progress);
+    // Buka layar: satu sinkronisasi sungguhan, bukan hanya baca
+    // ulang data lokal (temuan NUX 2 Jan 2027).
+    expect(fake.syncCalls, 1);
+    // Ikon refresh AppBar (muat ulang saldo) yang terakhir di
+    // pohon; yang berwarna hijau di kartu alamat membuat alamat
+    // baru, bukan sinkronisasi.
+    await tester.tap(find.byIcon(Icons.refresh_rounded).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(fake.syncCalls, 2);
+  });
+
   testWidgets(
     'kiriman keluar menunggu: layar menyegarkan status + saldo sendiri',
     (tester) async {
@@ -591,7 +616,7 @@ void main() {
       // berikutnya harus menampilkannya tanpa refresh manual.
       fake.payments = [keluar(PaymentStatus.succeeded)];
       progress.tipHeight = 106;
-      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.textContaining('Terkonfirmasi'), findsOneWidget);
