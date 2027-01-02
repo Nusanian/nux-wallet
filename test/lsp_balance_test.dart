@@ -17,13 +17,14 @@ ChannelDetails _channel({
   BigInt? counterpartyReserveSats,
   String counterpartyHex = _lspId,
   bool isOutbound = true,
+  BigInt? channelValueSats,
 }) {
   return ChannelDetails(
     channelId: ChannelId(
       data: U8Array32(Uint8List.fromList(List.filled(32, 1))),
     ),
     counterpartyNodeId: PublicKey(hex: counterpartyHex),
-    channelValueSats: BigInt.from(25000),
+    channelValueSats: channelValueSats ?? BigInt.from(25000),
     unspendablePunishmentReserve: reserveSats,
     userChannelId: UserChannelId(data: Uint8List.fromList(List.filled(16, 0))),
     feerateSatPer1000Weight: 1000,
@@ -219,6 +220,30 @@ void main() {
       expect(split.jitMsat, BigInt.zero);
       expect(split.selfFundedMsat, BigInt.zero);
       expect(split.directMsat, BigInt.zero);
+    });
+  });
+
+  group('channelReserveMsatOf', () {
+    test('self-funded tanpa cadangan tercetak: cadangan 1% tampil', () {
+      // Lapangan 2 Jan 2027: channel self-funded 1.750 NUX,
+      // saldo tampil 1.732,5, baris "Dicadangkan" tidak muncul
+      // karena unspendablePunishmentReserve null — cadangan
+      // 17,5 NUX diturunkan dari saldo lokal dikurangi kapasitas
+      // keluar.
+      final ch = _channel(
+        channelValueSats: BigInt.from(175000000000),
+        outboundMsat: BigInt.from(173250000000000),
+        counterpartyReserveSats: BigInt.zero,
+      );
+      expect(channelReserveMsatOf(ch), BigInt.from(1750000000000));
+    });
+
+    test('self-funded bersaldo nol: cadangan tetap nol', () {
+      final ch = _channel(
+        outboundMsat: BigInt.zero,
+        inboundMsat: BigInt.from(24000000),
+      );
+      expect(channelReserveMsatOf(ch), BigInt.zero);
     });
   });
 }

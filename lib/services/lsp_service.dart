@@ -1103,8 +1103,34 @@ BigInt largestUsableInboundCapacityMsatOf(
 /// Tidak digating [ChannelDetails.isUsable]: cadangan adalah
 /// bagian dari saldo, bukan kapasitas — channel yang peer-nya
 /// sedang tidak tersambung tetap menahan cadangan yang sama.
-BigInt channelReserveMsatOf(ChannelDetails channel) =>
-    countedChannelBalanceMsat(channel) - channel.outboundCapacityMsat;
+///
+/// Channel self-funded: binding tidak mengisi
+/// unspendablePunishmentReserve (null), sehingga selisih di atas
+/// nol dan baris "Dicadangkan" tidak pernah tampil padahal
+/// kapasitas keluar sudah dipotong cadangan 1% (lapangan 2 Jan
+/// 2027: channel 1.750 NUX saldo tampil 1.732,5 tanpa baris
+/// cadangan, channel JIT 1 NUX menampilkannya). Untuk kasus itu
+/// cadangan diturunkan dari saldo lokal sebenarnya (nilai channel
+/// dikurangi kapasitas masuk dan cadangan lawan) dikurangi
+/// kapasitas keluar, dibatasi rumus cadangan tercetak
+/// max(1% kapasitas, 1.000 nusan) supaya HTLC yang sedang
+/// berjalan tidak ikut terhitung sebagai cadangan.
+BigInt channelReserveMsatOf(ChannelDetails channel) {
+  final printed = countedChannelBalanceMsat(channel) -
+      channel.outboundCapacityMsat;
+  if (printed > BigInt.zero) return printed;
+  final localMsat = channel.channelValueSats * BigInt.from(1000) -
+      channel.inboundCapacityMsat -
+      channel.counterpartyUnspendablePunishmentReserve *
+          BigInt.from(1000);
+  var heldMsat = localMsat - channel.outboundCapacityMsat;
+  if (heldMsat <= BigInt.zero) return BigInt.zero;
+  final capMsat = channel.channelValueSats * BigInt.from(10);
+  final floorMsat = BigInt.from(1000000);
+  final limitMsat = capMsat > floorMsat ? capMsat : floorMsat;
+  if (heldMsat > limitMsat) heldMsat = limitMsat;
+  return heldMsat;
+}
 
 /// Total kapasitas kirim (msat) dari channel yang usable.
 ///
