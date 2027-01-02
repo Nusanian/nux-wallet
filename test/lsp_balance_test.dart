@@ -238,6 +238,22 @@ void main() {
       expect(channelReserveMsatOf(ch), BigInt.from(1750000000000));
     });
 
+    test('self-funded penuh ruang terima nol: cadangan tetap tampil', () {
+      // QA build 153, 3 Jan 2027: channel 1.750 NUX saldo tampil
+      // 1.732,5 ruang terima 0 tanpa baris cadangan, sedangkan
+      // channel 250 NUX menampilkannya. Kapasitas masuk terpotong
+      // di nol saat saldo lawan di bawah cadangan lawan, jadi
+      // mengurangkan cadangan lawan penuh mengecilkan saldo lokal
+      // turunan tepat sebesar cadangan itu.
+      final ch = _channel(
+        channelValueSats: BigInt.from(175000000000),
+        outboundMsat: BigInt.from(173250000000000),
+        inboundMsat: BigInt.zero,
+        counterpartyReserveSats: BigInt.from(1750000000),
+      );
+      expect(channelReserveMsatOf(ch), BigInt.from(1750000000000));
+    });
+
     test('self-funded bersaldo nol: cadangan tetap nol', () {
       final ch = _channel(
         outboundMsat: BigInt.zero,

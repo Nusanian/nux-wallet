@@ -1157,14 +1157,30 @@ BigInt largestUsableInboundCapacityMsatOf(
 /// kapasitas keluar, dibatasi rumus cadangan tercetak
 /// max(1% kapasitas, 1.000 nusan) supaya HTLC yang sedang
 /// berjalan tidak ikut terhitung sebagai cadangan.
+///
+/// Kapasitas masuk nol adalah kasus tepi turunan itu (QA build
+/// 153, 3 Jan 2027: channel penuh 1.750 NUX ruang terima 0 tetap
+/// tanpa baris cadangan, channel 250 NUX menampilkannya):
+/// kapasitas masuk terpotong di nol bila saldo lawan di bawah
+/// cadangan lawan, sehingga mengurangkan cadangan lawan penuh
+/// mengecilkan saldo lokal turunan tepat sebesar cadangan itu
+/// dan cadangan terhitung nol. Pada kapasitas masuk nol dan
+/// kapasitas keluar positif, saldo lokal pasti melewati cadangan
+/// penuh, jadi cadangan lawan tidak dikurangkan dan batas rumus
+/// di bawah yang menentukan angka akhirnya.
 BigInt channelReserveMsatOf(ChannelDetails channel) {
   final printed = countedChannelBalanceMsat(channel) -
       channel.outboundCapacityMsat;
   if (printed > BigInt.zero) return printed;
+  final counterpartyReserveMsat =
+      channel.inboundCapacityMsat == BigInt.zero &&
+              channel.outboundCapacityMsat > BigInt.zero
+          ? BigInt.zero
+          : channel.counterpartyUnspendablePunishmentReserve *
+              BigInt.from(1000);
   final localMsat = channel.channelValueSats * BigInt.from(1000) -
       channel.inboundCapacityMsat -
-      channel.counterpartyUnspendablePunishmentReserve *
-          BigInt.from(1000);
+      counterpartyReserveMsat;
   var heldMsat = localMsat - channel.outboundCapacityMsat;
   if (heldMsat <= BigInt.zero) return BigInt.zero;
   final capMsat = channel.channelValueSats * BigInt.from(10);
