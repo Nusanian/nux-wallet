@@ -119,6 +119,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get balanceSpendable => 'Siap pakai';
 
   @override
+  String get balanceClosing =>
+      'Penutupan channel disiarkan — menunggu konfirmasi blok';
+
+  @override
   String get balanceTimelock => 'Menunggu timelock';
 
   @override
@@ -717,6 +721,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.';
 
   @override
+  String get receivePendingTitle => 'Invoice menunggu pembayaran';
+
+  @override
+  String get receivePendingHint =>
+      'Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.';
+
+  @override
+  String receivePendingRemaining(String duration) {
+    return 'Sisa $duration';
+  }
+
+  @override
+  String get receivePendingAlreadyPaid =>
+      'Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.';
+
+  @override
   String get receiveRestoredJitSkippedHint =>
       'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.';
 
@@ -812,6 +832,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get createInvoiceFailed => 'Gagal membuat invoice. Coba lagi.';
+
+  @override
+  String get receivePendingQuota =>
+      'Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.';
 
   @override
   String receiveHoldNote(String duration) {
@@ -3024,6 +3048,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelFundingTxid => 'Tx pendanaan';
 
   @override
+  String get channelLspRental => 'Via LSP — Sewa';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override
@@ -3268,6 +3295,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get securityPhoneOnlyBody =>
       'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.';
+
+  @override
+  String get securityClosingTitle => 'Penutupan channel disiarkan';
+
+  @override
+  String get securityClosingBody =>
+      'Transaksi penutupan channel sudah disiarkan, tetapi belum masuk blok. Masa tunggu pengaman baru mulai sesudah terkonfirmasi, lalu dana masuk sendiri ke dompet on-chain. Jangan uninstall aplikasi dan jangan memulihkan frasa selama tahap ini.';
 
   @override
   String get securityTimelockTitle => 'Menunggu jeda pengaman';

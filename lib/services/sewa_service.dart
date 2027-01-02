@@ -61,6 +61,7 @@ class SewaOrder {
     required this.paymentHash,
     required this.status,
     required this.userChannelId,
+    this.channelId = '',
     required this.channelReadyAt,
     required this.expiresAt,
     required this.createdAt,
@@ -79,6 +80,10 @@ class SewaOrder {
   /// Hex user_channel_id (kunci stabil channel) — '' sebelum channel
   /// dibuka (status awaiting_payment/paid).
   final String userChannelId;
+
+  /// Hex channel_id — sama di kedua sisi channel, kunci label
+  /// sewa di Kelola Channel. '' sebelum channel dibuka.
+  final String channelId;
 
   /// Epoch detik channel siap / kedaluwarsa — null sebelum aktif.
   final int? channelReadyAt;
@@ -113,6 +118,7 @@ class SewaOrder {
       return null;
     }
     final userChannelId = json['user_channel_id'];
+    final channelId = json['channel_id'];
     return SewaOrder(
       orderId: orderId,
       packageId: packageId,
@@ -124,6 +130,7 @@ class SewaOrder {
       paymentHash: paymentHash,
       status: status,
       userChannelId: userChannelId is String ? userChannelId : '',
+      channelId: channelId is String ? channelId : '',
       channelReadyAt: _epoch(json['channel_ready_at']),
       expiresAt: _epoch(json['expires_at']),
       createdAt: createdAt,

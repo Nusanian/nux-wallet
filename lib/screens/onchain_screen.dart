@@ -75,6 +75,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
       if (!mounted) return;
       _muatDeposit();
       _muatRiwayat();
+      // Buka layar memicu sinkronisasi sungguhan lalu baca ulang:
+      // tanpa ini layar hanya menampilkan data lokal yang bisa
+      // berumur sampai interval latar node (temuan NUX 2 Jan
+      // 2027). Sesudah muat pertama supaya layar tampil dulu
+      // dengan nilai terakhir, bukan menunggu electrum.
+      _sinkronLaluMuatUlang();
     });
   }
 
@@ -127,33 +133,24 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
-  /// Ada yang masih menunggu konfirmasi? Deposit masuk tertunda
-  /// ATAU kiriman keluar lokal yang status nodenya belum final.
-  /// Kiriman keluar ikut dihitung: tanpa itu layar sunyi sesudah
-  /// kirim — transaksi sudah 1 konfirmasi tapi saldo/riwayat
-  /// tidak berubah karena tidak ada yang memuat ulang
-  /// (temuan lapangan NUX 15 Des 2026).
-  bool get _adaYangMenunggu =>
-      _pendingDeposits.isNotEmpty ||
-      _history.any((r) {
-        final info = _outboundStatus[r.txid];
-        return info == null || info.$1 == PaymentStatus.pending;
-      });
-
-  /// Timer 15 detik HANYA selama ada yang menunggu konfirmasi —
-  /// tanpa itu tidak ada polling yang berjalan. Tiap putaran
-  /// memuat ulang status pembayaran DAN saldo, supaya layar
-  /// yang sedang dibuka mengikuti keadaan terbaru sendiri.
+  /// Timer 5 detik selalu jalan selagi layar terbuka (sejalan
+  /// layar Terima). Dulu hanya menyala bila sudah ada yang
+  /// menunggu konfirmasi — lingkaran ayam-telur: transaksi
+  /// mempool baru yang belum diketahui layar tidak pernah
+  /// memicu timer, jadi ia baru tampil sesudah refresh manual
+  /// (temuan NUX 30 Des 2026). Interval dipendekkan 15 -> 5
+  /// detik 2 Jan 2027 bersama pemicu sinkronisasi saat layar
+  /// dibuka/refresh ditekan dan interval latar node 25 detik:
+  /// timer yang lebih rapat hanya berguna bila datanya segar.
+  /// Putaran pertama langsung jalan, berikutnya tiap 5 detik.
   void _syncDepositTimer() {
-    if (_adaYangMenunggu && _depositTimer == null) {
-      _depositTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-        _muatDeposit();
-        _segarkanSaldoDiam();
-      });
-    } else if (!_adaYangMenunggu) {
-      _depositTimer?.cancel();
-      _depositTimer = null;
-    }
+    if (_depositTimer != null) return;
+    _muatDeposit();
+    _segarkanSaldoDiam();
+    _depositTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _muatDeposit();
+      _segarkanSaldoDiam();
+    });
   }
 
   /// Baca ulang saldo tanpa indikator/snackbar (putaran timer).
@@ -290,11 +287,27 @@ class _OnchainScreenState extends State<OnchainScreen> {
     }
   }
 
+  /// Sinkronkan dompet ke electrum lalu baca ulang saldo +
+  /// deposit. Dipakai saat layar dibuka; gagal-diam penuh
+  /// (syncWallets sendiri gagal-diam, bacaan ulang menjaga
+  /// nilai terakhir).
+  Future<void> _sinkronLaluMuatUlang() async {
+    await widget.lspService.syncWallets();
+    if (!mounted) return;
+    _muatDeposit();
+    _segarkanSaldoDiam();
+  }
+
   /// Muat ulang saldo + deposit tertunda. Alamat TIDAK dimuat
   /// ulang: setiap panggilan onchainAddress menurunkan alamat
   /// BARU dari dompet, jadi memuat ulang alamat akan membakar
-  /// alamat yang belum sempat dipakai.
+  /// alamat yang belum sempat dipakai. Refresh manual memicu
+  /// sinkronisasi sungguhan dulu (temuan NUX 2 Jan 2027: dulu
+  /// refresh hanya membaca ulang data lokal yang bisa berumur
+  /// puluhan detik, jadi terasa tidak melakukan apa-apa).
   Future<void> _muatUlangSaldo() async {
+    await widget.lspService.syncWallets();
+    if (!mounted) return;
     _muatDeposit();
     _muatRiwayat();
     try {
@@ -411,6 +424,12 @@ class _OnchainScreenState extends State<OnchainScreen> {
               context,
               l10n.balanceSpendable,
               '${amount(overview.spendableSats)} $unit',
+            ),
+          if (overview.closingSats > BigInt.zero)
+            _row(
+              context,
+              l10n.balanceClosing,
+              '≈ ${amount(overview.closingSats)} $unit',
             ),
           if (overview.timelockSats > BigInt.zero)
             _row(

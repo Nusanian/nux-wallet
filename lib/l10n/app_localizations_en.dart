@@ -120,6 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balanceSpendable => 'Spendable';
 
   @override
+  String get balanceClosing =>
+      'Channel closure broadcast — awaiting block confirmation';
+
+  @override
   String get balanceTimelock => 'Awaiting timelock';
 
   @override
@@ -715,6 +719,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your last unpaid invoice was restored from storage.';
 
   @override
+  String get receivePendingTitle => 'Invoices awaiting payment';
+
+  @override
+  String get receivePendingHint =>
+      'Tap an invoice to show its QR and complete the payment. Invoices that are paid or expired leave this list on their own.';
+
+  @override
+  String receivePendingRemaining(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String get receivePendingAlreadyPaid =>
+      'That invoice turns out to be paid already, so it was removed from the list.';
+
+  @override
   String get receiveRestoredJitSkippedHint =>
       'Your previous invoice was not restored so a payment cannot get stuck. The amount is filled in — tap Create Invoice for a fresh invoice.';
 
@@ -809,6 +829,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInvoiceFailed => 'Failed to create invoice. Try again.';
+
+  @override
+  String get receivePendingQuota =>
+      'Too many unpaid invoices. Pay one or wait for one to expire, then try again.';
 
   @override
   String receiveHoldNote(String duration) {
@@ -3018,6 +3042,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelFundingTxid => 'Funding tx';
 
   @override
+  String get channelLspRental => 'Via LSP — Rental';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override
@@ -3262,6 +3289,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityPhoneOnlyBody =>
       'Lightning channel balance. The phrase does not bring it back — these funds are safe only while this app is not deleted and you do not switch phones without closing channels first.';
+
+  @override
+  String get securityClosingTitle => 'Channel closure broadcast';
+
+  @override
+  String get securityClosingBody =>
+      'The channel closing transaction has been broadcast but is not in a block yet. The safety delay starts after it confirms, then the funds arrive in the on-chain wallet by themselves. Do not uninstall the app or restore your phrase during this stage.';
 
   @override
   String get securityTimelockTitle => 'Waiting out the safety delay';

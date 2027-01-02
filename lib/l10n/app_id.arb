@@ -44,6 +44,7 @@
   "balanceDirectChannel": "Channel langsung",
   "balanceOnchain": "On-chain",
   "balanceSpendable": "Siap pakai",
+  "balanceClosing": "Penutupan channel disiarkan — menunggu konfirmasi blok",
   "balanceTimelock": "Menunggu timelock",
   "balanceTimelockUnlocks": "terbuka ~blok {height}",
   "@balanceTimelockUnlocks": {
@@ -357,6 +358,15 @@
   "txHeldNote": "Sempat ditahan LSP saat aplikasi tertutup, lalu diteruskan saat aplikasi dibuka lagi.",
   "txCopied": "Disalin",
   "receiveRestoredHint": "Invoice terakhir yang belum dibayar dipulihkan dari simpanan.",
+  "receivePendingTitle": "Invoice menunggu pembayaran",
+  "receivePendingHint": "Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.",
+  "receivePendingRemaining": "Sisa {duration}",
+  "@receivePendingRemaining": {
+    "placeholders": {
+      "duration": {"type": "String"}
+    }
+  },
+  "receivePendingAlreadyPaid": "Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.",
   "receiveRestoredJitSkippedHint": "Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.",
   "backupWallet": "Pencadangan Dompet",
   "legacyWalletSubtitle": "Dompet ini dibuat sebelum fitur frasa backup ada",
@@ -403,6 +413,7 @@
   "receiveExpiry30h": "30 jam",
   "receiveExpiry48h": "2 hari",
   "createInvoiceFailed": "Gagal membuat invoice. Coba lagi.",
+  "receivePendingQuota": "Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.",
   "receiveHoldNote": "Invoice ini berlaku {duration}. Pembayaran yang dikirim saat aplikasi tertutup ditahan LSP dan diteruskan saat aplikasi dibuka lagi.",
   "@receiveHoldNote": {
     "placeholders": {
@@ -1585,6 +1596,7 @@
   "channelStatusClosing": "Menutup…",
   "channelOpenToLsp": "Buka Channel ke LSP",
   "channelFundingTxid": "Tx pendanaan",
+  "channelLspRental": "Via LSP — Sewa",
   "channelLspJit": "Via LSP — JIT",
   "channelLspSelfFunded": "Via LSP — Self-Funded",
   "channelDirect": "Channel Langsung",
@@ -1762,6 +1774,8 @@
   "securityProtectedBody": "Saldo on-chain. Bila aplikasi dihapus atau HP hilang, dana ini kembali hanya dengan frasa backup kamu.",
   "securityPhoneOnlyTitle": "Hanya di HP ini",
   "securityPhoneOnlyBody": "Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.",
+  "securityClosingTitle": "Penutupan channel disiarkan",
+  "securityClosingBody": "Transaksi penutupan channel sudah disiarkan, tetapi belum masuk blok. Masa tunggu pengaman baru mulai sesudah terkonfirmasi, lalu dana masuk sendiri ke dompet on-chain. Jangan uninstall aplikasi dan jangan memulihkan frasa selama tahap ini.",
   "securityTimelockTitle": "Menunggu jeda pengaman",
   "securityTimelockBody": "Dana channel tertutup yang masih terkunci sampai sekitar blok {height}. Sesudah itu dana masuk dompet on-chain dan terlindungi frasa. Jangan hapus aplikasi sebelum dana ini masuk.",
   "@securityTimelockBody": {

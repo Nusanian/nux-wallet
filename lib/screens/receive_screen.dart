@@ -62,11 +62,18 @@ class ReceiveScreen extends StatefulWidget {
   /// ke invoice biasa dengan catatan jujur.
   final HoldScidService? holdScidService;
 
+  /// Nominal awal dari tautan dalam `elnux://terima?nominal=...`
+  /// (nusan), mis. klaim airdrop: kolom nominal terisi sejak layar
+  /// dibuka supaya penerima tidak mengetik sendiri. Null berarti
+  /// dibuka biasa dari Beranda.
+  final int? initialAmountNusan;
+
   const ReceiveScreen({
     super.key,
     required this.lspService,
     this.bridge,
     this.holdScidService,
+    this.initialAmountNusan,
   });
 
   @override
@@ -85,11 +92,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   String? _error;
 
   /// Pilihan masa berlaku invoice (detik): 1 jam (bawaan, perilaku
-  /// lama), 30 jam (invoice buyer NuxP2P), 2 hari. Gateway NuxP2P
-  /// mensyaratkan SISA masa berlaku minimal 26 jam saat invoice
-  /// dikirim, jadi pilihan tepat 26 jam selalu basi beberapa detik
-  /// sesudah dibuat; 30 jam memberi buffer 4 jam untuk menempel dan
-  /// mengirim invoice (temuan lapangan 17 Des 2026).
+  /// lama), 30 jam (di atas minimum 26 jam invoice buyer NuxP2P —
+  /// gateway menolak yang lebih pendek), 2 hari.
   static const _expiryOptions = <int>[3600, 108000, 172800];
 
   /// Masa berlaku invoice yang akan dibuat (detik).
@@ -186,6 +190,26 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// sesudah pembayaran diterima.
   BigInt? _receivableMsat;
 
+  /// Pengukur ulang berkala ruang terima selagi layar terbuka:
+  /// layar yang dibuka sebelum peer LSP tersambung mengukur 0,
+  /// dan tanpa pengukuran ulang angka itu basi walau pil sudah
+  /// hijau (temuan lapangan NUX 29 Des 2026).
+  Timer? _receivableTimer;
+
+  /// Invoice pending tersimpan yang belum lunas dan belum
+  /// kedaluwarsa (usulan pengguna ELNUX, 1 Jan 2027): daftar
+  /// untuk dituntaskan, bukan dibiarkan memakan kuota pending
+  /// LSPS2 di LSP sampai kedaluwarsa. Disegarkan berkala
+  /// bersama pengukuran ruang terima; yang lunas/kedaluwarsa
+  /// hilang sendiri dari daftar.
+  List<SavedInvoice> _pendingInvoices = const [];
+
+  /// Catatan user per payment hash untuk baris daftar pending.
+  Map<String, String> _pendingNotes = const {};
+
+  /// Penjaga anti-tumpang-tindih penyegaran daftar pending.
+  bool _refreshingPending = false;
+
   /// Konteks Terima offline sesi ini (dinilai segar setiap
   /// kali dibaca — tautan jembatan bisa berubah selama
   /// aplikasi terbuka): invoice dipaksa Bolt11 biasa dan Kode
@@ -199,6 +223,17 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   @override
   void initState() {
     super.initState();
+    // Nominal tautan dalam (airdrop/faucet): isi kolom dalam
+    // satuan tampilan aktif dengan format yang sama seperti isian
+    // pemformat, supaya parser nominal membacanya persis.
+    final nominalAwal = widget.initialAmountNusan;
+    if (nominalAwal != null && nominalAwal > 0) {
+      _amountController.text = formatAmountNumber(
+        BigInt.from(nominalAwal) * BigInt.from(1000),
+        UnitController.unit.value,
+        locale: LocaleController.locale.value.languageCode,
+      );
+    }
     // Pengawas event bersenjata sejak layar dibuka (bukan hanya
     // sesudah ada invoice/panel statis): pembayaran offer yang
     // tiba kapan pun selama user di layar ini harus terayakan.
@@ -210,6 +245,17 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       if (!mounted) return;
       _prefetchStaticOffer();
       _probeStaticGate();
+      _refreshPendingInvoices();
+      _receivableTimer = Timer.periodic(
+        const Duration(seconds: 5),
+        (_) {
+          _probeStaticGate();
+          // Daftar pending ikut disegarkan: invoice yang baru
+          // lunas/kedaluwarsa harus hilang seketika, bukan
+          // ditawarkan lagi sebagai QR yang bisa dibayar dobel.
+          _refreshPendingInvoices();
+        },
+      );
     });
   }
 
@@ -419,6 +465,112 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     _loadStaticOffer();
   }
 
+  /// Segarkan daftar invoice pending dari simpanan lokal,
+  /// direkonsiliasi dengan catatan pembayaran node: yang sudah
+  /// lunas dibuang dari simpanan dan daftar (penanda lunas
+  /// seketika — QR invoice lunas tidak boleh ditawarkan lagi),
+  /// yang kedaluwarsa disaring. Gagal membaca catatan node
+  /// tidak mengosongkan daftar: saringan kedaluwarsa/jalur
+  /// tetap berjalan, status lunas menyusul di segaran berikut.
+  Future<void> _refreshPendingInvoices() async {
+    if (_refreshingPending) return;
+    _refreshingPending = true;
+    try {
+      final store = SavedInvoiceStore();
+      final saved = await store.load();
+      var paid = const <String>{};
+      try {
+        final payments = await widget.lspService.listPayments();
+        paid = {
+          for (final e in saved)
+            if (invoiceAlreadyPaid(payments, e.paymentHashHex))
+              e.paymentHashHex,
+        };
+        for (final hash in paid) {
+          await store.removeByHash(hash);
+        }
+      } catch (_) {
+        // Abaikan — lihat penjelasan di atas.
+      }
+      final holdRecords = await HoldInvoiceStore().loadAll();
+      final notes = await PaymentNoteStore().loadAll();
+      if (!mounted) return;
+      setState(() {
+        _pendingInvoices = filterPendingInvoices(
+          saved,
+          paidHashes: paid,
+          holdHashes: holdRecords.keys.toSet(),
+        );
+        _pendingNotes = notes;
+      });
+    } finally {
+      _refreshingPending = false;
+    }
+  }
+
+  /// Tampilkan QR satu invoice pending untuk dituntaskan.
+  /// Status lunas dicek ulang tepat sebelum tampil: pembayaran
+  /// bisa saja tiba sesudah segaran daftar terakhir, dan QR
+  /// invoice yang sudah lunas tidak boleh ditawarkan lagi.
+  Future<void> _showPendingInvoice(SavedInvoice saved) async {
+    try {
+      final payments = await widget.lspService.listPayments();
+      if (invoiceAlreadyPaid(payments, saved.paymentHashHex)) {
+        await SavedInvoiceStore().removeByHash(saved.paymentHashHex);
+        await _refreshPendingInvoices();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.receivePendingAlreadyPaid)),
+        );
+        return;
+      }
+    } catch (_) {
+      // Gagal cek sesaat: tampilkan seperti daftar terakhir.
+    }
+    if (!mounted || saved.isExpiredAt(DateTime.now())) {
+      _refreshPendingInvoices();
+      return;
+    }
+    final holdRecords = await HoldInvoiceStore().loadAll();
+    if (!mounted) return;
+    final isHold = holdRecords.containsKey(saved.paymentHashHex);
+    setState(() {
+      _received = false;
+      _receivedMsat = null;
+      _invoice = saved.invoice;
+      _restored = true;
+      _restoredJitSkipped = false;
+      _invoiceRoute = isHold
+          ? ReceiveInvoiceRoute.hold
+          : saved.route == 'jit'
+              ? ReceiveInvoiceRoute.jit
+              : ReceiveInvoiceRoute.regular;
+      _invoiceExpirySecs =
+          saved.expiresAt.difference(saved.createdAt).inSeconds;
+      _holdFallback = false;
+      _amountController.text = formatAmountNumber(
+          saved.amountMsat, UnitController.unit.value,
+          locale: LocaleController.locale.value.languageCode);
+      _noteController.text = _pendingNotes[saved.paymentHashHex] ?? '';
+    });
+    _syncWatcher();
+    _scrollToKey(_invoiceKey);
+  }
+
+  /// Label sisa masa berlaku satu invoice pending, mis.
+  /// "1 jam 5 menit" / "12 menit" (bahasa mengikuti aplikasi
+  /// lewat chip masa berlaku yang sudah ada).
+  String _pendingRemainingLabel(SavedInvoice saved) {
+    final left = saved.expiresAt.difference(DateTime.now());
+    final hours = left.inHours;
+    final minutes = left.inMinutes.remainder(60);
+    final id = LocaleController.locale.value.languageCode == 'id';
+    final duration = hours > 0
+        ? (id ? '$hours jam $minutes menit' : '${hours}h ${minutes}m')
+        : (id ? '${left.inMinutes} menit' : '${left.inMinutes}m');
+    return context.l10n.receivePendingRemaining(duration);
+  }
+
   /// Pulihkan invoice pending terakhir yang belum kedaluwarsa dari
   /// simpanan lokal, supaya user yang aplikasinya sempat tertutup
   /// tidak kehilangan invoice yang sudah ia bagikan. Invoice yang
@@ -438,6 +590,10 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   /// lama, supaya simpanan yang sah tidak hilang hanya karena
   /// baca status gagal sesaat.
   Future<void> _restoreLastInvoice() async {
+    // Dibuka dari tautan dalam bernominal (airdrop): niat user
+    // adalah invoice baru sebesar nominal tautan — invoice lama
+    // tidak dipulihkan menimpanya.
+    if (widget.initialAmountNusan != null) return;
     final store = SavedInvoiceStore();
     var saved = await store.latestUnexpired();
     if (saved == null || !mounted || _invoice != null) return;
@@ -475,8 +631,11 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     setState(() {
       _invoice = restored.invoice;
       _restored = true;
-      _invoiceRoute =
-          isHold ? ReceiveInvoiceRoute.hold : ReceiveInvoiceRoute.regular;
+      _invoiceRoute = isHold
+          ? ReceiveInvoiceRoute.hold
+          : restored.route == 'jit'
+              ? ReceiveInvoiceRoute.jit
+              : ReceiveInvoiceRoute.regular;
       _invoiceExpirySecs =
           restored.expiresAt.difference(restored.createdAt).inSeconds;
       _holdFallback = false;
@@ -492,6 +651,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   @override
   void dispose() {
     _disposed = true;
+    _receivableTimer?.cancel();
     _stopWatching();
     _amountController.dispose();
     _noteController.dispose();
@@ -656,11 +816,45 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           expirySecs: expirySecs,
         );
       } else {
-        invoice = await widget.lspService.createJitInvoice(
-          amountMsat: amountMsat,
-          description: description,
-          expirySecs: expirySecs,
-        );
+        // Pakai ulang invoice JIT yang masih berlaku untuk
+        // nominal sama (1 Jan 2027): tiap invoice JIT baru
+        // memakan kuota pending LSPS2 per peer di LSP selama
+        // opening-fee berlaku, jadi membuat baru berulang
+        // untuk klaim yang sama akhirnya ditolak LSP.
+        // Invoice tersimpan yang belum kedaluwarsa dan belum
+        // lunas ditampilkan lagi apa adanya.
+        SavedInvoice? reuse;
+        try {
+          final payments = await widget.lspService.listPayments();
+          final paid = <String>{
+            for (final pay in payments)
+              if (pay.direction == PaymentDirection.inbound &&
+                  pay.status == PaymentStatus.succeeded)
+                ...[
+                  if (pay.kind is PaymentKind_Bolt11)
+                    paymentHashHex((pay.kind as PaymentKind_Bolt11).hash),
+                  if (pay.kind is PaymentKind_Bolt11Jit)
+                    paymentHashHex((pay.kind as PaymentKind_Bolt11Jit).hash),
+                ],
+          };
+          reuse = await SavedInvoiceStore().reusableJitInvoice(
+            amountMsat: amountMsat,
+            paidHashes: paid,
+          );
+        } catch (_) {
+          reuse = null; // gagal baca: buat baru seperti lama
+        }
+        if (reuse != null) {
+          invoice = reuse.invoice;
+          expirySecs =
+              reuse.expiresAt.difference(reuse.createdAt).inSeconds;
+        } else {
+          invoice = await widget.lspService.createJitInvoice(
+            amountMsat: amountMsat,
+            description: description,
+            expirySecs: expirySecs,
+          );
+        }
       }
       setState(() {
         _invoice = invoice;
@@ -709,6 +903,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
         }
       }
       _syncWatcher();
+      // Invoice yang baru lahir langsung masuk daftar pending.
+      _refreshPendingInvoices();
     } catch (e) {
       // Di bawah minimum kelahiran (1.000 nusan = 1.000.000 msat,
       // parameter LSP) invoice JIT memang tidak bisa dibuat —
@@ -855,6 +1051,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       _noteController.clear();
     });
     _scrollToCelebration();
+    // Invoice yang lunas hilang dari daftar pending seketika.
+    _refreshPendingInvoices();
     // Pembayaran ini bisa saja yang melahirkan channel pertama:
     // ukur ulang gerbang Kode Bayar Statis.
     _probeStaticGate();
@@ -1125,8 +1323,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             // Masa berlaku invoice: bawaan 1 jam seperti sebelumnya.
             // Pilihan lebih panjang untuk invoice yang dibagikan
             // jauh-jauh hari — mis. invoice buyer NuxP2P yang
-            // sisa masa berlakunya wajib minimal 26 jam saat
-            // dikirim; pilihan 30 jam memberi buffer-nya.
+            // wajib berlaku minimal 26 jam (gateway menolak yang
+            // lebih pendek, 7 Des 2026) — chip 30 jam memberi margin.
             Text(context.l10n.receiveExpiryLabel,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -1340,6 +1538,79 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       fontSize: 12, color: context.palette.warningIcon),
                   textAlign: TextAlign.center,
                 ),
+              ],
+            ],
+            // Invoice menunggu pembayaran: simpanan pending yang
+            // belum lunas/kedaluwarsa, untuk dituntaskan alih-alih
+            // dibiarkan memakan kuota pending di LSP. Ketuk baris
+            // menampilkan QR-nya di blok invoice di atas.
+            if (_pendingInvoices.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              Text(context.l10n.receivePendingTitle,
+                  style:
+                      TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(
+                context.l10n.receivePendingHint,
+                style:
+                    TextStyle(fontSize: 12, color: context.palette.muted),
+              ),
+              const SizedBox(height: 12),
+              for (final pending in _pendingInvoices) ...[
+                InkWell(
+                  onTap: () => _showPendingInvoice(pending),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: context.palette.cardAlt,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: context.palette.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.qr_code_2_rounded,
+                            size: 22, color: Color(0xFF34D399)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context
+                                    .formatWalletAmount(pending.amountMsat),
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700),
+                              ),
+                              if ((_pendingNotes[pending.paymentHashHex] ??
+                                      '')
+                                  .isNotEmpty)
+                                Text(
+                                  _pendingNotes[pending.paymentHashHex]!,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.palette.muted),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              Text(
+                                _pendingRemainingLabel(pending),
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.palette.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded,
+                            color: context.palette.muted),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
               ],
             ],
             // Kode Bayar Statis (offer Bolt12) — fondasi Mode

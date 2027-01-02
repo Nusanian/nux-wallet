@@ -18,6 +18,7 @@ class RentalRecord {
     required this.feeNusan,
     required this.durationSecs,
     required this.userChannelId,
+    this.channelId = '',
     required this.channelReadyAt,
     required this.expiresAt,
     required this.status,
@@ -34,6 +35,11 @@ class RentalRecord {
 
   /// Hex user_channel_id — '' sebelum channel dibuka.
   final String userChannelId;
+
+  /// Hex channel_id (sama di kedua sisi) — kunci pencocokan
+  /// label sewa di Kelola Channel. '' sebelum channel dibuka /
+  /// record lama.
+  final String channelId;
   final int? channelReadyAt;
   final int? expiresAt;
   final String status;
@@ -53,6 +59,7 @@ class RentalRecord {
       feeNusan: order.feeNusan,
       durationSecs: order.durationSecs,
       userChannelId: order.userChannelId,
+      channelId: order.channelId,
       channelReadyAt: order.channelReadyAt,
       expiresAt: order.expiresAt,
       status: order.status,
@@ -69,6 +76,7 @@ class RentalRecord {
     'fee_nusan': feeNusan,
     'duration_secs': durationSecs,
     'user_channel_id': userChannelId,
+    'channel_id': channelId,
     'channel_ready_at': channelReadyAt,
     'expires_at': expiresAt,
     'status': status,
@@ -99,6 +107,7 @@ class RentalRecord {
     final ready = json['channel_ready_at'];
     final expires = json['expires_at'];
     final invoice = json['invoice'];
+    final channelId = json['channel_id'];
     return RentalRecord(
       orderId: orderId,
       packageId: packageId,
@@ -107,6 +116,7 @@ class RentalRecord {
       feeNusan: fee,
       durationSecs: duration is int ? duration : 0,
       userChannelId: userChannelId,
+      channelId: channelId is String ? channelId : '',
       channelReadyAt: ready is int ? ready : null,
       expiresAt: expires is int ? expires : null,
       status: status,
@@ -170,15 +180,19 @@ class RentalOrderStore {
   }
 
   /// Cari record sewa untuk satu channel (cocokkan hex
-  /// user_channel_id, tanpa peka huruf). Null bila tidak ada.
+  /// channel_id — sama di kedua sisi; user_channel_id adalah ID
+  /// lokal per sisi sehingga tidak pernah cocok antar-ujung).
   static RentalRecord? findByChannel(
     List<RentalRecord> all,
-    String userChannelIdHex,
+    String channelIdHex,
   ) {
-    final want = userChannelIdHex.toLowerCase();
+    final want = channelIdHex.toLowerCase();
     if (want.isEmpty) return null;
     for (final record in all) {
-      if (record.userChannelId.toLowerCase() == want) return record;
+      if (record.channelId.isNotEmpty &&
+          record.channelId.toLowerCase() == want) {
+        return record;
+      }
     }
     return null;
   }

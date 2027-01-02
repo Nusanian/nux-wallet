@@ -233,6 +233,19 @@ String _sha256Berkas(String jalur) {
   return sha256.convert(data).toString();
 }
 
+/// Penampung hasil akhir hash mengalir (satu [Digest] saat ditutup).
+class _PenampungDigest implements Sink<Digest> {
+  Digest? _digest;
+
+  Digest get digest => _digest!;
+
+  @override
+  void add(Digest data) => _digest = data;
+
+  @override
+  void close() {}
+}
+
 class UpdateService {
   UpdateService._();
 
@@ -340,22 +353,31 @@ class UpdateService {
       final dir = await getTemporaryDirectory();
       final berkas = File('${dir.path}/elnux-update.apk');
       final penulis = berkas.openWrite();
+      // SHA-256 dihitung MENGALIR per potongan selagi mengunduh,
+      // bukan sesudahnya: progres unduhan sekaligus progres hash,
+      // dan installer langsung dibuka begitu unduhan selesai
+      // (sebelumnya dialog menggantung di 100% selagi hash APK
+      // besar dihitung — temuan lapangan 31 Des 2026).
+      final penampungDigest = _PenampungDigest();
+      final masukanHash = sha256.startChunkedConversion(penampungDigest);
       try {
         await for (final potong in respons.stream) {
           penulis.add(potong);
+          masukanHash.add(potong);
           diterima += potong.length;
           if (total > 0) onProgres?.call(diterima / total);
         }
       } finally {
         await penulis.close();
+        masukanHash.close();
       }
       onProgres?.call(1.0);
 
-      // Verifikasi SHA-256 berkas hasil unduhan SEBELUM memasang:
-      // unduhan rusak/tidak lengkap harus gagal secara TERLIHAT di
-      // dialog (Coba Lagi), bukan sesudahnya secara diam-diam di
-      // installer (pelajaran lapangan nusan-catcher v31→v32).
-      final hashUnduhan = await compute(_sha256Berkas, berkas.path);
+      // Verifikasi SHA-256 hasil unduhan SEBELUM memasang: unduhan
+      // rusak/tidak lengkap harus gagal secara TERLIHAT di dialog
+      // (Coba Lagi), bukan sesudahnya secara diam-diam di installer
+      // (pelajaran lapangan nusan-catcher v31→v32).
+      final hashUnduhan = penampungDigest.digest.toString();
       if (perluPembaruan(hashTerpasang: hashUnduhan, hashRilis: info.sha256)) {
         return false;
       }

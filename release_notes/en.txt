@@ -1,5 +1,9 @@
-ELNUX testnet — Receive and offline-mode fixes:
-- Receive invoice routing and the "Can receive" figure are judged by the largest single channel's inbound room, not the combined total (large invoices no longer fail with NO_ROUTE)
-- The 26-hour invoice expiry option is now 30 hours, buffering the NuxP2P gateway's remaining-validity requirement
-- Saved JIT invoices are no longer restored as payable QR; the amount stays prefilled with a hint to create a fresh invoice
-- The offline-mode heartbeat now really connects to the LSP port instead of only checking DNS — no more false recovery looping splash-fail-offline while the LSP server is down
+ELNUX testnet — clearer receiving, on-chain, and channel closing:
+- Sub-reserve channel balance now shows on the balance card
+- Lightning sends wait for the green LSP pill (30s limit); receive room is re-measured periodically and the receivable figure comes from the largest channel
+- Eye toggle censors the Home card balance
+- elnux://terima?nominal= links open Receive prefilled; the move-phone reminder expires in 24h and can be dismissed
+- The On-chain screen refreshes itself while open; the on-chain wallet syncs on open/refresh
+- OTA SHA-256 is computed while downloading, so the installer opens with no hashing pause
+- Pending invoices are listed on the Receive screen; a valid unpaid JIT invoice is reused
+- The pre-confirmation channel-closing stage is now shown; rental channel labels match by channel_id; the reserved line shows on self-funded channels

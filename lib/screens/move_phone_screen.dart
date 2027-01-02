@@ -126,13 +126,15 @@ class _MovePhoneScreenState extends State<MovePhoneScreen> {
       final status = movePhoneStatus(
         channelCount: channels.length,
         timelockSats: overview.timelockSats,
+        closingSats: overview.closingSats,
         phraseVerified: verified,
         legacyWallet: widget.legacyWallet,
       );
       if (status.allDone) {
         _moveReminderMarked = false;
         unawaited(ChannelSafetyStore().clearMoveInProgress());
-      } else if (overview.timelockSats > BigInt.zero) {
+      } else if (overview.timelockSats > BigInt.zero ||
+          overview.closingSats > BigInt.zero) {
         _markMoveInProgressOnce();
       }
     } catch (_) {
@@ -158,6 +160,7 @@ class _MovePhoneScreenState extends State<MovePhoneScreen> {
   MovePhoneStatus get _status => movePhoneStatus(
     channelCount: _channels?.length ?? 0,
     timelockSats: _overview?.timelockSats ?? BigInt.zero,
+    closingSats: _overview?.closingSats ?? BigInt.zero,
     phraseVerified: _phraseVerified,
     legacyWallet: widget.legacyWallet,
   );

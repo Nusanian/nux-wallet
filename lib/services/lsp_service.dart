@@ -27,6 +27,11 @@ class LspService {
   /// mewarisi ID lama.
   String? _ownNodeIdCache;
 
+  /// Sinkronisasi dompet yang sedang berjalan, bila ada — pemicu
+  /// berurutan (buka layar + refresh manual) berbagi satu
+  /// sinkronisasi yang sama, bukan menumpuk query electrum.
+  Future<void>? _syncWalletsInFlight;
+
   bool get isRunning => _running;
 
   /// True bila node dijalankan lewat boot mode offline: node dibangun
@@ -153,7 +158,22 @@ class LspService {
       maxFundingSatoshis: BigInt.parse('18446744073709551615'),
     );
 
-    final chainConfig = ChainDataSourceConfig.electrum(serverUrl: electrumUrl);
+    // Interval sinkronisasi latar dompet on-chain diturunkan dari
+    // bawaan ldk-node 80 detik ke 25 detik (temuan NUX 2 Jan 2027:
+    // transaksi mempool baru terasa lama muncul di Dompet On-chain
+    // karena node sendiri baru mengetahuinya sampai 80 detik
+    // kemudian). Interval Lightning (30) dan cache fee (600)
+    // tetap bawaan. Minimum yang ditegakkan node 10 detik.
+    final chainConfig = ChainDataSourceConfig.electrum(
+      serverUrl: electrumUrl,
+      syncConfig: ElectrumSyncConfig(
+        backgroundSyncConfig: BackgroundSyncConfig(
+          onchainWalletSyncIntervalSecs: BigInt.from(25),
+          lightningWalletSyncIntervalSecs: BigInt.from(30),
+          feeRateCacheUpdateIntervalSecs: BigInt.from(600),
+        ),
+      ),
+    );
 
     final builder = FfiBuilder.createBuilder(
       config: config,
@@ -271,6 +291,31 @@ class LspService {
           p.isConnected);
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Tunggu koneksi peer LSP (pil Beranda hijau) sebelum kirim.
+  ///
+  /// Pembayaran Lightning yang dilepas selagi peer belum terhubung
+  /// menggantung tanpa kepastian dan mengundang kirim ulang/dobel
+  /// bayar; menunda perintah kirim sampai pil hijau membuat layar
+  /// jujur: belum terhubung, belum kirim. Mode offline dilewati —
+  /// di sana jalur kirim memang lewat jembatan perangkat tertaut.
+  /// Melempar [StateError] bila sampai [timeout] belum terhubung;
+  /// tidak ada pembayaran yang tercatat dalam keadaan itu.
+  Future<void> waitForLspConnected({
+    Duration timeout = const Duration(seconds: 30),
+    Duration interval = const Duration(seconds: 2),
+  }) async {
+    if (_offlineMode) return;
+    final deadline = DateTime.now().add(timeout);
+    while (!await isLspConnected()) {
+      if (!DateTime.now().add(interval).isBefore(deadline)) {
+        throw StateError(
+            'LSP belum terhubung. Periksa koneksi internet Anda, '
+            'lalu coba lagi.');
+      }
+      await Future<void>.delayed(interval);
     }
   }
 
@@ -475,9 +520,40 @@ class LspService {
   /// punya tempat yang terlihat di UI produksi — kartu saldo
   /// hanya menjumlahkan channel Lightning — sehingga mudah
   /// terlupakan walau frasa backup tersimpan.
+  /// Sinkronkan dompet on-chain + Lightning ke keadaan rantai
+  /// sekarang, tanpa menunggu interval latar (25 detik untuk
+  /// on-chain). Dipanggil saat Dompet On-chain dibuka dan saat
+  /// refresh manual ditekan, supaya refresh sungguhan
+  /// menyinkronkan — bukan hanya membaca ulang data lokal yang
+  /// bisa berumur puluhan detik (temuan NUX 2 Jan 2027).
+  /// Gagal-diam: node belum jalan / electrs tidak terjangkau
+  /// tidak melempar; pemanggil tetap membaca ulang nilai
+  /// terakhir dan interval latar mencoba lagi sendiri.
+  Future<void> syncWallets() {
+    if (!_running || _node == null) return Future<void>.value();
+    return _syncWalletsInFlight ??= () async {
+      try {
+        await _node!.syncWallets();
+      } catch (_) {
+        // Nilai terakhir tetap tampil; lihat doc di atas.
+      } finally {
+        _syncWalletsInFlight = null;
+      }
+    }();
+  }
+
   Future<OnchainOverview> getOnchainOverview() async {
     _ensureRunning();
-    return onchainOverviewFromBalances(await _node!.listBalances());
+    // Daftar channel aktif dibutuhkan untuk membedakan tahap
+    // penutupan pra-konfirmasi dari perkiraan channel terbuka
+    // (bukti lab regtest 2 Jan 2027: sesudah force-close
+    // disiarkan, channel hilang dari daftar tetapi saldonya
+    // tetap ClaimableOnChannelClose sampai commitment masuk blok).
+    final channels = await _node!.listChannels();
+    return onchainOverviewFromBalances(
+      await _node!.listBalances(),
+      activeChannelIds: channels.map((c) => channelIdHex(c.channelId)).toSet(),
+    );
   }
 
   /// Buat offer Bolt12 statis: nominal bebas (ditentukan pembayar)
@@ -570,6 +646,7 @@ class LspService {
   /// hanya dari send() adalah centang prematur.
   Future<PaymentId> payInvoice(String invoiceStr) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt11Payment(ptr: _node!);
     final invoice = Bolt11Invoice(signedRawInvoice: invoiceStr);
     return await payment.send(invoice: invoice);
@@ -592,6 +669,7 @@ class LspService {
   /// (lihat parseOfferInfo di utils/bolt12_info.dart).
   Future<PaymentId> payOffer(String offerStr) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt12Payment(ptr: _node!);
     return await payment.send(offer: Offer(s: offerStr));
   }
@@ -605,6 +683,7 @@ class LspService {
     BigInt amountMsat,
   ) async {
     _ensureRunning();
+    await waitForLspConnected();
     final payment = await FfiNode.bolt12Payment(ptr: _node!);
     return await payment.sendUsingAmount(
       offer: Offer(s: offerStr),
@@ -752,22 +831,34 @@ class LspService {
 }
 
 /// Saldo satu channel yang dihitung ke kartu saldo, dalam msat:
-/// kapasitas keluar ditambah cadangan hukuman milik sendiri
+/// kapasitas keluar ditambah porsi cadangan hukuman milik sendiri
 /// (unspendablePunishmentReserve, berdenominasi sat, dikonversi ke
-/// msat) — tetapi cadangan hanya dihitung sebatas kapasitas keluar
-/// channel itu. Cadangan adalah syarat tercetak atas saldo milik
-/// sendiri ("kelak wajib menyisakan sekian"), bukan uang yang sedang
-/// dipegang: pada channel yang saldonya nol (mis. channel langsung
-/// yang seluruhnya didanai pihak seberang) cadangan penuh akan tampil
-/// sebagai saldo hantu di kartu penerima. Pada channel bersaldo,
-/// cadangan memang bagian dari saldo (kembali saat channel ditutup),
-/// jadi rumus lama tidak berubah hasilnya di sana.
+/// msat) yang benar-benar tertahan dari saldo channel ini.
+///
+/// Cadangan adalah syarat tercetak ("kelak wajib menyisakan
+/// sekian"), bukan uang yang sedang dipegang: pada channel
+/// bersaldo nol cadangan penuh akan tampil sebagai saldo hantu.
+/// Tetapi membatasi cadangan sebatas kapasitas keluar menelan
+/// saldo asli di bawah cadangan — terima JIT pertama 995 nusan
+/// dengan cadangan 1.000 tampil nol di kartu (29 Des 2026).
+///
+/// Saldo lokal sebenarnya diturunkan dari nilai channel dikurangi
+/// kapasitas masuk dan cadangan lawan; porsi cadangan yang
+/// dihitung adalah selisih saldo lokal terhadap kapasitas keluar,
+/// dibatasi cadangan tercetak. Channel nol tetap nol, saldo 995
+/// tampil 995.
 BigInt countedChannelBalanceMsat(ChannelDetails channel) {
   final outboundMsat = channel.outboundCapacityMsat;
-  var reserveMsat =
+  final reserveMsat =
       (channel.unspendablePunishmentReserve ?? BigInt.zero) * BigInt.from(1000);
-  if (reserveMsat > outboundMsat) reserveMsat = outboundMsat;
-  return outboundMsat + reserveMsat;
+  final localMsat =
+      channel.channelValueSats * BigInt.from(1000) -
+      channel.inboundCapacityMsat -
+      channel.counterpartyUnspendablePunishmentReserve * BigInt.from(1000);
+  var heldMsat = localMsat - outboundMsat;
+  if (heldMsat < BigInt.zero) heldMsat = BigInt.zero;
+  if (heldMsat > reserveMsat) heldMsat = reserveMsat;
+  return outboundMsat + heldMsat;
 }
 
 /// Pisahkan total saldo channel menjadi tiga subtotal per sumber:
@@ -821,12 +912,23 @@ splitBalanceBySource(
 ///   di totalSats).
 /// - timelockHeight: tinggi blok saat chunk terakhir dana
 ///   terkunci itu bisa diklaim; null bila tidak ada dana terkunci.
+/// - closingSats: dana channel yang penutupannya sudah
+///   disiarkan tetapi transaksi commitment-nya belum masuk
+///   blok (tahap sebelum timelock mulai dihitung). Nominal
+///   perkiraan sesudah fee commitment; belum termasuk di
+///   totalSats dan belum bisa dibelanjakan.
 typedef OnchainOverview = ({
   BigInt totalSats,
   BigInt spendableSats,
   BigInt timelockSats,
   int? timelockHeight,
+  BigInt closingSats,
 });
+
+/// Bentuk hex ID channel — kunci pencocokan entri saldo ke
+/// daftar channel aktif.
+String channelIdHex(ChannelId id) =>
+    id.data.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
 /// Turunkan [OnchainOverview] dari satu bacaan [BalanceDetails].
 /// Murni (tanpa node) supaya bisa diuji unit.
@@ -837,16 +939,34 @@ typedef OnchainOverview = ({
 ///   sudah berupa UTXO dompet dan sudah terhitung di
 ///   totalOnchainBalanceSats; memasukkannya akan menampilkan dana
 ///   yang sama dua kali selama ~6 blok sesudah penutupan.
-/// - Entri channel yang masih terbuka (ClaimableOnChannelClose)
-///   bukan dana tertutup — itu perkiraan "seandainya ditutup
-///   paksa sekarang", jadi tidak masuk.
+/// - Entri ClaimableOnChannelClose dibedakan memakai
+///   [activeChannelIds] (bukti lab regtest 2 Jan 2027, mining
+///   ditahan): channel terbuka ada di daftar aktif dan entrinya
+///   hanya perkiraan "seandainya ditutup paksa sekarang" —
+///   tidak masuk, supaya tidak terhitung dua kali sebagai saldo
+///   Lightning dan baris penutupan. Sesudah force-close
+///   disiarkan, channel HILANG dari daftar aktif tetapi
+///   entrinya tetap ClaimableOnChannelClose sampai commitment
+///   masuk blok; entri yatim itulah tahap penutupan
+///   pra-konfirmasi (closingSats). Tanpa daftar aktif (null)
+///   tahap ini tidak bisa dibedakan, jadi tidak dihitung —
+///   pemanggil produksi wajib menyerahkannya.
 /// - Bila beberapa entri terkunci, jumlahnya dijumlah dan tinggi
 ///   yang dipakai adalah yang TERBESAR — saat chunk terakhir
 ///   terbuka, bukan yang pertama.
-OnchainOverview onchainOverviewFromBalances(BalanceDetails balances) {
+OnchainOverview onchainOverviewFromBalances(
+  BalanceDetails balances, {
+  Set<String>? activeChannelIds,
+}) {
   var timelockSats = BigInt.zero;
+  var closingSats = BigInt.zero;
   int? timelockHeight;
   for (final balance in balances.lightningBalances) {
+    if (balance is LightningBalance_ClaimableOnChannelClose &&
+        activeChannelIds != null &&
+        !activeChannelIds.contains(channelIdHex(balance.channelId))) {
+      closingSats += balance.amountSatoshis;
+    }
     if (balance is LightningBalance_ClaimableAwaitingConfirmations) {
       if (balance.source == BalanceSource.coopClose) continue;
       timelockSats += balance.amountSatoshis;
@@ -861,6 +981,7 @@ OnchainOverview onchainOverviewFromBalances(BalanceDetails balances) {
     spendableSats: balances.spendableOnchainBalanceSats,
     timelockSats: timelockSats,
     timelockHeight: timelockHeight,
+    closingSats: closingSats,
   );
 }
 
@@ -1024,8 +1145,34 @@ BigInt largestUsableInboundCapacityMsatOf(
 /// Tidak digating [ChannelDetails.isUsable]: cadangan adalah
 /// bagian dari saldo, bukan kapasitas — channel yang peer-nya
 /// sedang tidak tersambung tetap menahan cadangan yang sama.
-BigInt channelReserveMsatOf(ChannelDetails channel) =>
-    countedChannelBalanceMsat(channel) - channel.outboundCapacityMsat;
+///
+/// Channel self-funded: binding tidak mengisi
+/// unspendablePunishmentReserve (null), sehingga selisih di atas
+/// nol dan baris "Dicadangkan" tidak pernah tampil padahal
+/// kapasitas keluar sudah dipotong cadangan 1% (lapangan 2 Jan
+/// 2027: channel 1.750 NUX saldo tampil 1.732,5 tanpa baris
+/// cadangan, channel JIT 1 NUX menampilkannya). Untuk kasus itu
+/// cadangan diturunkan dari saldo lokal sebenarnya (nilai channel
+/// dikurangi kapasitas masuk dan cadangan lawan) dikurangi
+/// kapasitas keluar, dibatasi rumus cadangan tercetak
+/// max(1% kapasitas, 1.000 nusan) supaya HTLC yang sedang
+/// berjalan tidak ikut terhitung sebagai cadangan.
+BigInt channelReserveMsatOf(ChannelDetails channel) {
+  final printed = countedChannelBalanceMsat(channel) -
+      channel.outboundCapacityMsat;
+  if (printed > BigInt.zero) return printed;
+  final localMsat = channel.channelValueSats * BigInt.from(1000) -
+      channel.inboundCapacityMsat -
+      channel.counterpartyUnspendablePunishmentReserve *
+          BigInt.from(1000);
+  var heldMsat = localMsat - channel.outboundCapacityMsat;
+  if (heldMsat <= BigInt.zero) return BigInt.zero;
+  final capMsat = channel.channelValueSats * BigInt.from(10);
+  final floorMsat = BigInt.from(1000000);
+  final limitMsat = capMsat > floorMsat ? capMsat : floorMsat;
+  if (heldMsat > limitMsat) heldMsat = limitMsat;
+  return heldMsat;
+}
 
 /// Total kapasitas kirim (msat) dari channel yang usable.
 ///

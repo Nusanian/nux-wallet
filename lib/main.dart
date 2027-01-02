@@ -39,6 +39,7 @@ import 'screens/store_mode_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 import 'services/bolt12_service.dart';
 import 'services/channel_recovery_service.dart';
+import 'services/deeplink_terima.dart';
 import 'services/channel_safety.dart';
 import 'services/hold_invoice.dart';
 import 'services/hold_scid_service.dart';
@@ -272,6 +273,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Saldo Lightning terakhir dari node (msat); null = belum terbaca.
   BigInt? _balanceMsat;
 
+  /// Sensor saldo kartu Beranda: true = angka disembunyikan
+  /// (mata tertutup). Persisten per HP, usulan NUX 30 Des 2026.
+  bool _hideBalance = false;
+
   /// Bendera edukasi channel besar pertama: null = belum
   /// terbaca dari penyimpanan; true = lembarnya sudah pernah
   /// tampil di HP ini (sekali saja, tidak mengulang).
@@ -361,15 +366,67 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// jaringan yang naik-turun tidak mengocok node.
   int _probeSuccessStreak = 0;
 
+  /// Saluran tautan dalam `elnux://terima?nominal=...` dari
+  /// MainActivity (airdrop/faucet): nominal menunggu boot selesai
+  /// sebelum layar Terima dibuka, supaya node dan layanan hold
+  /// sudah siap seperti dibuka dari Beranda.
+  static const _saluranTautan = MethodChannel('nux_wallet/tautan');
+  int? _nominalTautanMenunggu;
+
+  void _tanganiTautan(String? tautan) {
+    final nominal = parseDeeplinkTerimaNominal(tautan);
+    if (nominal == null) return;
+    _nominalTautanMenunggu = nominal;
+    _bukaTerimaDariTautan();
+  }
+
+  void _bukaTerimaDariTautan() {
+    final nominal = _nominalTautanMenunggu;
+    if (nominal == null || !mounted || _booting) return;
+    _nominalTautanMenunggu = null;
+    // Aturan yang sama dengan tombol Terima Beranda: dompet
+    // legacy tanpa frasa tidak menerima dana baru.
+    if (_legacyWallet) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReceiveScreen(
+          lspService: lspService,
+          bridge: offlineBridge,
+          holdScidService: _holdScidService,
+          initialAmountNusan: nominal,
+        ),
+      ),
+    ).then((_) => _refreshDashboard());
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _homeScrollController.addListener(_onHomeScroll);
+    // Tautan dalam: handler untuk tautan yang tiba selagi aplikasi
+    // hidup, lalu ambil tautan pembuka proses (cold start) yang
+    // disimpan MainActivity.
+    _saluranTautan.setMethodCallHandler((panggilan) async {
+      if (panggilan.method == 'tautanMasuk') {
+        _tanganiTautan(panggilan.arguments as String?);
+      }
+    });
+    _saluranTautan
+        .invokeMethod<String>('ambilTautanAwal')
+        .then(_tanganiTautan)
+        .catchError((_) {});
     // Bendera edukasi channel besar dibaca sekali di awal;
     // pemicunya diperiksa tiap saldo segar terbaca.
     ChannelSafetyStore().educationShown().then((shown) {
       if (mounted) _bigChannelEducationShown = shown;
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted) {
+        setState(() => _hideBalance =
+            prefs.getBool('elnux_hide_balance') ?? false);
+      }
     });
     _boot();
   }
@@ -825,10 +882,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Segarkan saldo + riwayat sekaligus. Dipakai di titik-titik
   /// refresh yang sebelumnya hanya menyegarkan saldo.
   Future<void> _refreshDashboard() async {
+    // Pil koneksi LSP diperiksa PERTAMA (temuan NUX 2 Jan 2027:
+    // pil kuning terasa lama): pemeriksaan ini ringan (listPeers)
+    // sedangkan saldo/pembayaran di bawahnya makin berat seiring
+    // riwayat dan channel bertambah — dulu pil menunggu giliran
+    // sesudah semuanya, jadi peer yang sudah tersambung pun
+    // tampil kuning sampai refresh berat itu selesai. Urutan
+    // sisanya tidak berubah; timer ruang terima layar Terima dan
+    // probe TCP mode offline tidak disentuh.
+    await _refreshLspConnection();
     await _refreshBalance();
     await _refreshPayments();
     await _watchPathReady();
-    await _refreshLspConnection();
     await _refreshMovePhoneReminder();
   }
 
@@ -862,6 +927,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final status = movePhoneStatus(
         channelCount: channels.length,
         timelockSats: overview.timelockSats,
+        closingSats: overview.closingSats,
         phraseVerified: verified,
         legacyWallet: _legacyWallet,
       );
@@ -1205,6 +1271,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await _pathReadyWatcher.load();
       await _refreshDashboard();
       if (mounted) setState(() => _booting = false);
+      // Tautan dalam yang tiba selama boot: buka Terima sekarang.
+      _bukaTerimaDariTautan();
       _aturHeartbeatOffline(offlineMode);
       // Jembatan offline: pasang penyambung peer tamu (hanya
       // pemilik LspService yang bisa menyambungkan node) lalu
@@ -1897,9 +1965,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        context.l10n.totalBalance,
-                        style: TextStyle(fontSize: 13, color: Colors.white70),
+                      Row(
+                        children: [
+                          Text(
+                            context.l10n.totalBalance,
+                            style: const TextStyle(
+                                fontSize: 13, color: Colors.white70),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              _hideBalance
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 18,
+                              color: Colors.white70,
+                            ),
+                            onPressed: () async {
+                              final next = !_hideBalance;
+                              setState(() => _hideBalance = next);
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setBool(
+                                  'elnux_hide_balance', next);
+                            },
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       // FittedBox scaleDown: saldo besar (banyak digit)
@@ -1914,11 +2007,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              _balanceMsat == null
-                                  ? '\u2014'
-                                  : context.formatWalletAmountNumber(
-                                      _balanceMsat!,
-                                    ),
+                              _hideBalance
+                                  ? '\u2022\u2022\u2022\u2022\u2022\u2022'
+                                  : _balanceMsat == null
+                                      ? '\u2014'
+                                      : context.formatWalletAmountNumber(
+                                          _balanceMsat!,
+                                        ),
                               style: const TextStyle(
                                 fontSize: 44,
                                 fontWeight: FontWeight.w800,
@@ -1958,7 +2053,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       // on-chain tinggal di halaman Dompet On-chain di
                       // Profil (baris on-chain di kartu terbukti membuat
                       // kartu membengkak — QA visual build 109).
-                      if (_balanceBreakdown != null &&
+                      if (!_hideBalance &&
+                          _balanceBreakdown != null &&
                           [
                                 _balanceBreakdown!.jitMsat,
                                 _balanceBreakdown!.selfFundedMsat,
@@ -2202,9 +2298,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: context.palette.warningIcon,
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: context.palette.warningIcon,
+                            ),
+                            onPressed: () async {
+                              await ChannelSafetyStore()
+                                  .clearMoveInProgress();
+                              if (mounted) {
+                                setState(
+                                    () => _movePhoneReminder = false);
+                              }
+                            },
                           ),
                         ],
                       ),

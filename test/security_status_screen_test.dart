@@ -24,6 +24,7 @@ class _FakeLspService extends LspService {
              totalSats: BigInt.from(250000000),
              spendableSats: BigInt.from(250000000),
              timelockSats: BigInt.zero,
+             closingSats: BigInt.zero,
              timelockHeight: null,
            ),
        lightningMsat =
@@ -146,6 +147,7 @@ void main() {
           totalSats: BigInt.from(250000000),
           spendableSats: BigInt.from(250000000),
           timelockSats: BigInt.from(5000000),
+          closingSats: BigInt.zero,
           timelockHeight: 74000,
         ),
       ),

@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'Siap pakai'**
   String get balanceSpendable;
 
+  /// No description provided for @balanceClosing.
+  ///
+  /// In id, this message translates to:
+  /// **'Penutupan channel disiarkan — menunggu konfirmasi blok'**
+  String get balanceClosing;
+
   /// No description provided for @balanceTimelock.
   ///
   /// In id, this message translates to:
@@ -1328,6 +1334,33 @@ abstract class AppLocalizations {
   /// **'Invoice terakhir yang belum dibayar dipulihkan dari simpanan.'**
   String get receiveRestoredHint;
 
+  /// No description provided for @receivePendingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice menunggu pembayaran'**
+  String get receivePendingTitle;
+
+  /// No description provided for @receivePendingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk satu invoice untuk menampilkan QR-nya dan menuntaskan pembayaran. Invoice yang sudah lunas atau kedaluwarsa hilang sendiri dari daftar ini.'**
+  String get receivePendingHint;
+
+  /// No description provided for @receivePendingRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {duration}'**
+  String receivePendingRemaining(String duration);
+
+  /// No description provided for @receivePendingAlreadyPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Invoice itu ternyata sudah lunas, jadi dikeluarkan dari daftar.'**
+  String get receivePendingAlreadyPaid;
+
+  /// No description provided for @receiveRestoredJitSkippedHint.
+  ///
+  /// In id, this message translates to:
   /// **'Invoice sebelumnya tidak dipulihkan supaya pembayaran tidak tertahan. Nominalnya sudah terisi — tekan Buat Invoice untuk invoice baru.'**
   String get receiveRestoredJitSkippedHint;
 
@@ -1498,6 +1531,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membuat invoice. Coba lagi.'**
   String get createInvoiceFailed;
+
+  /// No description provided for @receivePendingQuota.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak invoice belum dibayar. Bayar atau tunggu salah satunya kedaluwarsa, lalu coba lagi.'**
+  String get receivePendingQuota;
 
   /// No description provided for @receiveHoldNote.
   ///
@@ -5381,6 +5420,12 @@ abstract class AppLocalizations {
   /// **'Tx pendanaan'**
   String get channelFundingTxid;
 
+  /// No description provided for @channelLspRental.
+  ///
+  /// In id, this message translates to:
+  /// **'Via LSP — Sewa'**
+  String get channelLspRental;
+
   /// No description provided for @channelLspJit.
   ///
   /// In id, this message translates to:
@@ -5776,6 +5821,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.'**
   String get securityPhoneOnlyBody;
+
+  /// No description provided for @securityClosingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Penutupan channel disiarkan'**
+  String get securityClosingTitle;
+
+  /// No description provided for @securityClosingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi penutupan channel sudah disiarkan, tetapi belum masuk blok. Masa tunggu pengaman baru mulai sesudah terkonfirmasi, lalu dana masuk sendiri ke dompet on-chain. Jangan uninstall aplikasi dan jangan memulihkan frasa selama tahap ini.'**
+  String get securityClosingBody;
 
   /// No description provided for @securityTimelockTitle.
   ///
