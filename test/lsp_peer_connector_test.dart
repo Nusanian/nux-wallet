@@ -137,4 +137,59 @@ void main() {
       expect(connected, isTrue);
     });
   });
+
+  group('waitUntilPeerConnected (gerbang kirim)', () {
+    test('membangunkan upaya sambung seketika, tidak menunggu backoff',
+        () async {
+      var connected = false;
+      var kicks = 0;
+      var clock = DateTime(2027, 1, 3);
+      final ok = await waitUntilPeerConnected(
+        isConnected: () async => connected,
+        kickConnect: () async {
+          kicks++;
+          connected = true;
+        },
+        timeout: const Duration(seconds: 30),
+        interval: const Duration(milliseconds: 500),
+        delay: (d) async => clock = clock.add(d),
+        now: () => clock,
+      );
+      expect(ok, isTrue);
+      expect(kicks, 1);
+    });
+
+    test('sudah terhubung: tanpa kick', () async {
+      var kicks = 0;
+      final ok = await waitUntilPeerConnected(
+        isConnected: () async => true,
+        kickConnect: () async => kicks++,
+      );
+      expect(ok, isTrue);
+      expect(kicks, 0);
+    });
+
+    test('timeout: false, kick hanya sekali walau upaya menggantung',
+        () async {
+      var kicks = 0;
+      var clock = DateTime(2027, 1, 3);
+      final ok = await waitUntilPeerConnected(
+        isConnected: () async => false,
+        // Upaya yang tidak pernah selesai (blackhole) tidak
+        // boleh menahan gerbang melewati timeout.
+        kickConnect: () {
+          kicks++;
+          return Future<void>.delayed(const Duration(days: 1));
+        },
+        timeout: const Duration(seconds: 30),
+        interval: const Duration(milliseconds: 500),
+        delay: (d) async => clock = clock.add(d),
+        now: () => clock,
+      );
+      expect(ok, isFalse);
+      expect(kicks, 1);
+      expect(clock.difference(DateTime(2027, 1, 3)).inSeconds,
+          lessThanOrEqualTo(30));
+    });
+  });
 }

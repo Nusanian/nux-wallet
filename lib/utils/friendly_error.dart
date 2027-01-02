@@ -18,6 +18,12 @@ String friendlyError(Object error,
   final s = error.toString().toLowerCase();
 
   // Koneksi: offline, timeout, DNS, server tidak terjangkau.
+  // Gerbang kirim: LSP belum terhubung sesudah menunggu pil
+  // hijau. Pesan jujurnya tidak boleh ditelan fallback umum
+  // "Pembayaran gagal. Coba lagi." (QA build 153, 3 Jan 2027).
+  if (s.contains('belum terhubung')) {
+    return l10n.errorConnection;
+  }
   if (s.contains('socket') ||
       s.contains('connection') ||
       s.contains('timeout') ||

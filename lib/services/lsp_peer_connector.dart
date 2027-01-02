@@ -110,3 +110,48 @@ class LspPeerConnector {
     }
   }
 }
+
+/// Tunggu peer terhubung sampai [timeout], sambil MEMBANGUNKAN
+/// upaya sambung seketika lewat [kickConnect].
+///
+/// Gerbang kirim (waitForLspConnected) dulu hanya mem-poll status
+/// tiap 2 detik selama 30 detik tanpa memicu upaya apa pun —
+/// padahal penyambung latar bisa sedang tidur backoff sampai
+/// 60 detik. Akibatnya kirim bisa gagal timeout walau jaringan
+/// sudah pulih, hanya karena tidak ada yang mencoba menyambung
+/// (QA build 153, 3 Jan 2027). Di sini upaya sambung dipicu
+/// sekali di awal (tidak ditunggu — upaya yang menggantung di
+/// jaringan blackhole tidak boleh menahan gerbang melewati
+/// [timeout]) dan status diperiksa tiap [interval].
+///
+/// Mengembalikan true bila terhubung sebelum batas, false bila
+/// timeout. Kegagalan [kickConnect]/[isConnected] ditelan:
+/// keadaan jujurnya adalah belum terhubung.
+Future<bool> waitUntilPeerConnected({
+  required Future<bool> Function() isConnected,
+  required Future<void> Function() kickConnect,
+  Duration timeout = const Duration(seconds: 30),
+  Duration interval = const Duration(milliseconds: 500),
+  Future<void> Function(Duration) delay = _defaultWaitDelay,
+  DateTime Function() now = DateTime.now,
+}) async {
+  Future<bool> check() async {
+    try {
+      return await isConnected();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  if (await check()) return true;
+  // Bangunkan upaya sambung sekarang juga; jangan ditunggu.
+  unawaited(kickConnect().catchError((_) {}));
+  final deadline = now().add(timeout);
+  while (true) {
+    if (!now().add(interval).isBefore(deadline)) return check();
+    await delay(interval);
+    if (await check()) return true;
+  }
+}
+
+Future<void> _defaultWaitDelay(Duration d) => Future.delayed(d);

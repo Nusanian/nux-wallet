@@ -7,6 +7,7 @@ import 'package:ldk_node/src/generated/api/builder.dart';
 import 'package:ldk_node/src/generated/api/node.dart';
 import 'package:ldk_node/src/utils/frb.dart';
 
+import 'lsp_peer_connector.dart';
 import 'offline_bridge.dart';
 
 /// Service untuk koneksi ke LSP Nusacoin via LSPS2 (bLIP-52).
@@ -31,6 +32,11 @@ class LspService {
   /// berurutan (buka layar + refresh manual) berbagi satu
   /// sinkronisasi yang sama, bukan menumpuk query electrum.
   Future<void>? _syncWalletsInFlight;
+
+  /// Upaya sambung peer LSP yang sedang berjalan, bila ada —
+  /// penyambung latar dan gerbang kirim berbagi satu upaya yang
+  /// sama, bukan menumpuk upaya tumpang tindih ke peer yang sama.
+  Future<void>? _connectInFlight;
 
   bool get isRunning => _running;
 
@@ -305,17 +311,23 @@ class LspService {
   /// tidak ada pembayaran yang tercatat dalam keadaan itu.
   Future<void> waitForLspConnected({
     Duration timeout = const Duration(seconds: 30),
-    Duration interval = const Duration(seconds: 2),
+    Duration interval = const Duration(milliseconds: 500),
   }) async {
     if (_offlineMode) return;
-    final deadline = DateTime.now().add(timeout);
-    while (!await isLspConnected()) {
-      if (!DateTime.now().add(interval).isBefore(deadline)) {
-        throw StateError(
-            'LSP belum terhubung. Periksa koneksi internet Anda, '
-            'lalu coba lagi.');
-      }
-      await Future<void>.delayed(interval);
+    // Bangunkan upaya sambung seketika: penyambung latar bisa
+    // sedang tidur backoff sampai 60 detik, dan gerbang yang
+    // hanya mem-poll status akan timeout walau jaringan sudah
+    // pulih (QA build 153, 3 Jan 2027).
+    final connected = await waitUntilPeerConnected(
+      isConnected: isLspConnected,
+      kickConnect: connectToLsp,
+      timeout: timeout,
+      interval: interval,
+    );
+    if (!connected) {
+      throw StateError(
+          'LSP belum terhubung. Periksa koneksi internet Anda, '
+          'lalu coba lagi.');
     }
   }
 
@@ -327,7 +339,16 @@ class LspService {
   /// di sana LSP memang tidak terjangkau dan node dibangun
   /// tanpa likuiditas. Kegagalan melempar ke pemanggil
   /// (LspPeerConnector) yang menjadwalkan upaya berikutnya.
-  Future<void> connectToLsp() async {
+  Future<void> connectToLsp() {
+    // Berbagi upaya yang sedang berjalan (penyambung latar /
+    // gerbang kirim) — upaya tumpang tindih ke peer yang sama
+    // tidak menambah peluang, hanya berebut antrean bridge.
+    return _connectInFlight ??= _connectToLspOnce().whenComplete(() {
+      _connectInFlight = null;
+    });
+  }
+
+  Future<void> _connectToLspOnce() async {
     _ensureRunning();
     if (_offlineMode) return;
     final host = _lspHost;
