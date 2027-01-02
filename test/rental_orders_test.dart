@@ -17,6 +17,7 @@ const _order = SewaOrder(
   paymentHash: 'ab12',
   status: 'active',
   userChannelId: '324866683965752351048921409200041487816',
+  channelId: 'aabbcc',
   channelReadyAt: 1796308207,
   expiresAt: 1796913007,
   createdAt: 1796308000,
@@ -109,7 +110,7 @@ void main() {
       final all = await store.load();
       final found = RentalOrderStore.findByChannel(
         all,
-        '324866683965752351048921409200041487816'.toUpperCase(),
+        'AABBCC',
       );
       expect(found, isNotNull);
       expect(found!.orderId, 'sewa-abc123');

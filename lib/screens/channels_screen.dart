@@ -188,6 +188,7 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
   String _kindLabel(ChannelDetails ch) {
     final l10n = context.l10n;
     if (!_isLsp(ch)) return l10n.channelDirect;
+    if (_rentalFor(ch) != null) return l10n.channelLspRental;
     return ch.isOutbound ? l10n.channelLspSelfFunded : l10n.channelLspJit;
   }
 
@@ -1423,10 +1424,7 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
   /// Record sewa untuk channel ini (cocok userChannelId) — null
   /// bila channel ini bukan channel sewa.
   RentalRecord? _rentalFor(ChannelDetails ch) =>
-      RentalOrderStore.findByChannel(
-        _rentals,
-        userChannelIdHex(ch.userChannelId),
-      );
+      RentalOrderStore.findByChannel(_rentals, channelIdHex(ch.channelId));
 
   /// Teks hitung mundur sewa satu baris: "Sewa {label} — Sisa
   /// 6 hari 4 jam" (atau "Masa sewa habis"). Sebelum aktif

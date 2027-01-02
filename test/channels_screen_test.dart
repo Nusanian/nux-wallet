@@ -176,6 +176,7 @@ class _FakeLspService extends LspService {
     totalSats: spendableSats,
     spendableSats: spendableSats,
     timelockSats: BigInt.zero,
+    closingSats: BigInt.zero,
     timelockHeight: null,
   );
 

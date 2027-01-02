@@ -1,4 +1,5 @@
-ELNUX mainnet — clearer pending invoices:
-- The Receive screen now lists invoices waiting for payment
-- A valid unpaid JIT invoice is reused instead of creating a new one
-- When the pending-invoice quota is full, the error message is now honest and clear
+ELNUX mainnet — clearer channel closing and on-chain:
+- The pre-confirmation channel-closing stage now shows on the On-chain screen and the safety status card; the move-phone step waits for it
+- Rental channel labels in Manage Channels now match by channel_id: "Via LSP — Sewa"
+- The reserved line shows on self-funded channels
+- The on-chain wallet syncs on open/refresh, with a 25s background interval

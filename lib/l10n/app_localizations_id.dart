@@ -119,6 +119,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get balanceSpendable => 'Siap pakai';
 
   @override
+  String get balanceClosing =>
+      'Penutupan channel disiarkan — menunggu konfirmasi blok';
+
+  @override
   String get balanceTimelock => 'Menunggu timelock';
 
   @override
@@ -3044,6 +3048,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelFundingTxid => 'Tx pendanaan';
 
   @override
+  String get channelLspRental => 'Via LSP — Sewa';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override
@@ -3288,6 +3295,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get securityPhoneOnlyBody =>
       'Saldo channel Lightning. Frasa tidak mengembalikannya — dana ini aman selama aplikasi ini tidak dihapus dan kamu tidak ganti HP tanpa menutup channel dulu.';
+
+  @override
+  String get securityClosingTitle => 'Penutupan channel disiarkan';
+
+  @override
+  String get securityClosingBody =>
+      'Transaksi penutupan channel sudah disiarkan, tetapi belum masuk blok. Masa tunggu pengaman baru mulai sesudah terkonfirmasi, lalu dana masuk sendiri ke dompet on-chain. Jangan uninstall aplikasi dan jangan memulihkan frasa selama tahap ini.';
 
   @override
   String get securityTimelockTitle => 'Menunggu jeda pengaman';

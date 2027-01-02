@@ -1,4 +1,5 @@
-ELNUX mainnet — invoice menunggu lebih jelas:
-- Layar Terima kini menampilkan daftar invoice yang menunggu pembayaran
-- Invoice JIT yang belum dibayar dan masih berlaku dipakai ulang, tidak membuat yang baru
-- Bila kuota invoice pending penuh, pesan errornya kini jujur dan jelas
+ELNUX mainnet — penutupan channel dan on-chain lebih jelas:
+- Tahap penutupan channel pra-konfirmasi kini tampil di layar On-chain dan kartu status keamanan; langkah pindah HP menunggu tahap ini selesai
+- Label channel sewa di Kelola Channel kini cocok lewat channel_id: "Via LSP — Sewa"
+- Baris cadangan tampil di channel yang didanai sendiri
+- Dompet on-chain disinkronkan saat dibuka/refresh, interval latar 25 detik

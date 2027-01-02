@@ -120,6 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balanceSpendable => 'Spendable';
 
   @override
+  String get balanceClosing =>
+      'Channel closure broadcast — awaiting block confirmation';
+
+  @override
   String get balanceTimelock => 'Awaiting timelock';
 
   @override
@@ -3038,6 +3042,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelFundingTxid => 'Funding tx';
 
   @override
+  String get channelLspRental => 'Via LSP — Rental';
+
+  @override
   String get channelLspJit => 'Via LSP — JIT';
 
   @override
@@ -3282,6 +3289,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityPhoneOnlyBody =>
       'Lightning channel balance. The phrase does not bring it back — these funds are safe only while this app is not deleted and you do not switch phones without closing channels first.';
+
+  @override
+  String get securityClosingTitle => 'Channel closure broadcast';
+
+  @override
+  String get securityClosingBody =>
+      'The channel closing transaction has been broadcast but is not in a block yet. The safety delay starts after it confirms, then the funds arrive in the on-chain wallet by themselves. Do not uninstall the app or restore your phrase during this stage.';
 
   @override
   String get securityTimelockTitle => 'Waiting out the safety delay';
